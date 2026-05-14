@@ -7,10 +7,10 @@
 - [x] Migrating state management (tokens, sessions, events) <!-- id: 6 -->
 - [x] Port remaining endpoints from `app.py` to `fastapi_main.py` (Part 1: Auth/Attendance/Scan) <!-- id: 7 -->
 - [x] Port remaining endpoints from `app.py` to `fastapi_main.py` (Part 2: Students/History) <!-- id: 9 -->
-- [ ] Port remaining endpoints from `api_endpoints.py` to `fastapi_main.py` <!-- id: 8 -->
-- [ ] Consolidate backend into a single FastAPI application <!-- id: 3 -->
-- [ ] Update frontend to point to the new FastAPI backend <!-- id: 4 -->
-- [ ] Verify functionality and fix any issues <!-- id: 5 -->
+- [x] Port remaining endpoints from `api_endpoints.py` to `fastapi_main.py` <!-- id: 8 -->
+- [x] Consolidate backend into a single FastAPI application <!-- id: 3 -->
+- [x] Update frontend to point to the new FastAPI backend <!-- id: 4 -->
+- [x] Verify functionality and fix any issues <!-- id: 5 -->
 
 ## Findings
 - Backend is currently a hybrid: FastAPI serves some routes, and Flask acts as a fallback via `WSGIMiddleware`.
