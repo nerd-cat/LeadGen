@@ -17,7 +17,6 @@ import { useLogStore } from '@/hooks/use-log-store';
 import { useActionLogStore } from '@/hooks/use-action-log-store';
 import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
-import { apiClient } from '@/lib/api-client';
 import { syncClient } from '@/lib/sync-client';
 import { getStudentByIdAction } from '@/app/actions';
 import { shrinkStudentForList, getStudentId } from '@/lib/utils';
@@ -110,10 +109,6 @@ export default function Home() {
       }
     };
 
-    const onRealtimePatch = (patch: any) => {
-      actions.applyRealtimeUpdate!(patch);
-    };
-
     // Prefer higher-level sync events; also handle raw 'data_changed' for parity
     const syncListener = (event: string, payload?: any) => {
       try {
@@ -159,9 +154,6 @@ export default function Home() {
     return () => {
       clearInterval(dayCheckIntervalId);
       try { syncClient.off(syncListener); } catch (e) {}
-      try { apiClient.off('realtime_patch', onRealtimePatch); } catch (e) {}
-      // cleanup note: visibility/beforeunload handlers removed earlier
-      // Do not disconnect the global WebSocket here — keep connections open per-tab as requested
     };
   }, []);
 
