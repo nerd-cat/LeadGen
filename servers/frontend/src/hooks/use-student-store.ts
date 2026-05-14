@@ -210,7 +210,7 @@ export const useStudentStore = create<StudentStore>()(
               }
             } catch (error) {
               console.error('Scan failed:', error);
-              // Fallback to API if WebSocket fails
+              // Fallback to API if REST request fails
               const today = scanTime.toISOString().slice(0, 10);
               const allStudents = await getFilteredStudentsAction({ date: today });
               const studentToUpdate = allStudents.find(s => s.fingerprints.includes(fingerprint));

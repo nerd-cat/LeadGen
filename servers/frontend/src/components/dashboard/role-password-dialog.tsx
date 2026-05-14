@@ -88,7 +88,7 @@ export function RolePasswordDialog({ role, open, onOpenChange, onSuccess, title,
     const isValid = await validatePasswordAction(role, values.password);
     
     if (isValid) {
-      // Authenticate WebSocket session
+      // Authenticate session
       try {
         const authResponse = await apiClient.authenticate(role, values.password);
         if (authResponse && authResponse.success && authResponse.token) {

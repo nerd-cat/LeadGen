@@ -23,8 +23,9 @@ export const STATIC_ROLES: PrefectRole[] = [];
 
 // Backwards-compatible aliases: components that import `GRADES`, `CLASSES`,
 // and `PREFECT_ROLES` can continue to use those names — they'll reference the
-// runtime arrays and thus will be populated via WebSocket. This preserves the
+// runtime arrays and thus will be populated via REST. This preserves the
 // Authoritative values are populated via HTTP at runtime.
+
 // Backwards-compatible aliases (deprecated): keep these names so existing
 // import sites don't break. They point to the static/config-backed lists
 // rather than the runtime `AVAILABLE_*` arrays.
