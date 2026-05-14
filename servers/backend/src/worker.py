@@ -7,7 +7,6 @@ import threading
 import asyncio
 from typing import Optional, List
 from .database import recalculate_school_days, start_attendance_watcher, register_post_mtime_change_callback
-from .logic import get_all_students_with_history, get_attendance_summary
 from .state import append_event
 
 # Thread-based work queue
@@ -16,6 +15,7 @@ _worker_thread: Optional[threading.Thread] = None
 _main_event_loop: Optional[asyncio.AbstractEventLoop] = None
 
 def _worker_loop() -> None:
+    from .logic import get_all_students_with_history, get_attendance_summary
     """Worker thread: consume work items and process them."""
     while True:
         try:

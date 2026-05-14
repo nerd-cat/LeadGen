@@ -102,6 +102,10 @@ def append_event(event_type: str, data: Optional[dict] = None) -> dict:
         _events_cv.notify_all()
         return ev
 
+def broadcast_data_change(event_type: str, data: Optional[dict] = None):
+    """Broadcast a data change event."""
+    append_event(event_type, data)
+
 def get_events_since(since_id: int) -> List[dict]:
     """Get all events with ID greater than since_id."""
     with _events_cv:

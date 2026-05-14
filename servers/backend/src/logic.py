@@ -8,8 +8,7 @@ import sqlite3
 from .database import get_db_connection, get_school_days, get_student_attendance_summary, save_checkin_utc
 from .config import ATTENDANCE_ONTIME_END, ATTENDANCE_LATE_END
 from .utils import compute_attendance_status
-from .state import SCANNER_TOKEN, authenticated_sessions, append_event
-from .worker import broadcast_data_change
+from .state import SCANNER_TOKEN, authenticated_sessions, append_event, broadcast_data_change
 
 def get_student_by_id(student_id: int) -> Optional[Dict]:
     """Get a single student with attendance history."""
