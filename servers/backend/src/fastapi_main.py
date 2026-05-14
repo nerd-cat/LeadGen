@@ -1114,17 +1114,17 @@ async def restore_backup(request: Request):
 
 
 @fastapi_app.get('/api/list-backups')
-async def list_backups(request: Request):
+async def api_list_backups():
     """Return available backup filenames for students and attendance."""
     try:
-        backups_root = Path(__file__).resolve().parents[1] / 'backups'
-        students_dir = backups_root / 'students'
-        attendance_dir = backups_root / 'attendance'
-
-        students_dir.mkdir(parents=True, exist_ok=True)
-        attendance_dir.mkdir(parents=True, exist_ok=True)
-
         def _list():
+            backups_root = Path(__file__).resolve().parents[1] / 'backups'
+            students_dir = backups_root / 'students'
+            attendance_dir = backups_root / 'attendance'
+
+            students_dir.mkdir(parents=True, exist_ok=True)
+            attendance_dir.mkdir(parents=True, exist_ok=True)
+
             student_backups = sorted([p.name for p in students_dir.glob('*.db')], reverse=True)
             attendance_backups = sorted([p.name for p in attendance_dir.glob('*.db')], reverse=True)
             return student_backups, attendance_backups
@@ -1133,12 +1133,11 @@ async def list_backups(request: Request):
         return JSONResponse({'success': True, 'students': student_backups, 'attendance': attendance_backups})
     except Exception as e:
         traceback.print_exc()
-        return JSONResponse({'success': False, 'error': str(e)}, status_code=500)
-
+        raise HTTPException(status_code=500, detail=str(e))
 
 @fastapi_app.get('/api/download-detailed-attendance-history-csv')
 async def download_detailed_attendance_history_csv():
-    students = flask_app.get_all_students_with_history()
+    students = logic.get_all_students_with_history()
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow(['Student ID', 'Name', 'Date', 'Status'])
@@ -1150,9 +1149,9 @@ async def download_detailed_attendance_history_csv():
 
 @fastapi_app.get('/api/download-attendance-summary-csv')
 async def download_attendance_summary_csv():
-    students = flask_app.get_all_students_with_history()
+    students = logic.get_all_students_with_history()
     if not students:
-        return JSONResponse({'error': 'No students found'}, status_code=404)
+        raise HTTPException(status_code=404, detail='No students found')
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow([
@@ -1161,7 +1160,7 @@ async def download_attendance_summary_csv():
         'On_Time(%)', 'Late(%)', 'Present(%)', 'Absent(%)'
     ])
     for student in students:
-        summary = flask_app.get_attendance_summary(student, students)
+        summary = logic.get_attendance_summary(student)
         writer.writerow([
             student['student_id'],
             student['name'],
