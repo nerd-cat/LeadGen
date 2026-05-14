@@ -107,7 +107,6 @@ async def api_save_attendance(request: Request):
     inserts = []
     affected_ids = []
     try:
-        from datetime import timezone
         for student in students:
             sid = student.get('student_id') or student.get('id') or student.get('studentId')
             if sid is None:
@@ -148,16 +147,10 @@ async def api_save_attendance(request: Request):
         conn_attendance.commit()
         conn_attendance.close()
 
-        try:
-            # attempt to reuse Flask's recalculation if available
-            try:
-                flask_app.recalculate_school_days()
-            except Exception:
-                pass
-            flask_app.broadcast_data_change('attendance_updated', {'affectedIds': affected_ids})
-            flask_app.broadcast_summary_update(affected_ids)
-        except Exception:
-            pass
+        # Update school days and broadcast updates
+        recalculate_school_days()
+        worker.broadcast_data_change('attendance_updated', {'affectedIds': affected_ids})
+        worker.request_recalc(affected_ids)
 
         return JSONResponse({'success': True})
     except Exception as e:
@@ -178,9 +171,7 @@ async def api_scan(request: Request):
     fingerprint = data.get('fingerprint')
     scanner_token = data.get('scanner_token')
     try:
-        # Allow HTTP auth via header token if provided
-        # (fastapi_main delegates authentication elsewhere when needed)
-        result = await asyncio.get_running_loop().run_in_executor(None, flask_app.perform_scan_sync, fingerprint, scanner_token, None)
+        result = await asyncio.get_running_loop().run_in_executor(None, logic.perform_scan_sync, fingerprint, scanner_token, None)
         return JSONResponse(result)
     except Exception as e:
         traceback.print_exc()
@@ -199,9 +190,8 @@ async def api_auth_login(request: Request):
     if not role or not password:
         return JSONResponse({'success': False, 'message': 'Missing role or password'}, status_code=400)
     try:
-        # Reuse Flask app's validate_password and create_http_session
-        if flask_app.validate_password(role, password):
-            token = flask_app.create_http_session(role)
+        if state.validate_password(role, password):
+            token = state.create_http_session(role)
             return JSONResponse({'success': True, 'token': token, 'role': role})
         else:
             return JSONResponse({'success': False, 'message': 'Invalid credentials'}, status_code=401)
@@ -212,11 +202,7 @@ async def api_auth_login(request: Request):
 
 @fastapi_app.post('/api/auth/validate')
 async def api_auth_validate(request: Request):
-    """Validate either a role+password or an existing token.
-
-    JSON body may include `{ "role": "admin", "password": "..." }` or
-    `{ "token": "..." }`. Returns `{ valid: true }` on success.
-    """
+    """Validate either a role+password or an existing token."""
     try:
         data = await request.json()
     except Exception:
@@ -224,7 +210,7 @@ async def api_auth_validate(request: Request):
     token = data.get('token')
     if token:
         try:
-            role = flask_app.validate_http_token(token)
+            role = state.validate_http_token(token)
             return JSONResponse({'success': True, 'valid': bool(role), 'role': role})
         except Exception as e:
             traceback.print_exc()
@@ -233,7 +219,7 @@ async def api_auth_validate(request: Request):
     password = data.get('password')
     if role and password:
         try:
-            valid = flask_app.validate_password(role, password)
+            valid = state.validate_password(role, password)
             return JSONResponse({'success': True, 'valid': bool(valid)})
         except Exception as e:
             traceback.print_exc()
