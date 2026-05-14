@@ -71,10 +71,11 @@ export default function Home() {
 
     init();
     
-    // WebSocket real-time updates (replaces long-polling)
-    apiClient.connect();
-
-    // Debounced, event-driven staleness: on 'data_changed' request a snapshot refresh
+    // Initialize application data
+    
+    // Refresh events are handled via long-polling or explicit triggers.
+    
+    // Debounced, event-driven staleness: on data change request a snapshot refresh
     let dataChangeTimer: number | null = null;
     const debouncedRefresh = () => {
         if (dataChangeTimer) window.clearTimeout(dataChangeTimer);
