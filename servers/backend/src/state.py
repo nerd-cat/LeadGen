@@ -10,7 +10,7 @@ import asyncio
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Any
-from .config import SCANNER_TOKEN as CONFIG_SCANNER_TOKEN
+from .config import ATTENDANCE_ONTIME_END, ATTENDANCE_LATE_END
 
 # Password file path
 PASSWORDS_JSON_PATH = Path(__file__).resolve().parents[1] / 'database' / 'passwords.json'
@@ -28,7 +28,7 @@ _events_cv = threading.Condition()
 _max_events_store = 2000
 
 # Optional scanner token for unauthenticated scanner devices
-SCANNER_TOKEN = os.environ.get('SCANNER_TOKEN', CONFIG_SCANNER_TOKEN or 'dev-scanner-token')
+SCANNER_TOKEN = os.environ.get('SCANNER_TOKEN', 'dev-scanner-token')
 
 def get_passwords() -> Dict[str, str]:
     """Read passwords from JSON file."""
