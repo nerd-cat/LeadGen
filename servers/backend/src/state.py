@@ -17,6 +17,7 @@ PASSWORDS_JSON_PATH = Path(__file__).resolve().parents[1] / 'database' / 'passwo
 
 # Store authenticated sessions (token -> role)
 http_sessions: Dict[str, str] = {}
+authenticated_sessions = http_sessions
 
 # Track all connected session IDs (for metrics)
 connected_sids: Set[str] = set()
