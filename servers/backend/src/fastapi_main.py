@@ -379,7 +379,7 @@ def _filter_students_list(students: List[dict], search: Optional[str], status: O
 @fastapi_app.get("/api/students")
 async def api_get_students(date: Optional[str] = Query(None), searchQuery: Optional[str] = Query(None), statusFilter: Optional[str] = Query(None), gradeFilter: Optional[str] = Query(None), classFilter: Optional[str] = Query(None), roleFilter: Optional[str] = Query(None)):
     try:
-        students = flask_app.get_all_students_with_history(date)
+        students = logic.get_all_students_with_history(date)
         filtered = _filter_students_list(students, searchQuery, statusFilter, gradeFilter, classFilter, roleFilter)
         return JSONResponse({"success": True, "students": filtered})
     except Exception as e:
@@ -389,12 +389,8 @@ async def api_get_students(date: Optional[str] = Query(None), searchQuery: Optio
 
 @fastapi_app.get("/api/students/{student_id}")
 async def api_get_student(student_id: int):
-    # Delegated to the Flask `app.py` implementation which is mounted
-    # at the root of the ASGI app. Keep this lightweight wrapper so FastAPI
-    # does not duplicate computation or diverge from the authoritative logic.
     try:
-        # Forward to Flask handler for consistent behavior
-        student = flask_app.get_student_by_id(student_id)
+        student = logic.get_student_by_id(student_id)
         if not student:
             raise HTTPException(status_code=404, detail="Student not found")
         return JSONResponse({"success": True, "student": student})
@@ -407,15 +403,11 @@ async def api_get_student(student_id: int):
 
 @fastapi_app.get('/api/students/{student_id}/summary')
 async def api_get_student_summary(student_id: int):
-    # Delegate to Flask `get_attendance_summary` to avoid duplicate
-    # computation and to ensure consistent responses regardless of
-    # which HTTP adapter (Flask or FastAPI) is in use.
     try:
-        student = flask_app.get_student_by_id(student_id)
+        student = logic.get_student_by_id(student_id)
         if not student:
             raise HTTPException(status_code=404, detail='Student not found')
-        all_students = flask_app.get_all_students_with_history()
-        summary = flask_app.get_attendance_summary(student, all_students)
+        summary = logic.get_attendance_summary(student)
         return JSONResponse({'success': True, 'studentId': student_id, 'summary': summary})
     except HTTPException:
         raise
