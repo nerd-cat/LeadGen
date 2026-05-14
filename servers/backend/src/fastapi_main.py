@@ -15,15 +15,17 @@ import csv
 import io
 import shutil
 from pathlib import Path
-from .database import get_db_connection, DatabaseContext, create_db_file_backup
+from .database import get_db_connection, DatabaseContext, create_db_file_backup, recalculate_school_days
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
 from reportlab.platypus.flowables import Flowable
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib import colors
 
-# Import existing helpers from app.py
-from . import app as flask_app
+# Import new modules
+from . import state
+from . import logic
+from . import worker
 
 fastapi_app = FastAPI(title="LeadGen Backend (FastAPI) - Student APIs")
 
@@ -45,20 +47,12 @@ async def health():
 async def api_server_connections():
     """Return current connection counts (total and authenticated).
 
-    Reads the in-memory tracking structures from the Flask app module so
+    Reads the in-memory tracking structures from the state module so
     the frontend can poll over HTTP instead of relying on WebSocket events.
     """
     try:
-        total = 0
-        authenticated = 0
-        try:
-            total = len(flask_app.connected_sids)
-        except Exception:
-            total = 0
-        try:
-            authenticated = len(getattr(flask_app, 'authenticated_sessions', {}))
-        except Exception:
-            authenticated = 0
+        total = len(state.connected_sids)
+        authenticated = len(state.http_sessions)
         return JSONResponse({'success': True, 'total': total, 'authenticated': authenticated})
     except Exception as e:
         traceback.print_exc()
@@ -75,9 +69,8 @@ async def api_events_poll(since: Optional[int] = Query(0), timeout: Optional[int
     """
     try:
         loop = asyncio.get_running_loop()
-        # Delegate waiting to the Flask app's thread-safe waiter to reuse
-        # the same event queue used by internal broadcast functions.
-        events = await loop.run_in_executor(None, flask_app.wait_for_events, int(since or 0), int(timeout or 25))
+        # Delegate waiting to the state module's thread-safe waiter.
+        events = await loop.run_in_executor(None, state.wait_for_events, int(since or 0), int(timeout or 25))
         latest = max((e['id'] for e in events), default=int(since or 0))
         return JSONResponse({'success': True, 'events': events, 'latest_id': latest})
     except Exception as e:
@@ -89,7 +82,7 @@ async def api_events_poll(since: Optional[int] = Query(0), timeout: Optional[int
 async def api_static_filters():
     """Return computed static filters (grades, classes, roles)."""
     try:
-        out = flask_app.compute_static_filters_from_db()
+        out = logic.compute_static_filters_from_db()
         return JSONResponse({'success': True, **out})
     except Exception as e:
         traceback.print_exc()
@@ -114,7 +107,6 @@ async def api_save_attendance(request: Request):
     inserts = []
     affected_ids = []
     try:
-        from datetime import timezone
         for student in students:
             sid = student.get('student_id') or student.get('id') or student.get('studentId')
             if sid is None:
@@ -155,16 +147,10 @@ async def api_save_attendance(request: Request):
         conn_attendance.commit()
         conn_attendance.close()
 
-        try:
-            # attempt to reuse Flask's recalculation if available
-            try:
-                flask_app.recalculate_school_days()
-            except Exception:
-                pass
-            flask_app.broadcast_data_change('attendance_updated', {'affectedIds': affected_ids})
-            flask_app.broadcast_summary_update(affected_ids)
-        except Exception:
-            pass
+        # Update school days and broadcast updates
+        recalculate_school_days()
+        worker.broadcast_data_change('attendance_updated', {'affectedIds': affected_ids})
+        worker.request_recalc(affected_ids)
 
         return JSONResponse({'success': True})
     except Exception as e:
@@ -185,9 +171,7 @@ async def api_scan(request: Request):
     fingerprint = data.get('fingerprint')
     scanner_token = data.get('scanner_token')
     try:
-        # Allow HTTP auth via header token if provided
-        # (fastapi_main delegates authentication elsewhere when needed)
-        result = await asyncio.get_running_loop().run_in_executor(None, flask_app.perform_scan_sync, fingerprint, scanner_token, None)
+        result = await asyncio.get_running_loop().run_in_executor(None, logic.perform_scan_sync, fingerprint, scanner_token, None)
         return JSONResponse(result)
     except Exception as e:
         traceback.print_exc()
@@ -206,9 +190,8 @@ async def api_auth_login(request: Request):
     if not role or not password:
         return JSONResponse({'success': False, 'message': 'Missing role or password'}, status_code=400)
     try:
-        # Reuse Flask app's validate_password and create_http_session
-        if flask_app.validate_password(role, password):
-            token = flask_app.create_http_session(role)
+        if state.validate_password(role, password):
+            token = state.create_http_session(role)
             return JSONResponse({'success': True, 'token': token, 'role': role})
         else:
             return JSONResponse({'success': False, 'message': 'Invalid credentials'}, status_code=401)
@@ -219,11 +202,7 @@ async def api_auth_login(request: Request):
 
 @fastapi_app.post('/api/auth/validate')
 async def api_auth_validate(request: Request):
-    """Validate either a role+password or an existing token.
-
-    JSON body may include `{ "role": "admin", "password": "..." }` or
-    `{ "token": "..." }`. Returns `{ valid: true }` on success.
-    """
+    """Validate either a role+password or an existing token."""
     try:
         data = await request.json()
     except Exception:
@@ -231,7 +210,7 @@ async def api_auth_validate(request: Request):
     token = data.get('token')
     if token:
         try:
-            role = flask_app.validate_http_token(token)
+            role = state.validate_http_token(token)
             return JSONResponse({'success': True, 'valid': bool(role), 'role': role})
         except Exception as e:
             traceback.print_exc()
@@ -240,7 +219,7 @@ async def api_auth_validate(request: Request):
     password = data.get('password')
     if role and password:
         try:
-            valid = flask_app.validate_password(role, password)
+            valid = state.validate_password(role, password)
             return JSONResponse({'success': True, 'valid': bool(valid)})
         except Exception as e:
             traceback.print_exc()
@@ -360,21 +339,8 @@ async def api_attendance_has_data(month: Optional[str] = Query(None), start: Opt
 
 @fastapi_app.on_event('startup')
 async def _startup_watchers():
-    # Initialize the Flask app's DB-mtime handler on the FastAPI/ASGI
-    # event loop so `app.py` owns recalculation and broadcasting.
-    try:
-        import asyncio
-        try:
-            # Use the running ASGI event loop so the backend stores the
-            # correct loop for thread -> asyncio callbacks.
-            flask_app.setup_db_mtime_handler(asyncio.get_running_loop())
-        except Exception:
-            try:
-                flask_app.setup_db_mtime_handler(asyncio.get_event_loop())
-            except Exception:
-                pass
-    except Exception:
-        pass
+    # Initialize worker and DB watchers
+worker.setup_worker(asyncio.get_event_loop())
 
 
 def _filter_students_list(students: List[dict], search: Optional[str], status: Optional[str], grade: Optional[str], class_name: Optional[str], role: Optional[str]):
@@ -400,7 +366,7 @@ def _filter_students_list(students: List[dict], search: Optional[str], status: O
 @fastapi_app.get("/api/students")
 async def api_get_students(date: Optional[str] = Query(None), searchQuery: Optional[str] = Query(None), statusFilter: Optional[str] = Query(None), gradeFilter: Optional[str] = Query(None), classFilter: Optional[str] = Query(None), roleFilter: Optional[str] = Query(None)):
     try:
-        students = flask_app.get_all_students_with_history(date)
+        students = logic.get_all_students_with_history(date)
         filtered = _filter_students_list(students, searchQuery, statusFilter, gradeFilter, classFilter, roleFilter)
         return JSONResponse({"success": True, "students": filtered})
     except Exception as e:
@@ -410,12 +376,8 @@ async def api_get_students(date: Optional[str] = Query(None), searchQuery: Optio
 
 @fastapi_app.get("/api/students/{student_id}")
 async def api_get_student(student_id: int):
-    # Delegated to the Flask `app.py` implementation which is mounted
-    # at the root of the ASGI app. Keep this lightweight wrapper so FastAPI
-    # does not duplicate computation or diverge from the authoritative logic.
     try:
-        # Forward to Flask handler for consistent behavior
-        student = flask_app.get_student_by_id(student_id)
+        student = logic.get_student_by_id(student_id)
         if not student:
             raise HTTPException(status_code=404, detail="Student not found")
         return JSONResponse({"success": True, "student": student})
@@ -428,15 +390,11 @@ async def api_get_student(student_id: int):
 
 @fastapi_app.get('/api/students/{student_id}/summary')
 async def api_get_student_summary(student_id: int):
-    # Delegate to Flask `get_attendance_summary` to avoid duplicate
-    # computation and to ensure consistent responses regardless of
-    # which HTTP adapter (Flask or FastAPI) is in use.
     try:
-        student = flask_app.get_student_by_id(student_id)
+        student = logic.get_student_by_id(student_id)
         if not student:
             raise HTTPException(status_code=404, detail='Student not found')
-        all_students = flask_app.get_all_students_with_history()
-        summary = flask_app.get_attendance_summary(student, all_students)
+        summary = logic.get_attendance_summary(student)
         return JSONResponse({'success': True, 'studentId': student_id, 'summary': summary})
     except HTTPException:
         raise
@@ -508,12 +466,9 @@ async def api_add_student(request: Request):
         conn_students.commit()
         conn_students.close()
 
-        student = flask_app.get_student_by_id(next_id)
-        try:
-            flask_app.broadcast_data_change('student_added', {'studentId': next_id})
-            flask_app.broadcast_summary_update([next_id])
-        except Exception:
-            pass
+        student = logic.get_student_by_id(next_id)
+        worker.broadcast_data_change('student_added', {'studentId': next_id})
+        worker.request_recalc([next_id])
         return JSONResponse({'success': True, 'student': student})
     except Exception as e:
         traceback.print_exc()
@@ -1143,17 +1098,17 @@ async def restore_backup(request: Request):
 
 
 @fastapi_app.get('/api/list-backups')
-async def list_backups(request: Request):
+async def api_list_backups():
     """Return available backup filenames for students and attendance."""
     try:
-        backups_root = Path(__file__).resolve().parents[1] / 'backups'
-        students_dir = backups_root / 'students'
-        attendance_dir = backups_root / 'attendance'
-
-        students_dir.mkdir(parents=True, exist_ok=True)
-        attendance_dir.mkdir(parents=True, exist_ok=True)
-
         def _list():
+            backups_root = Path(__file__).resolve().parents[1] / 'backups'
+            students_dir = backups_root / 'students'
+            attendance_dir = backups_root / 'attendance'
+
+            students_dir.mkdir(parents=True, exist_ok=True)
+            attendance_dir.mkdir(parents=True, exist_ok=True)
+
             student_backups = sorted([p.name for p in students_dir.glob('*.db')], reverse=True)
             attendance_backups = sorted([p.name for p in attendance_dir.glob('*.db')], reverse=True)
             return student_backups, attendance_backups
@@ -1162,12 +1117,11 @@ async def list_backups(request: Request):
         return JSONResponse({'success': True, 'students': student_backups, 'attendance': attendance_backups})
     except Exception as e:
         traceback.print_exc()
-        return JSONResponse({'success': False, 'error': str(e)}, status_code=500)
-
+        raise HTTPException(status_code=500, detail=str(e))
 
 @fastapi_app.get('/api/download-detailed-attendance-history-csv')
 async def download_detailed_attendance_history_csv():
-    students = flask_app.get_all_students_with_history()
+    students = logic.get_all_students_with_history()
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow(['Student ID', 'Name', 'Date', 'Status'])
@@ -1179,9 +1133,9 @@ async def download_detailed_attendance_history_csv():
 
 @fastapi_app.get('/api/download-attendance-summary-csv')
 async def download_attendance_summary_csv():
-    students = flask_app.get_all_students_with_history()
+    students = logic.get_all_students_with_history()
     if not students:
-        return JSONResponse({'error': 'No students found'}, status_code=404)
+        raise HTTPException(status_code=404, detail='No students found')
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow([
@@ -1190,7 +1144,7 @@ async def download_attendance_summary_csv():
         'On_Time(%)', 'Late(%)', 'Present(%)', 'Absent(%)'
     ])
     for student in students:
-        summary = flask_app.get_attendance_summary(student, students)
+        summary = logic.get_attendance_summary(student)
         writer.writerow([
             student['student_id'],
             student['name'],
