@@ -6,7 +6,7 @@
 - [x] Map out conversion strategy <!-- id: 2 -->
 - [x] Migrating state management (tokens, sessions, events) <!-- id: 6 -->
 - [x] Port remaining endpoints from `app.py` to `fastapi_main.py` (Part 1: Auth/Attendance/Scan) <!-- id: 7 -->
-- [ ] Port remaining endpoints from `app.py` to `fastapi_main.py` (Part 2: Students/History) <!-- id: 9 -->
+- [x] Port remaining endpoints from `app.py` to `fastapi_main.py` (Part 2: Students/History) <!-- id: 9 -->
 - [ ] Port remaining endpoints from `api_endpoints.py` to `fastapi_main.py` <!-- id: 8 -->
 - [ ] Consolidate backend into a single FastAPI application <!-- id: 3 -->
 - [ ] Update frontend to point to the new FastAPI backend <!-- id: 4 -->
