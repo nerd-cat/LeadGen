@@ -15,15 +15,17 @@ import csv
 import io
 import shutil
 from pathlib import Path
-from .database import get_db_connection, DatabaseContext, create_db_file_backup
+from .database import get_db_connection, DatabaseContext, create_db_file_backup, recalculate_school_days
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
 from reportlab.platypus.flowables import Flowable
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib import colors
 
-# Import existing helpers from app.py
-from . import app as flask_app
+# Import new modules
+from . import state
+from . import logic
+from . import worker
 
 fastapi_app = FastAPI(title="LeadGen Backend (FastAPI) - Student APIs")
 
@@ -45,20 +47,12 @@ async def health():
 async def api_server_connections():
     """Return current connection counts (total and authenticated).
 
-    Reads the in-memory tracking structures from the Flask app module so
+    Reads the in-memory tracking structures from the state module so
     the frontend can poll over HTTP instead of relying on WebSocket events.
     """
     try:
-        total = 0
-        authenticated = 0
-        try:
-            total = len(flask_app.connected_sids)
-        except Exception:
-            total = 0
-        try:
-            authenticated = len(getattr(flask_app, 'authenticated_sessions', {}))
-        except Exception:
-            authenticated = 0
+        total = len(state.connected_sids)
+        authenticated = len(state.http_sessions)
         return JSONResponse({'success': True, 'total': total, 'authenticated': authenticated})
     except Exception as e:
         traceback.print_exc()
@@ -75,9 +69,8 @@ async def api_events_poll(since: Optional[int] = Query(0), timeout: Optional[int
     """
     try:
         loop = asyncio.get_running_loop()
-        # Delegate waiting to the Flask app's thread-safe waiter to reuse
-        # the same event queue used by internal broadcast functions.
-        events = await loop.run_in_executor(None, flask_app.wait_for_events, int(since or 0), int(timeout or 25))
+        # Delegate waiting to the state module's thread-safe waiter.
+        events = await loop.run_in_executor(None, state.wait_for_events, int(since or 0), int(timeout or 25))
         latest = max((e['id'] for e in events), default=int(since or 0))
         return JSONResponse({'success': True, 'events': events, 'latest_id': latest})
     except Exception as e:
@@ -89,7 +82,7 @@ async def api_events_poll(since: Optional[int] = Query(0), timeout: Optional[int
 async def api_static_filters():
     """Return computed static filters (grades, classes, roles)."""
     try:
-        out = flask_app.compute_static_filters_from_db()
+        out = logic.compute_static_filters_from_db()
         return JSONResponse({'success': True, **out})
     except Exception as e:
         traceback.print_exc()
