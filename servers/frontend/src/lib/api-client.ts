@@ -1,214 +1,102 @@
 /**
- * API client for Flask backend.
- * Replaces Next.js server actions with HTTP requests to Flask.
- * Now uses WebSocket for most operations, keeping REST for file downloads/uploads.
+ * API client for FastAPI backend.
+ * Replaces Next.js server actions with HTTP requests.
  */
-// Long-polling client migrated from `websocket-client.ts` to centralize
-// HTTP helpers. It provides the same `wsClient` API surface used
-// throughout the frontend.
 
-type EventCallback = (data: any) => void;
+// Helper to provide a unified API interface used throughout the frontend.
 
-class WebSocketClient {
-  private listeners: Map<string, Set<EventCallback>> = new Map();
-  private polling = false;
-  private lastId = 0;
-  private connected = false;
-  private pollController: AbortController | null = null;
+// --- High-level operations implemented over HTTP ---
 
-  connect() {
-    if (this.polling) return;
-    this.polling = true;
-    this.connected = true;
-    this.startPolling();
-  }
+export async function getStaticFilters(): Promise<any> {
+  return await fetchAPI('/api/static-filters');
+}
 
-  disconnect() {
-    this.polling = false;
-    this.connected = false;
-    if (this.pollController) {
-      try { this.pollController.abort(); } catch (e) {}
-      this.pollController = null;
-    }
-  }
+export async function scanStudent(fingerprint: string, scannerToken?: string) {
+  const body: any = { fingerprint };
+  if (scannerToken) body.scanner_token = scannerToken;
+  return await fetchAPI('/api/scan', { method: 'POST', body: JSON.stringify(body) });
+}
 
-  isAuthenticated(): boolean {
-    return false; // authentication is handled via HTTP auth endpoints
-  }
+export async function saveAttendance(students: any[]) {
+  return await fetchAPI('/api/save-attendance', { method: 'POST', body: JSON.stringify({ students }) });
+}
 
-  getCurrentRole(): string | null {
-    return null;
-  }
+export async function addStudent(studentData: any) {
+  return await fetchAPI('/api/add-student', { method: 'POST', body: JSON.stringify(studentData) });
+}
 
-  isConnected(): boolean {
-    return this.connected;
-  }
+export async function removeStudent(studentId: number) {
+  return await fetchAPI('/api/remove-student', { method: 'POST', body: JSON.stringify({ studentId }) });
+}
 
-  on(event: string, cb: EventCallback) {
-    if (!this.listeners.has(event)) this.listeners.set(event, new Set());
-    this.listeners.get(event)!.add(cb);
-  }
+export async function updateStudent(studentId: number, data: any) {
+  return await fetchAPI('/api/update-student', { method: 'POST', body: JSON.stringify({ studentId, data }) });
+}
 
-  off(event: string, cb: EventCallback) {
-    const s = this.listeners.get(event);
-    if (s) s.delete(cb);
-  }
+export async function updatePasswords(passwords: Record<string, string>, authorizerRole: string, authorizerPassword: string) {
+  return await fetchAPI('/api/update-passwords', { method: 'POST', body: JSON.stringify({ passwords, authorizerRole, authorizerPassword }) });
+}
 
-  private dispatch(event: string, data: any) {
-    const s = this.listeners.get(event);
-    if (s) {
-      for (const cb of Array.from(s)) {
-        try { cb(data); } catch (e) { console.error('wsClient listener error', e); }
-      }
-    }
-  }
+export async function listBackups() {
+  return await fetchAPI('/api/list-backups');
+}
 
-  private async startPolling() {
-    while (this.polling) {
-      try {
-            this.pollController = new AbortController();
-            const signal = this.pollController.signal;
-            let body: any = null;
-            try {
-              body = await fetchAPI(`/api/events/poll?since=${this.lastId}&timeout=25`, { signal });
-            } catch (e) {
-              await new Promise(r => setTimeout(r, 1000));
-              continue;
-            }
-            if (body && body.success && Array.isArray(body.events)) {
-          for (const ev of body.events) {
-            try {
-              this.lastId = Math.max(this.lastId, ev.id || 0);
-              if (ev.type) this.dispatch(ev.type, ev.data);
-            } catch (e) {
-              console.error('wsClient: error handling event', e);
-            }
-          }
-        }
-      } catch (e) {
-        if ((e as any)?.name === 'AbortError') {
-          // normal during disconnect
-        } else {
-          console.debug('wsClient.poll error', e);
-          await new Promise(r => setTimeout(r, 1000));
-        }
-      } finally {
-        this.pollController = null;
-      }
-    }
-  }
+export async function restoreBackup(dataType: string, filename: string) {
+  return await fetchAPI('/api/restore-backup', { method: 'POST', body: JSON.stringify({ dataType, filename }) });
+}
 
-  async waitForConnected(timeoutMs: number): Promise<boolean> {
-    if (this.connected) return true;
-    const start = Date.now();
-    while (Date.now() - start < timeoutMs) {
-      if (this.connected) return true;
-      await new Promise(r => setTimeout(r, 100));
-    }
-    return false;
-  }
-
-  // --- High-level operations implemented over HTTP ---
-
-  async getStaticFilters(): Promise<any> {
-    const res = await fetchAPI('/api/static-filters');
-    return res;
-  }
-
-  async scanStudent(fingerprint: string, scannerToken?: string) {
-    const body: any = { fingerprint };
-    if (scannerToken) body.scanner_token = scannerToken;
-    return await fetchAPI('/api/scan', { method: 'POST', body: JSON.stringify(body) });
-  }
-
-  async saveAttendance(students: any[]) {
-    return await fetchAPI('/api/save-attendance', { method: 'POST', body: JSON.stringify({ students }) });
-  }
-
-  async addStudent(studentData: any) {
-    return await fetchAPI('/api/add-student', { method: 'POST', body: JSON.stringify(studentData) });
-  }
-
-  async removeStudent(studentId: number) {
-    return await fetchAPI('/api/remove-student', { method: 'POST', body: JSON.stringify({ studentId }) });
-  }
-
-  async updateStudent(studentId: number, data: any) {
-    return await fetchAPI('/api/update-student', { method: 'POST', body: JSON.stringify({ studentId, data }) });
-  }
-
-  async updatePasswords(passwords: Record<string, string>, authorizerRole: string, authorizerPassword: string) {
-    return await fetchAPI('/api/update-passwords', { method: 'POST', body: JSON.stringify({ passwords, authorizerRole, authorizerPassword }) });
-  }
-
-  async listBackups() {
-    return await fetchAPI('/api/list-backups');
-  }
-
-  async restoreBackup(dataType: string, filename: string) {
-    return await fetchAPI('/api/restore-backup', { method: 'POST', body: JSON.stringify({ dataType, filename }) });
-  }
-
-  async listActionLogs() {
-    return this.getActionLogs();
-  }
-
-  async getActionLogs() {
-    try {
-      const body = await fetchAPI('/api/action-logs');
-      return body.logs || [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  async appendActionLog(timestamp: string, action: string) {
-    const body = await fetchAPI('/api/append-action-log', { method: 'POST', body: JSON.stringify({ timestamp, action }) });
-    return body || { success: true };
-  }
-
-  async clearActionLogs(role: string) {
-    return await fetchAPI('/api/clear-action-logs', { method: 'POST', body: JSON.stringify({ role }) });
-  }
-
-  async getAuthLogs() {
-    try {
-      const body = await fetchAPI('/api/auth-logs');
-      return body.logs || [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  async getAllStudentsSummaries() {
-    try {
-      const body = await fetchAPI('/api/students');
-      // Backend returns { students: [...] }
-      const students = body.students || [];
-      // Map to minimal summaries structure expected by callers.
-      return students.map((s: any) => ({ studentId: s.student_id, name: s.name, grade: s.grade, className: s.className, summary: s.summary || {} }));
-    } catch (e) {
-      return [];
-    }
-  }
-
-  async authenticate(role: string, password: string) {
-    return await fetchAPI('/api/auth/login', { method: 'POST', body: JSON.stringify({ role, password }) });
-  }
-
-  async getCurrentTime(): Promise<string> {
-    try {
-      const r = await fetchAPI('/api/health');
-      if (r) {
-        return new Date().toISOString();
-      }
-    } catch (e) {}
-    return new Date().toISOString();
+export async function getActionLogs() {
+  try {
+    const body = await fetchAPI('/api/action-logs');
+    return body.logs || [];
+  } catch (e) {
+    return [];
   }
 }
 
-export const wsClient = new WebSocketClient();
-export const apiClient = wsClient;
+export async function appendActionLog(timestamp: string, action: string) {
+  const body = await fetchAPI('/api/append-action-log', { method: 'POST', body: JSON.stringify({ timestamp, action }) });
+  return body || { success: true };
+}
+
+export async function clearActionLogs(role: string) {
+  return await fetchAPI('/api/clear-action-logs', { method: 'POST', body: JSON.stringify({ role }) });
+}
+
+export async function getAuthLogs() {
+  try {
+    const body = await fetchAPI('/api/auth-logs');
+    return body.logs || [];
+  } catch (e) {
+    return [];
+  }
+}
+
+export async function getAllStudentsSummaries() {
+  try {
+    const body = await fetchAPI('/api/students');
+    const students = body.students || [];
+    return students.map((s: any) => ({ studentId: s.student_id, name: s.name, grade: s.grade, className: s.className, summary: s.summary || {} }));
+  } catch (e) {
+    return [];
+  }
+}
+
+export async function authenticate(role: string, password: string) {
+  return await fetchAPI('/api/auth/login', { method: 'POST', body: JSON.stringify({ role, password }) });
+}
+
+export async function getCurrentTime(): Promise<string> {
+  try {
+    const r = await fetchAPI('/api/health');
+    if (r) {
+      return new Date().toISOString();
+    }
+  } catch (e) {}
+  return new Date().toISOString();
+}
+
+// ... existing fetchAPI and other helper functions ...
 
 // Previously we attempted to sniff the backend URL by probing the
 // network.  Now that the Next.js development server rewrites `/api/*`
