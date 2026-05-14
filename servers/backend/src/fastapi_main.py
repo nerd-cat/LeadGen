@@ -339,21 +339,8 @@ async def api_attendance_has_data(month: Optional[str] = Query(None), start: Opt
 
 @fastapi_app.on_event('startup')
 async def _startup_watchers():
-    # Initialize the Flask app's DB-mtime handler on the FastAPI/ASGI
-    # event loop so `app.py` owns recalculation and broadcasting.
-    try:
-        import asyncio
-        try:
-            # Use the running ASGI event loop so the backend stores the
-            # correct loop for thread -> asyncio callbacks.
-            flask_app.setup_db_mtime_handler(asyncio.get_running_loop())
-        except Exception:
-            try:
-                flask_app.setup_db_mtime_handler(asyncio.get_event_loop())
-            except Exception:
-                pass
-    except Exception:
-        pass
+    # Initialize worker and DB watchers
+worker.setup_worker(asyncio.get_event_loop())
 
 
 def _filter_students_list(students: List[dict], search: Optional[str], status: Optional[str], grade: Optional[str], class_name: Optional[str], role: Optional[str]):
@@ -479,12 +466,9 @@ async def api_add_student(request: Request):
         conn_students.commit()
         conn_students.close()
 
-        student = flask_app.get_student_by_id(next_id)
-        try:
-            flask_app.broadcast_data_change('student_added', {'studentId': next_id})
-            flask_app.broadcast_summary_update([next_id])
-        except Exception:
-            pass
+        student = logic.get_student_by_id(next_id)
+        worker.broadcast_data_change('student_added', {'studentId': next_id})
+        worker.request_recalc([next_id])
         return JSONResponse({'success': True, 'student': student})
     except Exception as e:
         traceback.print_exc()
