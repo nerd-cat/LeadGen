@@ -16,8 +16,8 @@ import { useActionLogStore } from './use-action-log-store';
 import { useAuthStore } from './use-auth-store';
 import { produce, enableMapSet } from 'immer';
 import { devtools } from 'zustand/middleware';
-import { apiClient } from '@/lib/api-client';
 import { shrinkStudentForList } from '@/lib/utils';
+import * as api from '@/lib/api-client';
 
 // Enable Immer MapSet plugin
 enableMapSet();
@@ -181,8 +181,8 @@ export const useStudentStore = create<StudentStore>()(
             const scanTime = await actions.getCurrentAppTime();
             
             try {
-              // Use WebSocket to scan student
-              const updatedStudent = await apiClient.scanStudent(fingerprint);
+              // Scan student via REST
+              const updatedStudent = await api.scanStudent(fingerprint);
               
               if (updatedStudent) {
                 const studentWithTime = { ...updatedStudent, lastScanTime: scanTime.getTime() };
