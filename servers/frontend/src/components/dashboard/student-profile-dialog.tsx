@@ -891,7 +891,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
 
   // Subscribe to server push updates for attendance_trend to update cache
   useEffect(() => {
-    // WebSocket pushes are used only as a notification to refresh data.
+    // Real-time updates push notifications to refresh data.
     // Invalidate the cached HTTP response for the pushed student/month
     // and trigger an HTTP fetch so the frontend always uses authoritative HTTP data.
     const onPush = (data: any) => {

@@ -9,7 +9,7 @@ import { Server, Activity, Database, Wifi } from "lucide-react";
 import { ActionLog } from "../dashboard/action-log";
 import { AuthLog } from "../dashboard/auth-log";
 import { BackupManagement } from "../dashboard/backup-management";
-// Use HTTP polling for server connection counts instead of WebSocket events
+// Use HTTP polling for server connection counts
 
 export function ServerTab() {
   const { toast } = useToast();
@@ -71,7 +71,7 @@ export function ServerTab() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalConnections === null ? '-' : totalConnections}</div>
-            <p className="text-xs text-muted-foreground">WebSocket connections</p>
+            <p className="text-xs text-muted-foreground">HTTP connections</p>
           </CardContent>
         </Card>
 

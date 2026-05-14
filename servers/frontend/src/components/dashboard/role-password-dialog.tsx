@@ -99,14 +99,14 @@ export function RolePasswordDialog({ role, open, onOpenChange, onSuccess, title,
             onOpenChange(false);
           }
         } else {
-          addLog(`WebSocket authentication failed for role: ${role}`);
-          toast({ variant: 'destructive', title: 'Authentication Failed', description: 'WebSocket authentication failed.' });
+          addLog(`Authentication failed for role: ${role}`);
+          toast({ variant: 'destructive', title: 'Authentication Failed', description: 'Authentication failed.' });
           // Close dialog even on failure per requested behavior
           onOpenChange(false);
         }
       } catch (error) {
-        console.error('WebSocket authentication error:', error);
-        addLog(`WebSocket authentication error for role: ${role}`);
+        console.error('Authentication error:', error);
+        addLog(`Authentication error for role: ${role}`);
         form.setError("password", {
           type: "manual",
           message: "Connection error. Please try again.",

@@ -1,11 +1,11 @@
 
-// Runtime filter arrays — populated at runtime from the server via WebSocket.
+// Runtime filter arrays — populated at runtime from the server via HTTP polling.
 // The authoritative values are provided by the backend. Frontend code should
 // read these arrays (or listen for `static_filters_update`) and avoid embedding
 // canonical lists here to ensure a single source-of-truth.
 import type { PrefectRole } from './types';
 
-// Runtime filter arrays — populated at runtime from the server via WebSocket.
+// Runtime filter arrays — populated at runtime from the server via HTTP polling.
 // The authoritative values are provided by the backend. Frontend code should
 // read these arrays (or listen for `static_filters_update`) and avoid embedding
 // canonical lists here to ensure a single source-of-truth.
@@ -24,7 +24,7 @@ export const STATIC_ROLES: PrefectRole[] = [];
 // Backwards-compatible aliases: components that import `GRADES`, `CLASSES`,
 // and `PREFECT_ROLES` can continue to use those names — they'll reference the
 // runtime arrays and thus will be populated via WebSocket. This preserves the
-// strict WebSocket-only transfer while avoiding mass component rewrites.
+// Authoritative values are populated via HTTP at runtime.
 // Backwards-compatible aliases (deprecated): keep these names so existing
 // import sites don't break. They point to the static/config-backed lists
 // rather than the runtime `AVAILABLE_*` arrays.
@@ -34,7 +34,7 @@ export const PREFECT_ROLES: PrefectRole[] = STATIC_ROLES as PrefectRole[];
 
 // Keep exported arrays in-sync with the central store so existing importers
 // that reference `GRADES`, `CLASSES`, or `PREFECT_ROLES` see updates when
-// the WebSocket populates filters at runtime.
+// The static lists are populated at runtime from the server via HTTP.
 if (typeof window !== 'undefined') {
 	try {
 		// Import here to avoid server-side imports causing React/DOM issues

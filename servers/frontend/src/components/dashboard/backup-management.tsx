@@ -70,7 +70,7 @@ export function BackupManagement() {
   useEffect(() => {
     fetchBackups();
 
-    // Keep backup list in sync with server via WebSocket events
+    // Keep backup list in sync with server via periodic polling.
     // Connection handled centrally in `servers/frontend/src/app/page.tsx`
     const handler = (payload?: any) => {
       try {

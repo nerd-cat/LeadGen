@@ -17,7 +17,7 @@ export function Header() {
 
   useEffect(() => {
     setIsClient(true);
-    // Prefer WebSocket connection state for "Live Sync" indicator
+    // Prefer server connection state for "Live Sync" indicator
     const initial = typeof navigator !== 'undefined' ? navigator.onLine : true;
     setIsOnline(apiClient.isConnected() ?? initial);
 
