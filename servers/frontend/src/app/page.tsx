@@ -136,8 +136,6 @@ export default function Home() {
     };
 
     syncClient.on(syncListener);
-    // Keep realtime_patch on the raw socket for fast incremental patches
-    apiClient.on('realtime_patch', onRealtimePatch);
 
     // Note: tab visibility / beforeunload handlers removed per request.
 

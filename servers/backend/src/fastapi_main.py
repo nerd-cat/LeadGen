@@ -5,7 +5,7 @@ from typing import Optional, List
 import traceback
 import sqlite3
 import time
-from datetime import datetime, date, timedelta
+from datetime import datetime, date, timedelta, timezone
 from fastapi import Request
 from fastapi.responses import StreamingResponse
 import asyncio
@@ -340,7 +340,7 @@ async def api_attendance_has_data(month: Optional[str] = Query(None), start: Opt
 @fastapi_app.on_event('startup')
 async def _startup_watchers():
     # Initialize worker and DB watchers
-worker.setup_worker(asyncio.get_event_loop())
+    worker.setup_worker(asyncio.get_event_loop())
 
 
 def _filter_students_list(students: List[dict], search: Optional[str], status: Optional[str], grade: Optional[str], class_name: Optional[str], role: Optional[str]):
@@ -414,7 +414,7 @@ async def api_add_student(request: Request):
         token = None
         if auth and auth.lower().startswith('bearer '):
             token = auth.split(' ', 1)[1]
-        role = flask_app.validate_http_token(token) if token else None
+        role = state.validate_http_token(token) if token else None
         if not role:
             return JSONResponse({'success': False, 'message': 'Not authenticated'}, status_code=401)
         data = await request.json()
@@ -482,7 +482,7 @@ async def api_remove_student(request: Request):
         token = None
         if auth and auth.lower().startswith('bearer '):
             token = auth.split(' ', 1)[1]
-        role = flask_app.validate_http_token(token) if token else None
+        role = state.validate_http_token(token) if token else None
         if not role:
             return JSONResponse({'success': False, 'message': 'Not authenticated'}, status_code=401)
         data = await request.json()
@@ -507,8 +507,8 @@ async def api_remove_student(request: Request):
         conn_attendance.close()
 
         try:
-            flask_app.broadcast_data_change('student_removed', {'studentId': student_id})
-            flask_app.broadcast_summary_update()
+            state.broadcast_data_change('student_removed', {'studentId': student_id})
+            worker.request_recalc()
         except Exception:
             pass
         return JSONResponse({'success': True})
@@ -524,7 +524,7 @@ async def api_update_student(request: Request):
         token = None
         if auth and auth.lower().startswith('bearer '):
             token = auth.split(' ', 1)[1]
-        role = flask_app.validate_http_token(token) if token else None
+        role = state.validate_http_token(token) if token else None
         if not role:
             return JSONResponse({'success': False, 'message': 'Not authenticated'}, status_code=401)
         data = await request.json()
@@ -611,15 +611,15 @@ async def api_update_student(request: Request):
         conn_students.commit()
         conn_students.close()
 
-        student = flask_app.get_student_by_id(student_id)
+        student = logic.get_student_by_id(student_id)
         try:
             if isinstance(student, dict):
                 student['bach'] = student.get('batch') or student.get('bach')
         except Exception:
             pass
         try:
-            flask_app.broadcast_data_change('student_updated', {'studentId': student_id})
-            flask_app.broadcast_summary_update([student_id])
+            state.broadcast_data_change('student_updated', {'studentId': student_id})
+            worker.request_recalc([student_id])
         except Exception:
             pass
         return JSONResponse({'success': True, 'student': student})
@@ -914,7 +914,7 @@ async def delete_all_backups(request: Request):
 
 @fastapi_app.get('/api/download-student-data-csv')
 async def download_student_data_csv():
-    students = flask_app.get_all_students_with_history()
+    students = logic.get_all_students_with_history()
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow([
@@ -955,7 +955,7 @@ async def upload_student_data_csv(request: Request):
     token = None
     if auth and auth.lower().startswith('bearer '):
         token = auth.split(' ', 1)[1]
-    client_role = flask_app.validate_http_token(token) if token else None
+    client_role = state.validate_http_token(token) if token else None
     if not client_role:
         return JSONResponse({'success': False, 'message': 'Client not authenticated'}, status_code=401)
 
@@ -1008,7 +1008,7 @@ async def restore_backup(request: Request):
     token = None
     if auth and auth.lower().startswith('bearer '):
         token = auth.split(' ', 1)[1]
-    client_role = flask_app.validate_http_token(token) if token else None
+    client_role = state.validate_http_token(token) if token else None
     if not client_role:
         return JSONResponse({'success': False, 'message': 'Client not authenticated'}, status_code=401)
 
@@ -1077,15 +1077,15 @@ async def restore_backup(request: Request):
     # After replacing the attendance DB file, request authoritative recalculation
     if data_type == 'attendance':
         try:
-            await asyncio.to_thread(flask_app.request_recalc)
+            await asyncio.to_thread(worker.request_recalc)
         except Exception as e:
             return JSONResponse({'success': False, 'message': 'Failed to recalculate school days', 'error': str(e)}, status_code=500)
 
     # Broadcast that a backup was restored
     try:
-        flask_app.broadcast_data_change('backup_restored')
+        state.broadcast_data_change('backup_restored')
         try:
-            flask_app.broadcast_summary_update()
+            worker.request_recalc()
         except sqlite3.OperationalError as e:
             return JSONResponse({'success': False, 'message': 'Failed to restore backup', 'error': str(e)}, status_code=500)
         except Exception as e:
@@ -1170,11 +1170,11 @@ async def download_student_attendance_summary_csv(request: Request):
     except Exception:
         data = {}
     student_id = data.get('studentId')
-    student = flask_app.get_student_by_id(student_id)
+    student = logic.get_student_by_id(student_id)
     if not student:
         return JSONResponse({'error': 'Student not found'}, status_code=404)
-    students = flask_app.get_all_students_with_history()
-    summary = flask_app.get_attendance_summary(student, students)
+    summary = logic.get_attendance_summary(student)
+
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow([
@@ -1202,7 +1202,7 @@ async def download_student_attendance_summary_csv(request: Request):
 
 @fastapi_app.get('/api/download-student-data-pdf')
 async def download_student_data_pdf():
-    students = flask_app.get_all_students_with_history()
+    students = logic.get_all_students_with_history()
     buffer = io.BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=landscape(A4))
     from typing import List
@@ -1226,7 +1226,7 @@ async def download_student_data_pdf():
 
 @fastapi_app.get('/api/download-attendance-summary-pdf')
 async def download_attendance_summary_pdf():
-    students = flask_app.get_all_students_with_history()
+    students = logic.get_all_students_with_history()
     buffer = io.BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=landscape(A4))
     from typing import List
@@ -1236,7 +1236,7 @@ async def download_attendance_summary_pdf():
     elements.append(Spacer(1, 12))
     data = [['ID', 'Name', 'Grade', 'Class', 'Total Days', 'On Time', 'Late', 'Present', 'Absent', 'On Time %', 'Late %', 'Present %', 'Absent %']]
     for student in students:
-        summary = flask_app.get_attendance_summary(student, students)
+        summary = logic.get_attendance_summary(student)
         data.append([str(student['student_id']), student['name'], str(student['grade']), student['className'], str(summary['totalSchoolDays']), str(summary['onTimeDays']), str(summary['lateDays']), str(summary['presentDays']), str(summary['absentDays']), f"{summary['onTimePercentage']}%", f"{summary['latePercentage']}%", f"{summary['presencePercentage']}%", f"{summary['absencePercentage']}%"])
     table = Table(data)
     elements.append(table)
@@ -1252,11 +1252,11 @@ async def download_student_attendance_summary_pdf(request: Request):
     except Exception:
         data = {}
     student_id = data.get('studentId')
-    student = flask_app.get_student_by_id(student_id)
+    student = logic.get_student_by_id(student_id)
     if not student:
         return JSONResponse({'error': 'Student not found'}, status_code=404)
-    students = flask_app.get_all_students_with_history()
-    summary = flask_app.get_attendance_summary(student, students)
+    summary = logic.get_attendance_summary(student)
+
     buffer = io.BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=A4)
     from typing import List
@@ -1408,7 +1408,7 @@ async def api_get_auth_logs(limit: Optional[int] = Query(500)):
 @fastapi_app.get("/api/students/{student_id}/attendance")
 async def api_get_student_attendance(student_id: int, month: Optional[str] = Query(None)):
     try:
-        student = flask_app.get_student_by_id(student_id)
+        student = logic.get_student_by_id(student_id)
         if not student:
             raise HTTPException(status_code=404, detail="Student not found")
 
@@ -1525,7 +1525,7 @@ async def api_get_student_attendance_trend(student_id: int, month: Optional[str]
     try:
         if not month:
             raise HTTPException(status_code=400, detail="month query parameter required in YYYY-MM format")
-        student = flask_app.get_student_by_id(student_id)
+        student = logic.get_student_by_id(student_id)
         if not student:
             raise HTTPException(status_code=404, detail="Student not found")
 
@@ -1583,40 +1583,5 @@ async def api_get_student_attendance_trend(student_id: int, month: Optional[str]
         raise HTTPException(status_code=500, detail=str(e))
 
 
-# Combined ASGI app: route `/api` to FastAPI app, everything else to existing Flask/Socket.IO ASGI app
-class CombinedApp:
-    def __init__(self, api_app, legacy_app):
-        self.api_app = api_app
-        self.legacy_app = legacy_app
-
-    async def __call__(self, scope, receive, send):
-        path = scope.get('path', '')
-        if path.startswith('/api') or path.startswith('/_next') or path.startswith('/static'):
-            await self.api_app(scope, receive, send)
-        else:
-            await self.legacy_app(scope, receive, send)
-
-
 # Export ASGI application expected by uvicorn
-from typing import Optional, Type
-WSGIMiddleware: Optional[Type] = None
-try:
-    from starlette.middleware.wsgi import WSGIMiddleware as _WSGIMiddleware
-    WSGIMiddleware = _WSGIMiddleware
-except Exception:
-    # Leave WSGIMiddleware as None when import fails
-    pass
-
-# Prefer the Flask-side ASGI adapter if provided; otherwise wrap the
-# legacy Flask WSGI app with Starlette's WSGI middleware so the combined
-# ASGI app still serves the legacy routes (note: websocket support
-# requires the Flask-side ASGI adapter / python-socketio AsyncServer).
-legacy_app = getattr(flask_app, 'asgi_app', None)
-if legacy_app is None:
-    if WSGIMiddleware is not None:
-        legacy_app = WSGIMiddleware(flask_app.app)
-    else:
-        # Last-resort: try to use the Flask app's WSGI callable directly
-        legacy_app = flask_app.app
-
-app = CombinedApp(fastapi_app, legacy_app)
+app = fastapi_app

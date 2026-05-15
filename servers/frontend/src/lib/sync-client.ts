@@ -1,10 +1,12 @@
-import { apiClient } from './api-client';
 import * as api from './api-client';
 
 type Listener = (event: string, payload?: any) => void;
 
 class SyncClient {
   private listeners: Set<Listener> = new Set();
+  private polling = false;
+  private lastId = 0;
+  private pollController: AbortController | null = null;
 
   on(listener: Listener) {
     this.listeners.add(listener);
@@ -22,100 +24,97 @@ class SyncClient {
   }
 
   start() {
-    // Start the long-poll client (no-op if already running) and bind handlers.
-    try {
-      try { (apiClient as any).connect && (apiClient as any).connect(); } catch (err) { console.debug('apiClient.connect failed', err); }
-      apiClient.on('data_changed', this.handleDataChanged);
-      apiClient.on('summary_update', this.handleSummaryUpdate);
-      apiClient.on('attendance_trend', this.handleAttendanceTrend);
-    } catch (e) {
-      console.debug('sync-client.start bind failed', e);
-    }
+    if (this.polling) return;
+    this.polling = true;
+    this.startPolling();
   }
 
   stop() {
-    try { apiClient.off('data_changed', this.handleDataChanged); } catch (e) {}
-    try { apiClient.off('summary_update', this.handleSummaryUpdate); } catch (e) {}
-    try { apiClient.off('attendance_trend', this.handleAttendanceTrend); } catch (e) {}
+    this.polling = false;
+    if (this.pollController) {
+      try { this.pollController.abort(); } catch (e) {}
+      this.pollController = null;
+    }
   }
 
-  private handleAttendanceTrend = (payload: any) => {
-    try {
-      this.emit('attendance_trend', payload);
-    } catch (e) {
-      console.error('sync-client.handleAttendanceTrend error', e);
-    }
-  };
-
-  private handleSummaryUpdate = (data: any) => {
-    this.emit('summary_update', data);
-  };
-
-  private handleDataChanged = async (payload: any) => {
-    try {
-      const type = payload?.type || null;
-      const data = payload?.data || {};
-      this.emit('data_changed', payload);
-
-      if (!type) return;
-
-      // Full DB change: refresh all summaries
-      if (type === 'attendance_db_changed') {
-        try {
-          const summaries = await api.getAllStudentsSummaries();
-          this.emit('all_summaries', summaries);
-        } catch (e) {
-          console.debug('sync-client: getAllStudentsSummaries failed', e);
+  private async startPolling() {
+    while (this.polling) {
+      try {
+        this.pollController = new AbortController();
+        const signal = this.pollController.signal;
+        
+        const response = await fetch(`/api/events/poll?since=${this.lastId}&timeout=25`, { signal });
+        if (!response.ok) {
+            await new Promise(r => setTimeout(r, 1000));
+            continue;
         }
-      }
-
-      if (type === 'attendance_updated') {
-        const affectedIds: number[] = data?.affectedIds || [];
-        if (Array.isArray(affectedIds) && affectedIds.length > 0) {
-          for (const id of affectedIds) {
+        
+        const body = await response.json();
+        if (body && body.success && Array.isArray(body.events)) {
+          for (const ev of body.events) {
             try {
-              const summary = await api.getStudentSummary(id);
-              this.emit('student_summary', { studentId: id, summary });
+              this.lastId = Math.max(this.lastId, ev.id || 0);
+              if (ev.type) {
+                  this.handleEvent(ev.type, ev.data);
+              }
             } catch (e) {
-              console.debug('sync-client: getStudentSummary failed for', id, e);
+              console.error('sync-client: error handling event', e);
             }
           }
         }
-        this.emit('attendance_updated', { affectedIds });
-      }
-
-      if (type === 'student_added' || type === 'student_removed' || type === 'student_updated') {
-        try {
-          const today = (new Date()).toISOString().slice(0,10);
-          const students = await api.getFilteredStudents({ date: today });
-          this.emit('students_refreshed', { students, type, data });
-        } catch (e) {
-          console.debug('sync-client: getFilteredStudents failed', e);
+      } catch (e) {
+        if ((e as any)?.name === 'AbortError') {
+          // normal during stop
+        } else {
+          console.debug('sync-client.poll error', e);
+          await new Promise(r => setTimeout(r, 1000));
         }
-
-        const sid = data?.studentId;
-        if (sid) {
-          try {
-            const summary = await api.getStudentSummary(sid);
-            this.emit('student_summary', { studentId: sid, summary });
-          } catch (e) {
-            console.debug('sync-client: student summary refresh failed', e);
-          }
-        }
+      } finally {
+        this.pollController = null;
       }
-
-      if (data?.affectedIds && Array.isArray(data.affectedIds)) {
-        for (const id of data.affectedIds) {
-          try {
-            const summary = await api.getStudentSummary(id);
-            this.emit('student_summary', { studentId: id, summary });
-          } catch (e) {}
-        }
-      }
-    } catch (e) {
-      console.error('sync-client.handleDataChanged error', e);
     }
-  };
+  }
+
+  private async handleEvent(type: string, data: any) {
+    this.emit(type, data);
+    this.emit('data_changed', { type, data });
+
+    if (type === 'summary_update') {
+        this.emit('all_summaries', data.summaries);
+    }
+
+    if (type === 'data_changed') {
+        const innerType = data?.type;
+        const innerData = data?.data || {};
+
+        if (innerType === 'attendance_db_changed') {
+            try {
+                const summaries = await api.getAllStudentsSummaries();
+                this.emit('all_summaries', summaries);
+            } catch (e) {}
+        }
+
+        if (innerType === 'attendance_updated') {
+            const affectedIds: number[] = innerData?.affectedIds || [];
+            for (const id of affectedIds) {
+                try {
+                    const summary = await api.getStudentSummary(id);
+                    this.emit('student_summary', { studentId: id, summary });
+                } catch (e) {}
+            }
+        }
+
+        if (innerType === 'student_added' || innerType === 'student_removed' || innerType === 'student_updated') {
+            const sid = innerData?.studentId;
+            if (sid) {
+                try {
+                    const summary = await api.getStudentSummary(sid);
+                    this.emit('student_summary', { studentId: sid, summary });
+                } catch (e) {}
+            }
+        }
+    }
+  }
 }
 
 export const syncClient = new SyncClient();

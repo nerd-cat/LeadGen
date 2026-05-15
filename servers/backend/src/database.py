@@ -5,7 +5,7 @@ SQLite .db files are the single source of truth for all data.
 import sqlite3
 import shutil
 from datetime import datetime
-from typing import Dict, Optional
+from typing import Dict, Optional, List, Any, Callable
 import asyncio
 import inspect
 from pathlib import Path
@@ -60,15 +60,14 @@ def get_db_connection(db_type: str = 'students'):
 
 
 # Callbacks invoked after a successful `recalculate_school_days()` run.
-# External modules (e.g. app.py) can register a callback to be notified
+# External modules can register a callback to be notified
 # when the authoritative school_days table has been rebuilt.
-_post_recalc_callbacks = []
+_post_recalc_callbacks: List[Callable[[], None]] = []
 
 # Callbacks invoked when the attendance DB file mtime changes.
 # The watcher in this module will notify these callbacks and
-# external modules (only `app.py` should register) should perform
-# the actual recalculation and publishing work.
-_post_mtime_change_callbacks = []
+# external modules should perform the actual recalculation and publishing work.
+_post_mtime_change_callbacks: List[Callable[[], None]] = []
 
 # Track last recalculation state for the attendance DB watcher
 _last_recalc_mtime: float = 0.0

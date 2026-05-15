@@ -10,13 +10,13 @@ from .database import recalculate_school_days, start_attendance_watcher, registe
 from .state import append_event
 
 # Thread-based work queue
-_work_queue: "queue.Queue[dict]" = queue.Queue()
+_work_queue: "queue.Queue[Optional[dict]]" = queue.Queue()
 _worker_thread: Optional[threading.Thread] = None
 _main_event_loop: Optional[asyncio.AbstractEventLoop] = None
 
 def _worker_loop() -> None:
-    from .logic import get_all_students_with_history, get_attendance_summary
     """Worker thread: consume work items and process them."""
+    from .logic import get_all_students_with_history, get_attendance_summary
     while True:
         try:
             task = _work_queue.get()
