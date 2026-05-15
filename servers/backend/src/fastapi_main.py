@@ -943,6 +943,84 @@ async def download_student_data_csv():
     return StreamingResponse(io.BytesIO(output.getvalue().encode('utf-8')), media_type='text/csv', headers={'Content-Disposition': 'attachment; filename=student-data.csv'})
 
 
+@fastapi_app.get('/api/download-student-data-json')
+async def download_student_data_json():
+    students = logic.get_all_students_with_history()
+    return JSONResponse(students)
+
+
+@fastapi_app.get('/api/download-attendance-history-json')
+async def download_attendance_history_json():
+    try:
+        conn = get_db_connection('attendance')
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM attendance_records")
+        rows = [dict(r) for r in cursor.fetchall()]
+        conn.close()
+        return JSONResponse(rows)
+    except Exception as e:
+        return JSONResponse({'success': False, 'error': str(e)}, status_code=500)
+
+
+@fastapi_app.post('/api/delete-history')
+async def delete_history(request: Request):
+    # Auth check
+    auth = request.headers.get('authorization')
+    token = None
+    if auth and auth.lower().startswith('bearer '):
+        token = auth.split(' ', 1)[1]
+    if not state.validate_http_token(token):
+        return JSONResponse({'success': False, 'message': 'Not authenticated'}, status_code=401)
+
+    try:
+        conn = get_db_connection('attendance')
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM attendance_records")
+        cursor.execute("DELETE FROM school_days")
+        conn.commit()
+        conn.close()
+        
+        state.broadcast_data_change('attendance_history_deleted')
+        worker.request_recalc()
+        return JSONResponse({'success': True})
+    except Exception as e:
+        return JSONResponse({'success': False, 'error': str(e)}, status_code=500)
+
+
+@fastapi_app.post('/api/delete-all-student-data')
+async def delete_all_student_data(request: Request):
+    # Auth check
+    auth = request.headers.get('authorization')
+    token = None
+    if auth and auth.lower().startswith('bearer '):
+        token = auth.split(' ', 1)[1]
+    if not state.validate_http_token(token):
+        return JSONResponse({'success': False, 'message': 'Not authenticated'}, status_code=401)
+
+    try:
+        # Clear students DB
+        conn_students = get_db_connection('students')
+        cursor_students = conn_students.cursor()
+        cursor_students.execute("DELETE FROM students")
+        cursor_students.execute("DELETE FROM student_fingerprints_id")
+        conn_students.commit()
+        conn_students.close()
+        
+        # Clear attendance DB
+        conn_attendance = get_db_connection('attendance')
+        cursor_attendance = conn_attendance.cursor()
+        cursor_attendance.execute("DELETE FROM attendance_records")
+        cursor_attendance.execute("DELETE FROM school_days")
+        conn_attendance.commit()
+        conn_attendance.close()
+        
+        state.broadcast_data_change('all_data_deleted')
+        worker.request_recalc()
+        return JSONResponse({'success': True})
+    except Exception as e:
+        return JSONResponse({'success': False, 'error': str(e)}, status_code=500)
+
+
 @fastapi_app.post('/api/upload-student-data-csv')
 async def upload_student_data_csv(request: Request):
     """Upload student data from CSV (HTTP wrapper of the legacy Flask route).

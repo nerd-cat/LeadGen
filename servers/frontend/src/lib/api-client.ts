@@ -278,6 +278,10 @@ export async function deleteHistory() {
   return await fetchAPI('/api/delete-history', { method: 'POST' });
 }
 
+export async function deleteAllStudentData() {
+  return await fetchAPI('/api/delete-all-student-data', { method: 'POST' });
+}
+
 // --- Backward compatibility export ---
 export const apiClient = {
   getFilteredStudents,
