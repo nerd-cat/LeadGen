@@ -337,6 +337,148 @@ async def api_attendance_has_data(month: Optional[str] = Query(None), start: Opt
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@fastapi_app.get('/api/attendance/aggregate')
+async def api_attendance_aggregate(start: Optional[str] = Query(None), end: Optional[str] = Query(None), month: Optional[str] = Query(None), grade: Optional[str] = Query('all'), classFilter: Optional[str] = Query(None), roleFilter: Optional[str] = Query(None), status: Optional[str] = Query('all')):
+    try:
+        from datetime import date, timedelta
+        if month:
+            sd = date.fromisoformat(f"{month}-01")
+            start_date = sd
+            if sd.month == 12:
+                next_mon = date(sd.year + 1, 1, 1)
+            else:
+                next_mon = date(sd.year, sd.month + 1, 1)
+            end_date = next_mon - timedelta(days=1)
+        else:
+            start_date = date.fromisoformat(start) if start else date.today()
+            end_date = date.fromisoformat(end) if end else start_date
+
+        params: List[Any] = [start_date.isoformat(), end_date.isoformat()]
+        where_clauses = ['ar.date BETWEEN ? AND ?']
+        if grade and grade != 'all':
+            where_clauses.append('s.grade = ?')
+            params.append(int(grade))
+        if classFilter and classFilter != 'all':
+            where_clauses.append('s.className = ?')
+            params.append(classFilter)
+        if roleFilter and roleFilter != 'all':
+            if roleFilter == 'none':
+                where_clauses.append('(s.role IS NULL OR s.role = "")')
+            else:
+                where_clauses.append('s.role = ?')
+                params.append(roleFilter)
+        if status and status != 'all':
+            where_clauses.append('ar.status = ?')
+            params.append(status)
+
+        sql = f"""
+            SELECT ar.status, COUNT(*) as count
+            FROM attendance_records ar
+            JOIN students s ON s.student_id = ar.student_id
+            WHERE {" AND ".join(where_clauses)}
+            GROUP BY ar.status
+        """
+        conn = get_db_connection('attendance')
+        cur = conn.cursor()
+        cur.execute(sql, tuple(params))
+        rows = cur.fetchall()
+        conn.close()
+
+        counts = {'on time': 0, 'late': 0, 'absent': 0}
+        for r in rows:
+            counts[r['status']] = r['count']
+        
+        total = sum(counts.values())
+        return JSONResponse({
+            'success': True,
+            'on_time': counts['on time'],
+            'late': counts['late'],
+            'absent': counts['absent'],
+            'total': total,
+            'present': counts['on time'] + counts['late']
+        })
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@fastapi_app.get('/api/attendance/trend')
+async def api_attendance_trend(month: Optional[str] = Query(None), grade: Optional[str] = Query('all'), classFilter: Optional[str] = Query(None), roleFilter: Optional[str] = Query(None), status: Optional[str] = Query('all')):
+    try:
+        from datetime import date, timedelta
+        if not month:
+            month = date.today().strftime('%Y-%m')
+        
+        sd = date.fromisoformat(f"{month}-01")
+        if sd.month == 12:
+            next_mon = date(sd.year + 1, 1, 1)
+        else:
+            next_mon = date(sd.year, sd.month + 1, 1)
+        end_date = next_mon - timedelta(days=1)
+
+        # Get daily aggregates for the month
+        params: List[Any] = [sd.isoformat(), end_date.isoformat()]
+        where_clauses = ['ar.date BETWEEN ? AND ?']
+        if grade and grade != 'all':
+            where_clauses.append('s.grade = ?')
+            params.append(int(grade))
+        if classFilter and classFilter != 'all':
+            where_clauses.append('s.className = ?')
+            params.append(classFilter)
+        if roleFilter and roleFilter != 'all':
+            if roleFilter == 'none':
+                where_clauses.append('(s.role IS NULL OR s.role = "")')
+            else:
+                where_clauses.append('s.role = ?')
+                params.append(roleFilter)
+
+        sql = f"""
+            SELECT ar.date, ar.status, COUNT(*) as count
+            FROM attendance_records ar
+            JOIN students s ON s.student_id = ar.student_id
+            WHERE {" AND ".join(where_clauses)}
+            GROUP BY ar.date, ar.status
+        """
+        conn = get_db_connection('attendance')
+        cur = conn.cursor()
+        cur.execute(sql, tuple(params))
+        rows = cur.fetchall()
+        conn.close()
+
+        # Organize by date
+        daily_data = {}
+        curr = sd
+        while curr <= end_date:
+            d_str = curr.isoformat()
+            daily_data[d_str] = {'on time': 0, 'late': 0, 'absent': 0}
+            curr += timedelta(days=1)
+
+        for r in rows:
+            d_str = r['date']
+            if d_str in daily_data:
+                daily_data[d_str][r['status']] = r['count']
+
+        points = []
+        for d_str, counts in sorted(daily_data.items()):
+            total = sum(counts.values())
+            present = counts['on time'] + counts['late']
+            percent = round((present / total * 100), 1) if total > 0 else 0
+            points.append({
+                'label': d_str,
+                'date': d_str,
+                'on_time': counts['on time'],
+                'late': counts['late'],
+                'absent': counts['absent'],
+                'percent': percent,
+                'total': total
+            })
+
+        return JSONResponse({'success': True, 'points': points})
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @fastapi_app.on_event('startup')
 async def _startup_watchers():
     # Initialize worker and DB watchers
