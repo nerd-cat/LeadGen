@@ -136,7 +136,7 @@ export async function getActionLogs() {
   return res.logs || [];
 }
 
-export async function appendActionLog(timestamp: string, action: string) {
+export async function appendToActionLog(timestamp: string, action: string) {
   return await fetchAPI('/api/append-action-log', { method: 'POST', body: JSON.stringify({ timestamp, action }) });
 }
 
@@ -209,6 +209,11 @@ export async function uploadStudentDataFromJson(jsonContent: string, timestamp: 
   return await fetchAPI('/api/upload-student-data-json', { method: 'POST', body: JSON.stringify({ jsonContent, timestamp, isFrozen, authorizerRole, authorizerPassword }) });
 }
 
+export async function downloadAttendanceHistoryAsJson() {
+  const res = await fetchAPI('/api/download-attendance-history-json');
+  return JSON.stringify(res, null, 2);
+}
+
 export async function downloadDetailedAttendanceHistoryAsCsv() {
   return await (await fetch('/api/download-detailed-attendance-history-csv')).text();
 }
@@ -221,10 +226,47 @@ export async function downloadStudentAttendanceSummaryAsCsv(student: any) {
   return await (await fetch('/api/download-student-attendance-summary-csv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ studentId: student.student_id }) })).text();
 }
 
+export async function downloadStudentDataAsPdf(): Promise<string> {
+  const response = await fetch('/api/download-student-data-pdf');
+  const blob = await response.blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve((reader.result as string).split(',')[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+export async function downloadAttendanceSummaryAsPdf(): Promise<string> {
+  const response = await fetch('/api/download-attendance-summary-pdf');
+  const blob = await response.blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve((reader.result as string).split(',')[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+export async function downloadStudentAttendanceSummaryAsPdf(student: any): Promise<string> {
+  const response = await fetch('/api/download-student-attendance-summary-pdf', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ studentId: student.student_id }),
+  });
+  const blob = await response.blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve((reader.result as string).split(',')[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
 // --- Misc ---
 
-export async function getCurrentTime() {
-  const res = await fetchAPI('/api/health');
+export async function getCurrentTime(): Promise<Date> {
+  await fetchAPI('/api/health');
   return new Date();
 }
 
