@@ -15,7 +15,7 @@ import csv
 import io
 import shutil
 from pathlib import Path
-from .database import get_db_connection, DatabaseContext, create_db_file_backup, recalculate_school_days
+from .database import get_db_connection, DatabaseContext, create_db_file_backup, recalculate_school_days, STUDENTS_DB_PATH
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
 from reportlab.platypus.flowables import Flowable
@@ -379,8 +379,9 @@ async def api_attendance_aggregate(start: Optional[str] = Query(None), end: Opti
             GROUP BY ar.status
         """
         conn = get_db_connection('attendance')
+        conn.execute(f"ATTACH DATABASE '{STUDENTS_DB_PATH}' AS students_db")
         cur = conn.cursor()
-        cur.execute(sql, tuple(params))
+        cur.execute(sql.replace('JOIN students s', 'JOIN students_db.students s'), tuple(params))
         rows = cur.fetchall()
         conn.close()
 
@@ -440,8 +441,9 @@ async def api_attendance_trend(month: Optional[str] = Query(None), grade: Option
             GROUP BY ar.date, ar.status
         """
         conn = get_db_connection('attendance')
+        conn.execute(f"ATTACH DATABASE '{STUDENTS_DB_PATH}' AS students_db")
         cur = conn.cursor()
-        cur.execute(sql, tuple(params))
+        cur.execute(sql.replace('JOIN students s', 'JOIN students_db.students s'), tuple(params))
         rows = cur.fetchall()
         conn.close()
 
