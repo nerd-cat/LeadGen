@@ -76,44 +76,23 @@ class SyncClient {
   }
 
   private async handleEvent(type: string, data: any) {
+    // Emit the original event
     this.emit(type, data);
-    this.emit('data_changed', { type, data });
+    
+    // Emit a generic data_changed event for compatibility with generic listeners,
+    // but only if the original event wasn't already data_changed.
+    if (type !== 'data_changed') {
+        this.emit('data_changed', { type, data });
+    }
 
-    if (type === 'summary_update') {
+    // Special handling for summary updates
+    if (type === 'summary_update' && data?.summaries) {
         this.emit('all_summaries', data.summaries);
     }
 
-    if (type === 'data_changed') {
-        const innerType = data?.type;
-        const innerData = data?.data || {};
-
-        if (innerType === 'attendance_db_changed') {
-            try {
-                const summaries = await api.getAllStudentsSummaries();
-                this.emit('all_summaries', summaries);
-            } catch (e) {}
-        }
-
-        if (innerType === 'attendance_updated') {
-            const affectedIds: number[] = innerData?.affectedIds || [];
-            for (const id of affectedIds) {
-                try {
-                    const summary = await api.getStudentSummary(id);
-                    this.emit('student_summary', { studentId: id, summary });
-                } catch (e) {}
-            }
-        }
-
-        if (innerType === 'student_added' || innerType === 'student_removed' || innerType === 'student_updated') {
-            const sid = innerData?.studentId;
-            if (sid) {
-                try {
-                    const summary = await api.getStudentSummary(sid);
-                    this.emit('student_summary', { studentId: sid, summary });
-                } catch (e) {}
-            }
-        }
-    }
+    // Note: Removed redundant fetches for 'attendance_db_changed', 'attendance_updated', etc.
+    // because the server now sends explicit 'summary_update' events with the data
+    // or the page listener handles the refresh via 'data_changed'.
   }
 }
 

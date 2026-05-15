@@ -748,23 +748,28 @@ def start_attendance_watcher(poll_interval: float = 1.0):
     and triggers `recalculate_school_days()` when it is modified.
     """
     def _watcher():
+        global _last_recalc_mtime
         last_mtime = 0
         try:
             last_mtime = ATTENDANCE_DB_PATH.stat().st_mtime
         except Exception:
             last_mtime = 0
+            
         while True:
             try:
+                # Sync with global recalc mtime to avoid infinite loops from our own writes
+                if _last_recalc_mtime > last_mtime:
+                    last_mtime = _last_recalc_mtime
+
                 try:
                     mtime = ATTENDANCE_DB_PATH.stat().st_mtime
                 except Exception:
                     mtime = 0
-                if mtime != last_mtime:
-                    # Notify registered mtime-change callbacks instead
-                    # of performing recalculation here. The application
-                    # layer (`app.py`) is responsible for performing the
-                    # authoritative `recalculate_school_days()` and
-                    # publishing changes to clients.
+
+                if mtime > last_mtime:
+                    # Notify registered mtime-change callbacks.
+                    # The application layer is responsible for performing the
+                    # authoritative `recalculate_school_days()` and publishing changes.
                     try:
                         for cb in list(_post_mtime_change_callbacks):
                             try:
@@ -781,7 +786,6 @@ def start_attendance_watcher(poll_interval: float = 1.0):
                     last_mtime = mtime
                 time.sleep(poll_interval)
             except Exception:
-                # On unexpected watcher failure, sleep a bit and continue
                 time.sleep(poll_interval)
 
     t = threading.Thread(target=_watcher, daemon=True, name='attendance-db-watcher')
