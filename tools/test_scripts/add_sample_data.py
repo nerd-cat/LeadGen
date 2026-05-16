@@ -10,7 +10,7 @@ import sqlite3
 from datetime import datetime, date, timedelta
 
 # Add the servers directory to path so we can import the backend modules
-repo_root = Path(__file__).resolve().parent
+repo_root = Path('/home/senal/code/GitHub/LeadGen')
 sys.path.insert(0, str(repo_root / 'servers' / 'backend' / 'src'))
 
 from database import get_db_connection, init_database
@@ -43,7 +43,7 @@ def add_sample_students():
         for i, (name, grade, classname, role, email, phone, whatsapp) in enumerate(SAMPLE_STUDENTS, start=1):
             cursor.execute('''
                 INSERT INTO students 
-                (student_id, name, grade, className, role, email, phone, whatsapp_no, 
+                (id, name, grade, className, role, email, phone, whatsapp_no, 
                  fingerprint1, fingerprint2, fingerprint3, fingerprint4, created_at, updated_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ''', (

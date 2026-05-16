@@ -16,7 +16,7 @@ def get_student_by_id(student_id: int) -> Optional[Dict]:
     cursor_students = conn_students.cursor()
     
     # Get core student record
-    cursor_students.execute('SELECT * FROM students WHERE student_id = ?', (student_id,))
+    cursor_students.execute('SELECT * FROM students WHERE id = ?', (student_id,))
     row = cursor_students.fetchone()
     if not row:
         conn_students.close()
@@ -124,7 +124,7 @@ def perform_scan_sync(fingerprint: str, scanner_token: Optional[str] = None, sid
         cursor_students.execute('''
             SELECT s.*
             FROM students s
-            JOIN student_fingerprints_id f ON s.student_id = f.student_id
+            JOIN student_fingerprints_id f ON s.id = f.student_id
             WHERE f.fingerprint = ?
             LIMIT 1
         ''', (fingerprint,))
@@ -137,7 +137,7 @@ def perform_scan_sync(fingerprint: str, scanner_token: Optional[str] = None, sid
             return {'success': False, 'message': 'Student not found'}
 
         student = dict(row)
-        student_id = student['student_id']
+        student_id = student['id']
         try:
             conn_students.close()
         except Exception:
@@ -279,6 +279,10 @@ def get_all_students_with_history(target_date: Optional[str] = None) -> List[Dic
     
     for row in students_data:
         student = dict(row)
+        # Map 'id' to 'student_id' if missing for legacy compatibility
+        if 'student_id' not in student and 'id' in student:
+            student['student_id'] = student['id']
+        
         sid_val = student.get('student_id')
         try:
             sid = int(sid_val) if sid_val is not None else None
