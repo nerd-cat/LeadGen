@@ -1272,21 +1272,37 @@ async def restore_backup(request: Request):
 
     backups_root = Path(__file__).resolve().parents[1] / 'backups'
 
+import gzip
+# ...
     def _restore():
         try:
             if data_type == 'students':
-                file_path = backups_root / 'students' / Path(filename).name
+                base_path = backups_root / 'students'
+                file_path = base_path / Path(filename).name
                 if not file_path.exists():
                     return False, 'Backup file not found'
                 main_db_path = Path(__file__).resolve().parents[1] / 'database' / 'students.db'
-                shutil.copy2(file_path, main_db_path)
+                
+                if filename.endswith('.gz'):
+                    with gzip.open(file_path, 'rb') as f_in:
+                        with open(main_db_path, 'wb') as f_out:
+                            shutil.copyfileobj(f_in, f_out)
+                else:
+                    shutil.copy2(file_path, main_db_path)
                 return True, None
             elif data_type == 'attendance':
-                file_path = backups_root / 'attendance' / Path(filename).name
+                base_path = backups_root / 'attendance'
+                file_path = base_path / Path(filename).name
                 if not file_path.exists():
                     return False, 'Backup file not found'
                 main_db_path = Path(__file__).resolve().parents[1] / 'database' / 'attendance.db'
-                shutil.copy2(file_path, main_db_path)
+                
+                if filename.endswith('.gz'):
+                    with gzip.open(file_path, 'rb') as f_in:
+                        with open(main_db_path, 'wb') as f_out:
+                            shutil.copyfileobj(f_in, f_out)
+                else:
+                    shutil.copy2(file_path, main_db_path)
                 return True, None
             return False, 'Invalid dataType'
         except Exception as e:

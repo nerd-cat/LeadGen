@@ -114,8 +114,17 @@ def unregister_post_recalc_callback(cb):
         pass
 
 
+import gzip
+import shutil
+import os
+from datetime import datetime
+from pathlib import Path
+from typing import Dict, Optional
+
+# ... (rest of the imports and constants)
+
 def create_db_file_backup(db_type: str, timestamp: Optional[str] = None) -> Path:
-    """Create a filesystem-level backup copy of a .db file.
+    """Create a compressed filesystem-level backup copy of a .db file.
     
     Backups are stored under servers/backend/backups/<db_type>/ with timestamped filenames.
     """
@@ -134,10 +143,13 @@ def create_db_file_backup(db_type: str, timestamp: Optional[str] = None) -> Path
     backup_dir.mkdir(parents=True, exist_ok=True)
     
     # Match logical backup naming used in the UI / database
-    # e.g. students-backup-<timestamp>.db, attendance-backup-<timestamp>.db
-    filename = f"{db_path.stem}-backup-{timestamp}.db"
+    # e.g. students-backup-<timestamp>.db.gz, attendance-backup-<timestamp>.db.gz
+    filename = f"{db_path.stem}-backup-{timestamp}.db.gz"
     target = backup_dir / filename
-    shutil.copy2(db_path, target)
+    
+    with open(db_path, 'rb') as f_in:
+        with gzip.open(target, 'wb') as f_out:
+            shutil.copyfileobj(f_in, f_out)
     return target
 
 class DatabaseContext:
