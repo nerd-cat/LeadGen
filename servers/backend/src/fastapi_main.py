@@ -310,7 +310,7 @@ async def api_attendance_has_data(month: Optional[str] = Query(None), start: Opt
                 params.append(roleFilter)
 
         if join_students:
-            sql = f"SELECT COUNT(1) as cnt FROM attendance_records ar JOIN students s ON s.student_id = ar.student_id WHERE {' AND '.join(where_clauses)}"
+            sql = f"SELECT COUNT(1) as cnt FROM attendance_records ar JOIN students s ON s.id = ar.student_id WHERE {' AND '.join(where_clauses)}"
         else:
             sql = f"SELECT COUNT(1) as cnt FROM attendance_records ar WHERE {' AND '.join(where_clauses)}"
 
@@ -374,7 +374,7 @@ async def api_attendance_aggregate(start: Optional[str] = Query(None), end: Opti
         sql = f"""
             SELECT ar.status, COUNT(*) as count
             FROM attendance_records ar
-            JOIN students s ON s.student_id = ar.student_id
+            JOIN students s ON s.id = ar.student_id
             WHERE {" AND ".join(where_clauses)}
             GROUP BY ar.status
         """
@@ -436,7 +436,7 @@ async def api_attendance_trend(month: Optional[str] = Query(None), grade: Option
         sql = f"""
             SELECT ar.date, ar.status, COUNT(*) as count
             FROM attendance_records ar
-            JOIN students s ON s.student_id = ar.student_id
+            JOIN students s ON s.id = ar.student_id
             WHERE {" AND ".join(where_clauses)}
             GROUP BY ar.date, ar.status
         """
