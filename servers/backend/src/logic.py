@@ -375,20 +375,9 @@ def get_attendance_summary(student: Dict, all_students: Optional[List[Dict]] = N
             'latePercentage': 0.0
         }
 
+from .config import ATTENDANCE_ONTIME_END, ATTENDANCE_LATE_END, GRADES, PREFECT_ROLES, CLASSES
+
 def compute_static_filters_from_db() -> Dict[str, List[str]]:
-    """Compute distinct grades, classes, and roles from the students DB."""
-    conn = get_db_connection('students')
-    cur = conn.cursor()
-    try:
-        cur.execute('SELECT DISTINCT grade FROM students WHERE grade IS NOT NULL ORDER BY grade')
-        grades = [str(r['grade']) for r in cur.fetchall() if r['grade'] is not None]
+    """Return authoritative grades, classes, and roles from config."""
+    return {'grades': GRADES, 'classes': CLASSES, 'roles': PREFECT_ROLES}
 
-        cur.execute("SELECT DISTINCT className FROM students WHERE className IS NOT NULL AND className != '' ORDER BY className")
-        classes = [r['className'] for r in cur.fetchall()]
-
-        cur.execute("SELECT DISTINCT role FROM students WHERE role IS NOT NULL AND role != '' ORDER BY role")
-        roles = [r['role'] for r in cur.fetchall()]
-    finally:
-        conn.close()
-
-    return {'grades': grades, 'classes': classes, 'roles': roles}

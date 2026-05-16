@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
-from typing import Optional, List
+from typing import Optional, List, Any
 import traceback
 import sqlite3
 import time
@@ -1113,7 +1113,7 @@ async def delete_history(request: Request):
     token = None
     if auth and auth.lower().startswith('bearer '):
         token = auth.split(' ', 1)[1]
-    if not state.validate_http_token(token):
+    if not token or not state.validate_http_token(token):
         return JSONResponse({'success': False, 'message': 'Not authenticated'}, status_code=401)
 
     try:
@@ -1138,7 +1138,7 @@ async def delete_all_student_data(request: Request):
     token = None
     if auth and auth.lower().startswith('bearer '):
         token = auth.split(' ', 1)[1]
-    if not state.validate_http_token(token):
+    if not token or not state.validate_http_token(token):
         return JSONResponse({'success': False, 'message': 'Not authenticated'}, status_code=401)
 
     try:
