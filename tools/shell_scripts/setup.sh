@@ -45,7 +45,7 @@ if ! command -v npm >/dev/null 2>&1; then
 fi
 
 echo ""
-echo attemting to run install-all depandanciies (pyton and node modules)...
+echo attempting to run install-all dependencies (python and node modules)...
 npm run install-all
 
 echo ""

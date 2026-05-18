@@ -42,11 +42,11 @@ else
 fi
 
 echo ""
-echo "Running project-wide install: npm run install-all"
+echo "Running project-wide install: npm run install-servers"
 if command -v npm >/dev/null 2>&1; then
-  npm run install-all
+  npm run install-servers
 else
-  echo "npm not found; cannot run 'npm run install-all'"
+  echo "npm not found; cannot run 'npm run install-servers'"
 fi
 
 echo ""
