@@ -65,7 +65,7 @@ export type StudentStore = {
   recentScans: Student[];
   searchQuery: string;
   selectedStudent: Student | null;
-  statusFilter: AttendanceStatus | null;
+  statusFilter: string | null;
   gradeFilter: string;
   classFilter: string;
   roleFilter: string;
@@ -84,7 +84,7 @@ export type StudentStore = {
     getCurrentAppTime: () => Promise<Date>;
     scanStudent: (fingerprint: string) => void;
     setSearchQuery: (query: string) => void;
-    setStatusFilter: (status: AttendanceStatus | null) => void;
+    setStatusFilter: (status: string | null) => void;
     setGradeFilter: (grade: string) => void;
     setClassFilter: (className: string) => void;
     setRoleFilter: (role: string) => void;

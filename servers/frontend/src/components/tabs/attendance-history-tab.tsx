@@ -154,7 +154,7 @@ function useTweenedArray<T extends Record<string, any>>(data: T[], keyProp: stri
 
 
 export function AttendanceHistoryTab() {
-  const { students, actions, searchQuery, gradeFilter, classFilter, roleFilter, fakeDate, isLoading, availableGrades, availableClasses, availableRoles } = useStudentStore(
+  const { students, actions, searchQuery, gradeFilter, classFilter, roleFilter, statusFilter, fakeDate, isLoading, availableGrades, availableClasses, availableRoles } = useStudentStore(
     (state: any) => ({
       students: state.students,
       actions: state.actions,
@@ -162,6 +162,7 @@ export function AttendanceHistoryTab() {
       gradeFilter: state.gradeFilter,
       classFilter: state.classFilter,
       roleFilter: state.roleFilter,
+      statusFilter: state.statusFilter,
       fakeDate: state.fakeDate,
       isLoading: state.isLoading,
       availableGrades: state.availableGrades,
@@ -169,7 +170,7 @@ export function AttendanceHistoryTab() {
       availableRoles: state.availableRoles,
     })
   );
-  const { setSearchQuery, setGradeFilter, setClassFilter, setRoleFilter, selectStudent, setSelectedDate, fetchAndSetStudents } = actions;
+  const { setSearchQuery, setGradeFilter, setClassFilter, setRoleFilter, setStatusFilter, selectStudent, setSelectedDate, fetchAndSetStudents } = actions;
   const clearFilters = () => useStudentStore.getState().actions.clearFilters();
   
   const selectedDate = useStudentStore((state: any) => state.selectedDate);
@@ -182,7 +183,7 @@ export function AttendanceHistoryTab() {
   // Refetch when any filter changes
   useEffect(() => {
     fetchAndSetStudents();
-  }, [searchQuery, gradeFilter, classFilter, roleFilter, selectedDate, fetchAndSetStudents]);
+  }, [searchQuery, gradeFilter, classFilter, roleFilter, statusFilter, selectedDate, fetchAndSetStudents]);
 
   // Global handler clears filters on tab change; no per-tab cleanup here.
 
@@ -278,14 +279,11 @@ export function AttendanceHistoryTab() {
 
   const selectedStatus = activeIndex !== -1 ? attendanceData[activeIndex]?.name.toLowerCase() as AttendanceStatus : null;
 
-  // Local UI filter for attendance status (overrides pie selection when set)
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-
   // Map UI status strings to backend API status parameter values
   const mapStatusToApi = (s: string | null | undefined) => {
     if (!s) return 'all';
     const v = String(s).toLowerCase();
-    if (v === 'on time' || v === 'ontime') return 'on_time';
+    if (v === 'on time' || v === 'ontime' || v === 'on_time') return 'on time';
     if (v === 'late') return 'late';
     if (v === 'absent') return 'absent';
     return 'all';

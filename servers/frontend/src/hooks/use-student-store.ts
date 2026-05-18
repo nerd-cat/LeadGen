@@ -161,7 +161,7 @@ export const useStudentStore = create<StudentStore>()(
         recentScans: [],
         searchQuery: '',
         selectedStudent: null,
-        statusFilter: null,
+        statusFilter: 'all',
         gradeFilter: 'all',
         classFilter: 'all',
         roleFilter: 'all',
@@ -400,7 +400,7 @@ export const useStudentStore = create<StudentStore>()(
               gradeFilter: 'all', 
               classFilter: 'all', 
               roleFilter: 'all', 
-              statusFilter: null, 
+              statusFilter: 'all', 
               selectedDate: dateToSet,
               // Aggressive cache clearing
               students: [],
@@ -414,7 +414,7 @@ export const useStudentStore = create<StudentStore>()(
           resetToDefault: async () => {
             const fake = get().fakeDate;
             const dateToSet = toLocalDate(fake) || toLocalDate(new Date()) || new Date();
-            set({ searchQuery: '', gradeFilter: 'all', classFilter: 'all', roleFilter: 'all', statusFilter: null, selectedDate: dateToSet });
+            set({ searchQuery: '', gradeFilter: 'all', classFilter: 'all', roleFilter: 'all', statusFilter: 'all', selectedDate: dateToSet });
             await fetchAndSetStudents();
           },
           flushPendingAttendanceChanges: async (date) => {
