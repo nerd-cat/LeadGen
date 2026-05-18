@@ -6,13 +6,33 @@
     "editor.defaultFormatter": "ms-python.python"
   },
   "cSpell.words": [
+    "ASGI",
+    "asgiref",
+    "checkin",
+    "Diri",
+    "dobj",
+    "errstr",
     "fastapi",
+    "Flowable",
+    "flowables",
+    "Guna",
+    "lastrowid",
     "leadgen",
     "mypy",
+    "Nena",
+    "ONTIME",
+    "pagesizes",
     "pycache",
+    "pydantic",
     "pytest",
+    "recalc",
+    "reportlab",
+    "srec",
+    "Suru",
+    "TEXTCOLOR",
     "uvicorn",
     "venv",
-    "vercel"
+    "vercel",
+    "Viru"
   ]
 }
