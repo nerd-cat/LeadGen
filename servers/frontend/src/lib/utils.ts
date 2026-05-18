@@ -148,6 +148,7 @@ export function shrinkStudentForList(student: Student): Student {
     contact: {
       email: student.contact?.email || '',
       phone: student.contact?.phone || '',
+      whatsapp: (student.contact as any)?.whatsapp || '',
     },
     notes: undefined,
     specialRoles: undefined,
