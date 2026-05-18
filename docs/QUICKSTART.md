@@ -2,8 +2,11 @@
 
 Run commands from the project root.
 
-## Prerequisites
-- Node.js v18+, Python 3.8+
+## Requirements
+
+- Node.js v18+
+- Python v3.8+
+- npm
 
 ## Setup
 
