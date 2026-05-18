@@ -368,32 +368,88 @@ async def api_attendance_aggregate(start: Optional[str] = Query(None), end: Opti
             else:
                 where_clauses.append('s.role = ?')
                 params.append(roleFilter)
+        
+        # Capture counts for Pie Chart
+        # If a status filter is active, the pie chart usually still shows the full breakdown
+        # but the list is filtered. However, some UIs want the pie to show only the filtered set.
+        # Given mapStatusToApi(statusFilter) is passed, we should handle it.
+        pie_where = list(where_clauses)
+        pie_params = list(params)
         if status and status != 'all':
             target_status = 'on time' if status in ('on_time', 'on time') else status
-            where_clauses.append('ar.status = ?')
-            params.append(target_status)
+            pie_where.append('ar.status = ?')
+            pie_params.append(target_status)
 
-        sql = f"""
+        sql_pie = f"""
             SELECT ar.status, COUNT(*) as count
             FROM attendance_records ar
             JOIN students s ON s.id = ar.student_id
-            WHERE {" AND ".join(where_clauses)}
+            WHERE {" AND ".join(pie_where)}
             GROUP BY ar.status
         """
+        
+        # Capture counts for Grade Bars
+        sql_grades = f"""
+            SELECT s.grade, ar.status, COUNT(*) as count
+            FROM attendance_records ar
+            JOIN students s ON s.id = ar.student_id
+            WHERE {" AND ".join(pie_where)}
+            GROUP BY s.grade, ar.status
+        """
+
         conn = get_db_connection('attendance')
         conn.execute(f"ATTACH DATABASE '{STUDENTS_DB_PATH}' AS students_db")
         cur = conn.cursor()
-        cur.execute(sql.replace('JOIN students s', 'JOIN students_db.students s'), tuple(params))
-        rows = cur.fetchall()
+        
+        # Execute Pie Query
+        cur.execute(sql_pie.replace('JOIN students s', 'JOIN students_db.students s'), tuple(pie_params))
+        pie_rows = cur.fetchall()
+        
+        # Execute Grade Query
+        cur.execute(sql_grades.replace('JOIN students s', 'JOIN students_db.students s'), tuple(pie_params))
+        grade_rows = cur.fetchall()
         conn.close()
 
         counts = {'on time': 0, 'late': 0, 'absent': 0}
-        for r in rows:
+        for r in pie_rows:
             counts[r['status']] = r['count']
         
         total = sum(counts.values())
+        
+        # Format Grade Bars
+        grade_map = {}
+        for r in grade_rows:
+            g = str(r['grade'])
+            if g not in grade_map:
+                grade_map[g] = {'onTimeCount': 0, 'lateCount': 0, 'absentCount': 0}
+            st = r['status']
+            if st == 'on time': grade_map[g]['onTimeCount'] = r['count']
+            elif st == 'late': grade_map[g]['lateCount'] = r['count']
+            elif st == 'absent': grade_map[g]['absentCount'] = r['count']
+        
+        grade_bars = []
+        for g, gcounts in grade_map.items():
+            gtotal = sum(gcounts.values())
+            grade_bars.append({
+                'grade': g,
+                'onTimeCount': gcounts['onTimeCount'],
+                'lateCount': gcounts['lateCount'],
+                'absentCount': gcounts['absentCount'],
+                'onTime': gcounts['onTimeCount'] / gtotal if gtotal > 0 else 0,
+                'late': gcounts['lateCount'] / gtotal if gtotal > 0 else 0,
+                'absent': gcounts['absentCount'] / gtotal if gtotal > 0 else 0,
+            })
+
         return JSONResponse({
             'success': True,
+            'pie': {
+                'onTimeDays': counts['on time'],
+                'lateDays': counts['late'],
+                'absentDays': counts['absent'],
+                'studentCount': total
+            },
+            'gradeBars': grade_bars,
+            # Legacy fields for compatibility
             'on_time': counts['on time'],
             'late': counts['late'],
             'absent': counts['absent'],
