@@ -41,9 +41,10 @@ const statusColors: Record<AttendanceStatus, string> = {
 };
 
 export function AttendanceTable() {
-    const { students, searchQuery, gradeFilter, classFilter, roleFilter, actions, availableGrades, availableClasses, availableRoles } = useStudentStore(state => ({
+    const { students, searchQuery, statusFilter, gradeFilter, classFilter, roleFilter, actions, availableGrades, availableClasses, availableRoles } = useStudentStore(state => ({
       students: state.students,
       searchQuery: state.searchQuery,
+      statusFilter: state.statusFilter,
       gradeFilter: state.gradeFilter,
       classFilter: state.classFilter,
       roleFilter: state.roleFilter,
@@ -52,7 +53,7 @@ export function AttendanceTable() {
       availableClasses: state.availableClasses,
       availableRoles: state.availableRoles,
     }));
-  const { setSearchQuery, selectStudent, setGradeFilter, setClassFilter, setRoleFilter } = actions;
+  const { setSearchQuery, setStatusFilter, selectStudent, setGradeFilter, setClassFilter, setRoleFilter } = actions;
   const clearFilters = () => useStudentStore.getState().actions.resetToDefault?.();
 
   
@@ -97,6 +98,17 @@ export function AttendanceTable() {
                   </Button>
                 )}
             </div>
+            <Select value={statusFilter || 'all'} onValueChange={setStatusFilter}>
+              <SelectTrigger className="glassmorphic w-[160px]">
+                <SelectValue placeholder="Filter by status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Statuses</SelectItem>
+                <SelectItem value="on time">On Time</SelectItem>
+                <SelectItem value="late">Late</SelectItem>
+                <SelectItem value="absent">Absent</SelectItem>
+              </SelectContent>
+            </Select>
             <Select value={gradeFilter} onValueChange={setGradeFilter}>
               <SelectTrigger className="glassmorphic w-[140px]">
                 <SelectValue placeholder="Filter by grade" />
