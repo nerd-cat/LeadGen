@@ -369,8 +369,9 @@ async def api_attendance_aggregate(start: Optional[str] = Query(None), end: Opti
                 where_clauses.append('s.role = ?')
                 params.append(roleFilter)
         if status and status != 'all':
+            target_status = 'on time' if status in ('on_time', 'on time') else status
             where_clauses.append('ar.status = ?')
-            params.append(status)
+            params.append(target_status)
 
         sql = f"""
             SELECT ar.status, COUNT(*) as count
@@ -492,13 +493,15 @@ def _filter_students_list(students: List[dict], search: Optional[str], status: O
     out = students
     if search:
         s = search.lower()
-        out = [st for st in out if s in (st.get('name','') or '').lower() or s in (st.get('contact',{}).get('phone','') or '') or s in (st.get('contact',{}).get('email','') or '')]
+        out = [st for st in out if s in (st.get('name','') or '').lower() or s in (st.get('contact',{}).get('phone','') or '') or s in (st.get('contact',{}).get('email','') or '') or s in (st.get('contact',{}).get('whatsapp','') or '')]
     if status and status != 'all':
-        out = [st for st in out if st.get('status') == status]
+        # Handle both 'on time' and 'on_time'
+        target_status = 'on time' if status in ('on_time', 'on time') else status
+        out = [st for st in out if st.get('status') == target_status]
     if grade and grade != 'all':
         try:
-            g = int(grade)
-            out = [st for st in out if st.get('grade') == g]
+            # Match either as integer or string
+            out = [st for st in out if str(st.get('grade')) == str(grade)]
         except Exception:
             pass
     if class_name and class_name != 'all':
