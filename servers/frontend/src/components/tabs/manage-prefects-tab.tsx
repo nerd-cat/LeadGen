@@ -24,8 +24,8 @@ import { UploadAuthDialog } from "@/components/dashboard/upload-auth-dialog";
 import { useActionLogStore } from "@/hooks/use-action-log-store";
 
 export function ManagePrefectsTab() {
-  const { students, searchQuery, gradeFilter, classFilter, roleFilter, availableGrades = [], availableClasses = [], availableRoles = [] } = useStudentStore();
-  const { selectStudent, setSearchQuery, setGradeFilter, setClassFilter, setRoleFilter, fetchAndSetStudents } = useStudentStore((state) => state.actions);
+  const { students, searchQuery, statusFilter, gradeFilter, classFilter, roleFilter, availableGrades = [], availableClasses = [], availableRoles = [] } = useStudentStore();
+  const { selectStudent, setSearchQuery, setStatusFilter, setGradeFilter, setClassFilter, setRoleFilter, fetchAndSetStudents } = useStudentStore((state) => state.actions);
   const { user } = useAuthStore();
   const { addActionLog } = useActionLogStore();
   const { toast } = useToast();
@@ -59,7 +59,7 @@ export function ManagePrefectsTab() {
       fetchAndSetStudents();
     }, 150);
     return () => window.clearTimeout(timer);
-  }, [searchQuery, gradeFilter, classFilter, roleFilter, fetchAndSetStudents]);
+  }, [searchQuery, statusFilter, gradeFilter, classFilter, roleFilter, fetchAndSetStudents]);
 
   const handleDownload = async () => {
     setIsDownloading(true);
@@ -253,10 +253,20 @@ export function ManagePrefectsTab() {
                 >
                   <X className="h-4 w-4" />
                 </Button>
-              )}
-            </div>
-
-            <Select value={gradeFilter} onValueChange={setGradeFilter}>
+                )}
+                </div>
+                <Select value={statusFilter || 'all'} onValueChange={setStatusFilter}>
+                <SelectTrigger className="glassmorphic w-full sm:w-[160px]">
+                <SelectValue placeholder="Filter by status" />
+                </SelectTrigger>
+                <SelectContent>
+                <SelectItem value="all">All Statuses</SelectItem>
+                <SelectItem value="on time">On Time</SelectItem>
+                <SelectItem value="late">Late</SelectItem>
+                <SelectItem value="absent">Absent</SelectItem>
+                </SelectContent>
+                </Select>
+                <Select value={gradeFilter} onValueChange={setGradeFilter}>
               <SelectTrigger className="glassmorphic w-full sm:w-[140px]">
                 <SelectValue placeholder="Filter by grade" />
               </SelectTrigger>
