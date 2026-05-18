@@ -14,6 +14,7 @@ import json
 import csv
 import io
 import shutil
+import gzip
 from pathlib import Path
 from .database import get_db_connection, DatabaseContext, create_db_file_backup, recalculate_school_days, STUDENTS_DB_PATH
 from reportlab.lib.pagesizes import A4, landscape
@@ -831,14 +832,14 @@ async def create_backup(request: Request):
             if data_type == 'students':
                 with DatabaseContext('students') as conn_students:
                     cursor_students = conn_students.cursor()
-                    filename = f"{data_type}-backup-{timestamp}{'-FROZEN' if is_frozen else ''}.db"
+                    filename = f"{data_type}-backup-{timestamp}{'-FROZEN' if is_frozen else ''}.db.gz"
                     cursor_students.execute('''
                         INSERT INTO student_backup_sets (filename, is_frozen)
                         VALUES (?, ?)
                     ''', (filename, 1 if is_frozen else 0))
                     backup_id = cursor_students.lastrowid
                     cursor_students.execute('''
-                        SELECT id, name, grade, className, role, phone, whatsapp_no, email,
+                        SELECT student_id, name, grade, className, role, phone, whatsapp_no, email,
                                specialRoles, notes, fingerprint1, fingerprint2, fingerprint3, fingerprint4
                         FROM students
                     ''')
@@ -863,7 +864,7 @@ async def create_backup(request: Request):
             else:
                 with DatabaseContext('attendance') as conn_attendance:
                     cursor_attendance = conn_attendance.cursor()
-                    filename = f"{data_type}-backup-{timestamp}{'-FROZEN' if is_frozen else ''}.db"
+                    filename = f"{data_type}-backup-{timestamp}{'-FROZEN' if is_frozen else ''}.db.gz"
                     cursor_attendance.execute('''
                         INSERT INTO attendance_backup_sets (filename, is_frozen)
                         VALUES (?, ?)
@@ -882,13 +883,13 @@ async def create_backup(request: Request):
 
             # Attempt filesystem-level copy; retry on transient errors
             try:
-                create_db_file_backup(data_type, timestamp)
+                create_db_file_backup(data_type, timestamp, is_frozen=is_frozen)
             except sqlite3.OperationalError as e:
                 if 'locked' in str(e).lower() and attempt < max_attempts:
                     time.sleep(0.2 * attempt)
                     continue
                 # otherwise ignore filesystem copy errors
-            filename = f"{data_type}-backup-{timestamp}{'-FROZEN' if is_frozen else ''}.db"
+            filename = f"{data_type}-backup-{timestamp}{'-FROZEN' if is_frozen else ''}.db.gz"
             return JSONResponse({'filename': filename})
         except sqlite3.OperationalError as e:
             if 'locked' in str(e).lower() and attempt < max_attempts:
@@ -1044,7 +1045,7 @@ async def delete_all_backups(request: Request):
             for sub in ['students', 'attendance']:
                 subdir = backups_root / sub
                 if subdir.exists():
-                    for db_file in subdir.glob('*.db'):
+                    for db_file in subdir.glob('*.db*'):
                         try:
                             db_file.unlink()
                         except Exception:
@@ -1272,8 +1273,6 @@ async def restore_backup(request: Request):
 
     backups_root = Path(__file__).resolve().parents[1] / 'backups'
 
-import gzip
-# ...
     def _restore():
         try:
             if data_type == 'students':
@@ -1343,12 +1342,11 @@ async def api_list_backups():
             backups_root = Path(__file__).resolve().parents[1] / 'backups'
             students_dir = backups_root / 'students'
             attendance_dir = backups_root / 'attendance'
-
             students_dir.mkdir(parents=True, exist_ok=True)
             attendance_dir.mkdir(parents=True, exist_ok=True)
 
-            student_backups = sorted([p.name for p in students_dir.glob('*.db')], reverse=True)
-            attendance_backups = sorted([p.name for p in attendance_dir.glob('*.db')], reverse=True)
+            student_backups = sorted([p.name for p in students_dir.glob('*.db*')], reverse=True)
+            attendance_backups = sorted([p.name for p in attendance_dir.glob('*.db*')], reverse=True)
             return student_backups, attendance_backups
 
         student_backups, attendance_backups = await asyncio.to_thread(_list)
