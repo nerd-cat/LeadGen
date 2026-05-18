@@ -28,9 +28,9 @@ def check_database_integrity(db_path: Path, db_name: str):
         
         # Expected tables for each database
         expected_tables = {
-            'students.db': ['students', 'backups', 'student_fingerprints_id',
+            'students.db': ['students', 'student_fingerprints_id',
                             'student_backup_sets', 'student_backup_items'],
-            'attendance.db': ['attendance_records', 'backups',
+            'attendance.db': ['attendance_records',
                               'attendance_backup_sets', 'attendance_backup_items'],
             'logs.db': ['action_logs', 'auth_logs']
         }

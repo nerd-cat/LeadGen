@@ -123,7 +123,7 @@ from typing import Dict, Optional
 
 # ... (rest of the imports and constants)
 
-def create_db_file_backup(db_type: str, timestamp: Optional[str] = None) -> Path:
+def create_db_file_backup(db_type: str, timestamp: Optional[str] = None, is_frozen: bool = False) -> Path:
     """Create a compressed filesystem-level backup copy of a .db file.
     
     Backups are stored under servers/backend/backups/<db_type>/ with timestamped filenames.
@@ -143,8 +143,9 @@ def create_db_file_backup(db_type: str, timestamp: Optional[str] = None) -> Path
     backup_dir.mkdir(parents=True, exist_ok=True)
     
     # Match logical backup naming used in the UI / database
-    # e.g. students-backup-<timestamp>.db.gz, attendance-backup-<timestamp>.db.gz
-    filename = f"{db_path.stem}-backup-{timestamp}.db.gz"
+    # e.g. students-backup-<timestamp>-FROZEN.db.gz
+    frozen_suffix = "-FROZEN" if is_frozen else ""
+    filename = f"{db_path.stem}-backup-{timestamp}{frozen_suffix}.db.gz"
     target = backup_dir / filename
     
     with open(db_path, 'rb') as f_in:
@@ -211,24 +212,6 @@ def init_database():
         )
     ''')
 
-    # Backups table (in students DB) - legacy JSON-based, kept for compatibility but not used
-    cursor_students.execute('''
-        CREATE TABLE IF NOT EXISTS backups (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            data_type TEXT NOT NULL CHECK(data_type IN ('students', 'attendance')),
-            filename TEXT NOT NULL,
-            data TEXT NOT NULL,
-            is_frozen INTEGER DEFAULT 0,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-    ''')
-    # Ensure no attendance backups are stored in the students database
-    try:
-        cursor_students.execute("DELETE FROM backups WHERE data_type = 'attendance'")
-    except Exception:
-        # If the column/check doesn't exist for some reason, ignore
-        pass
-
     # Relational backup tables for students (no JSON storage)
     cursor_students.execute('''
         CREATE TABLE IF NOT EXISTS student_backup_sets (
@@ -259,12 +242,6 @@ def init_database():
             fingerprint4 TEXT DEFAULT ''
         )
     ''')
-
-    # Clear any legacy JSON backups from students.backups
-    try:
-        cursor_students.execute('DELETE FROM backups')
-    except Exception:
-        pass
 
     # One-time migration: copy legacy fingerprint1-4 columns into student_fingerprints_id
     try:
@@ -480,18 +457,6 @@ def init_database():
     except Exception:
         # If PRAGMA fails, skip migration but keep DB usable
         pass
-    # Legacy JSON-based backups table (kept for compatibility but not used)
-    cursor_attendance.execute('''
-        CREATE TABLE IF NOT EXISTS backups (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            data_type TEXT NOT NULL CHECK(data_type IN ('attendance')),
-            filename TEXT NOT NULL,
-            data TEXT NOT NULL,
-            is_frozen INTEGER DEFAULT 0,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-    ''')
-
     # Relational backup tables for attendance (no JSON storage)
     cursor_attendance.execute('''
         CREATE TABLE IF NOT EXISTS attendance_backup_sets (
@@ -510,12 +475,6 @@ def init_database():
             status TEXT NOT NULL CHECK(status IN ('on time', 'late', 'absent'))
         )
     ''')
-
-    # Clear any legacy JSON backups from attendance.backups
-    try:
-        cursor_attendance.execute('DELETE FROM backups')
-    except Exception:
-        pass
     
     conn_attendance.commit()
     conn_attendance.close()

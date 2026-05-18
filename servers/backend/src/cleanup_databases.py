@@ -46,27 +46,27 @@ def main():
     print("This script will remove tables that shouldn't exist in each database.")
     print()
     
-    # Cleanup students.db - should only have: students, backups, student_fingerprints_id,
+    # Cleanup students.db - should only have: students, student_fingerprints_id,
     # student_backup_sets, student_backup_items
     print("Cleaning students.db...")
     cleanup_database(
         STUDENTS_DB_PATH, 
         'students.db',
-        keep_tables=['students', 'backups', 'student_fingerprints_id',
+        keep_tables=['students', 'student_fingerprints_id',
                      'student_backup_sets', 'student_backup_items'],
-        remove_tables=['attendance_records', 'passwords', 'action_logs', 'auth_logs', 'student_fingerprints']
+        remove_tables=['attendance_records', 'passwords', 'action_logs', 'auth_logs', 'student_fingerprints', 'backups']
     )
     print()
     
-    # Cleanup attendance.db - should only have: attendance_records, backups,
+    # Cleanup attendance.db - should only have: attendance_records,
     # attendance_backup_sets, attendance_backup_items
     print("Cleaning attendance.db...")
     cleanup_database(
         ATTENDANCE_DB_PATH,
         'attendance.db',
-        keep_tables=['attendance_records', 'backups',
+        keep_tables=['attendance_records',
                      'attendance_backup_sets', 'attendance_backup_items'],
-        remove_tables=['students', 'passwords', 'action_logs', 'auth_logs']
+        remove_tables=['students', 'passwords', 'action_logs', 'auth_logs', 'backups']
     )
     print()
     
