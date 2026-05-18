@@ -79,3 +79,32 @@ echo "=========================================="
 - `npm run dev` (starts both)
 - Frontend: `http://localhost:9002`
 - Backend: `http://localhost:5000`
+
+
+## Development
+
+Then install all server dependency's and debug-tools then run both servers by running these commands
+
+```bash
+npm run install-all
+npm run dev
+```
+### Starting servers separately
+
+Installing dependency's
+
+```bash
+npm run install-servers
+```
+
+Backend Server
+
+```bash
+npm run backend
+```
+
+Frontend Server
+
+```bash
+npm run frontend
+```

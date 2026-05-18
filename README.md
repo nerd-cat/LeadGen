@@ -15,7 +15,7 @@ LeadGen is an attendance monitoring system intended for school environments. It 
 - State management: Zustand
 - Real-time: Socket.IO (WebSockets)
 - Backend: Flask with Flask-SocketIO
-- Storage: SQLite databases stored in `servers/backend/data/`
+- Storage: SQLite databases stored in `servers/backend/database/`
 
 ### Primary capabilities
 - Real-time attendance marking with live dashboard synchronization
@@ -36,31 +36,11 @@ Make sure you have
 - Python v3.8+
 - npm
 
-Then install all server dependency's and run both servers using this command
-   
-```bash
-npm run deploy
-```
-
----
-### Starting servers separately
-
-Installing dependency's
+Then install all server dependency's by running these commands
 
 ```bash
-npm run install-servers
-```
-
-Backend Server
-
-```bash
-npm run backend
-```
-
-Frontend Server
-
-```bash
-npm run frontend
+npm run install-all
+npm run dev
 ```
 ---
 ### Defaults
