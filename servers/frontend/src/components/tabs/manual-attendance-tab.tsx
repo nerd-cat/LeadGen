@@ -55,12 +55,13 @@ const isWeekend = (date: Date): boolean => {
 };
 
 export function ManualAttendanceTab() {
-  const { students, actions, fakeDate, searchQuery, gradeFilter, classFilter, roleFilter, isLoading, pendingAttendanceChanges, availableGrades: availableGradesFromStore, availableClasses: availableClassesFromStore, availableRoles: availableRolesFromStore } = useStudentStore(
+  const { students, actions, fakeDate, searchQuery, statusFilter, gradeFilter, classFilter, roleFilter, isLoading, pendingAttendanceChanges, availableGrades: availableGradesFromStore, availableClasses: availableClassesFromStore, availableRoles: availableRolesFromStore } = useStudentStore(
     state => ({
       students: state.students,
       actions: state.actions,
       fakeDate: state.fakeDate,
       searchQuery: state.searchQuery,
+      statusFilter: state.statusFilter,
       gradeFilter: state.gradeFilter,
       classFilter: state.classFilter,
       roleFilter: state.roleFilter,
@@ -74,7 +75,7 @@ export function ManualAttendanceTab() {
   const { user } = useAuthStore();
   const { addActionLog } = useActionLogStore();
   const { toast } = useToast();
-  const { setSearchQuery, setGradeFilter, setClassFilter, setRoleFilter, selectStudent, setSelectedDate, fetchAndSetStudents } = actions;
+  const { setSearchQuery, setStatusFilter, setGradeFilter, setClassFilter, setRoleFilter, selectStudent, setSelectedDate, fetchAndSetStudents } = actions;
   const clearFilters = () => useStudentStore.getState().actions.clearFilters();
   
   const selectedDate = useStudentStore(state => state.selectedDate);
@@ -186,10 +187,10 @@ export function ManualAttendanceTab() {
 
   // Global handler clears filters on tab change; no per-tab cleanup here.
 
-  // Refetch when any filter changes
+  // Re-fetch when any filter changes
   useEffect(() => {
     fetchAndSetStudents();
-  }, [searchQuery, gradeFilter, classFilter, roleFilter, selectedDate, fetchAndSetStudents]);
+  }, [searchQuery, statusFilter, gradeFilter, classFilter, roleFilter, selectedDate, fetchAndSetStudents]);
 
   // Keep a local copy of full student objects (with attendanceHistory) so
   // the Manual Attendance UI can show per-student `checkInTime` values.
@@ -419,6 +420,17 @@ export function ManualAttendanceTab() {
                 />
               </PopoverContent>
             </Popover>
+            <Select value={statusFilter || 'all'} onValueChange={setStatusFilter}>
+              <SelectTrigger className="glassmorphic w-full sm:w-[160px]">
+                <SelectValue placeholder="Filter by status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Statuses</SelectItem>
+                <SelectItem value="on time">On Time</SelectItem>
+                <SelectItem value="late">Late</SelectItem>
+                <SelectItem value="absent">Absent</SelectItem>
+              </SelectContent>
+            </Select>
              <Select value={gradeFilter} onValueChange={setGradeFilter}>
               <SelectTrigger className="glassmorphic w-full sm:w-[140px]">
                 <SelectValue placeholder="Filter by grade" />
