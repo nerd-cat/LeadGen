@@ -599,7 +599,7 @@ export function AttendanceHistoryTab() {
     const p = payload[0]?.payload || {};
     const total = (p.onTimeCount || 0) + (p.lateCount || 0) + (p.absentCount || 0);
     return (
-      <div className="rounded-lg border bg-background/95 p-3 shadow-md glassmorphic">
+      <div className="rounded-lg border border-border/40 p-3 bg-black/80">
         <div className="font-bold mb-1 text-base text-white">{label}</div>
 
         <div className="flex justify-between items-center gap-4 py-1 text-sm">
