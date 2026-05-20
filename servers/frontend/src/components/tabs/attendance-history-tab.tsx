@@ -653,7 +653,27 @@ export function AttendanceHistoryTab() {
                   >
                     <XAxis dataKey="date" tickFormatter={(d) => String(d).slice(5)} stroke="hsl(var(--muted-foreground))" fontSize={12} />
                     <YAxis domain={[0, 100]} tickFormatter={(v) => `${Math.round(Number(v))}%`} stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                    <Tooltip formatter={(v: any) => `${Number(v).toFixed(1)}%`} />
+                    <Tooltip 
+                      content={({ active, payload, label }) => {
+                        if (active && payload && payload.length) {
+                          return (
+                            <div className="rounded-lg border bg-background p-3 shadow-md glassmorphic">
+                              <div className="text-xs text-muted-foreground mb-1">{label}</div>
+                              <div className="space-y-1">
+                                {payload.map((entry: any, index: number) => (
+                                  <div key={index} className="flex items-center gap-2 text-sm font-medium" style={{ color: entry.stroke }}>
+                                    <div className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.stroke }} />
+                                    <span>{entry.name}:</span>
+                                    <span>{Number(entry.value).toFixed(1)}%</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        }
+                        return null;
+                      }}
+                    />
                     <Legend />
                     <Line type="monotone" dataKey="onTimePct" name="On Time" stroke={COLORS['on time']} strokeWidth={2} dot={false} />
                     <Line type="monotone" dataKey="latePct" name="Late" stroke={COLORS.late} strokeWidth={2} dot={false} />
