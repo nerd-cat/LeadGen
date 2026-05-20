@@ -215,6 +215,16 @@ export function AttendanceHistoryTab() {
 
   const selectedDate = useStudentStore((state: any) => state.selectedDate);
 
+  // Synchronize displayedMonth with selectedDate when it changes (e.g. from clearFilters)
+  useEffect(() => {
+    if (selectedDate) {
+      // Create a new Date object to avoid reference issues, and set to start of month
+      // to avoid potential issues with different days in the same month triggering fetches.
+      const d = new Date(selectedDate);
+      setDisplayedMonth(new Date(d.getFullYear(), d.getMonth(), 1));
+    }
+  }, [selectedDate]);
+
   // Sync with dev tools time freeze initially
   useEffect(() => {
     setSelectedDate(fakeDate ? new Date(fakeDate) : new Date());
@@ -416,7 +426,7 @@ export function AttendanceHistoryTab() {
     }
   }, [calendarOpen]);
 
-  const fetchMonthAggregate = useCallback(async (month: Date, grade: string) => {
+  const fetchMonthAggregate = useCallback(async (month: Date) => {
     // Debounce rapid month navigation
     if (fetchTimerRef.current) window.clearTimeout(fetchTimerRef.current);
     return new Promise<void>((resolve) => {
@@ -434,7 +444,7 @@ export function AttendanceHistoryTab() {
               // the authoritative aggregate fetch for accuracy.
 
               // Otherwise fetch full aggregate/trend from the backend
-              const resp = await getAttendanceTrend({ month: monthStr, grade: grade || 'all', classFilter: classFilter || undefined, roleFilter: roleFilter || undefined, status: mapStatusToApi(statusFilter) });
+              const resp = await getAttendanceTrend({ month: monthStr, grade: gradeFilter || 'all', classFilter: classFilter || undefined, roleFilter: roleFilter || undefined, status: mapStatusToApi(statusFilter) });
               const normalizedPoints = resp?.points ?? resp?.data ?? [];
               setMonthPoints(normalizedPoints);
               setMonthAggregate(resp ?? null);
@@ -453,7 +463,7 @@ export function AttendanceHistoryTab() {
         resolve();
       }, 250);
     });
-  }, [classFilter, roleFilter, statusFilter]);
+  }, [gradeFilter, classFilter, roleFilter, statusFilter]);
 
   const fetchDayAggregate = useCallback(async (date: Date | null) => {
     if (!date) {
@@ -503,7 +513,7 @@ export function AttendanceHistoryTab() {
             // Immediately show the calendar while we fetch the full aggregate
             setMonthHasData(true);
             // Re-fetch aggregate for the current month now that we know data exists
-            fetchMonthAggregate(displayedMonth, gradeFilter);
+            fetchMonthAggregate(displayedMonth);
           }
         }
       } catch (e) {
@@ -517,9 +527,9 @@ export function AttendanceHistoryTab() {
       window.removeEventListener('month-no-data', noHandler as EventListener);
       window.removeEventListener('month-has-data', yesHandler as EventListener);
     };
-  }, [displayedMonth, gradeFilter, fetchMonthAggregate]);
+  }, [displayedMonth, fetchMonthAggregate]);
 
-  // Run fetch whenever displayedMonth or gradeFilter changes
+  // Run fetch whenever displayedMonth or any filter changes
   useEffect(() => {
     // Only attempt server fetch if the month overlaps the backend's month window; otherwise we can compute that it's likely empty
     if (!isMonthWithinRange(displayedMonth)) {
@@ -533,11 +543,11 @@ export function AttendanceHistoryTab() {
     }
     let mounted = true;
     (async () => {
-      await fetchMonthAggregate(displayedMonth, gradeFilter);
+      await fetchMonthAggregate(displayedMonth);
       if (!mounted) return;
     })();
-    const onDataChanged = (payload?: any) => fetchMonthAggregate(displayedMonth, gradeFilter);
-    const onSummaryUpdate = () => fetchMonthAggregate(displayedMonth, gradeFilter);
+    const onDataChanged = (payload?: any) => fetchMonthAggregate(displayedMonth);
+    const onSummaryUpdate = () => fetchMonthAggregate(displayedMonth);
     const syncListener = (event: string, payload?: any) => {
       try {
         if (event === 'data_changed') return onDataChanged(payload);
@@ -551,7 +561,7 @@ export function AttendanceHistoryTab() {
       mounted = false;
       try { syncClient.off(syncListener); } catch (e) {}
     };
-  }, [displayedMonth, gradeFilter, fetchMonthAggregate]);
+  }, [displayedMonth, fetchMonthAggregate]);
 
   // Fetch day-level aggregate when selectedDate (the calendar pick) changes
   useEffect(() => {
