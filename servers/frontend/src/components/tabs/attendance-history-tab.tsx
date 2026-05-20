@@ -600,7 +600,7 @@ export function AttendanceHistoryTab() {
     const total = (p.onTimeCount || 0) + (p.lateCount || 0) + (p.absentCount || 0);
     return (
       <div className="rounded-lg border bg-background/95 p-3 shadow-md glassmorphic">
-        <div className="font-black mb-1 text-base text-white">{label}</div>
+        <div className="font-bold mb-1 text-base text-white">{label}</div>
 
         <div className="flex justify-between items-center gap-4 py-1 text-sm">
           <div className="font-medium" style={{ color: COLORS['on time'] }}>On Time</div>
