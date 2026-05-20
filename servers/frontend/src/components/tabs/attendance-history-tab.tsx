@@ -599,28 +599,28 @@ export function AttendanceHistoryTab() {
     const p = payload[0]?.payload || {};
     const total = (p.onTimeCount || 0) + (p.lateCount || 0) + (p.absentCount || 0);
     return (
-      <div className="rounded-md border border-border/40 px-3 py-2 min-w-[120px] bg-background text-foreground shadow-lg">
-        <div className="font-extrabold mb-1 text-base">{label}</div>
+      <div className="rounded-lg border bg-background/95 p-3 shadow-md glassmorphic">
+        <div className="font-extrabold mb-1 text-base text-primary">{label}</div>
 
-        <div className="flex justify-between items-center py-1 text-sm">
-          <div className="font-medium text-[16px]" style={{ color: COLORS['on time'] }}>On Time</div>
-          <div className="font-medium text-[18px]" style={{ color: COLORS['on time'] }}>{p.onTimeCount || 0}</div>
+        <div className="flex justify-between items-center gap-4 py-1 text-sm">
+          <div className="font-medium" style={{ color: COLORS['on time'] }}>On Time</div>
+          <div className="font-medium" style={{ color: COLORS['on time'] }}>{p.onTimeCount || 0}</div>
         </div>
 
-        <div className="flex justify-between items-center py-1 text-sm">
-          <div className="font-medium text-[16px]" style={{ color: COLORS.late }}>Late</div>
-          <div className="font-medium text-[18px]" style={{ color: COLORS.late }}>{p.lateCount || 0}</div>
+        <div className="flex justify-between items-center gap-4 py-1 text-sm">
+          <div className="font-medium" style={{ color: COLORS.late }}>Late</div>
+          <div className="font-medium" style={{ color: COLORS.late }}>{p.lateCount || 0}</div>
         </div>
 
-        <div className="flex justify-between items-center py-1 text-sm">
-          <div className="font-medium text-[16px]" style={{ color: COLORS.absent }}>Absent</div>
-          <div className="font-medium text-[18px]" style={{ color: COLORS.absent }}>{p.absentCount || 0}</div>
+        <div className="flex justify-between items-center gap-4 py-1 text-sm">
+          <div className="font-medium" style={{ color: COLORS.absent }}>Absent</div>
+          <div className="font-medium" style={{ color: COLORS.absent }}>{p.absentCount || 0}</div>
         </div>
 
         <div className="border-t border-border/40 mt-2 pt-2">
-          <div className="flex justify-between items-center text-sm">
-              <div className="text-muted-foreground font-medium" style={{ fontSize: 16 }}>Total</div>
-              <div className="text-muted-foreground font-medium text-[18px]">{total}</div>
+          <div className="flex justify-between items-center gap-4 text-sm">
+              <div className="text-muted-foreground font-medium">Total</div>
+              <div className="text-muted-foreground font-medium">{total}</div>
           </div>
         </div>
       </div>
