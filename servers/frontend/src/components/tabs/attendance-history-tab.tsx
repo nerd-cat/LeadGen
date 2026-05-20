@@ -153,6 +153,46 @@ function useTweenedArray<T extends Record<string, any>>(data: T[], keyProp: stri
 }
 
 
+const isMonthWithinRange = (month: Date) => {
+  // backend 'month' aggregate covers last ~30 days ending today; consider month has possible data if it overlaps last 30 days
+  const today = new Date();
+  const thirtyDaysAgo = new Date();
+  thirtyDaysAgo.setDate(today.getDate() - 29);
+  const monthStart = new Date(month.getFullYear(), month.getMonth(), 1);
+  const monthEnd = new Date(month.getFullYear(), month.getMonth() + 1, 0);
+  return monthEnd >= thirtyDaysAgo && monthStart <= today;
+};
+
+const computeMonthHasDataFromPoints = (points: any[], month: Date) => {
+  if (!points || points.length === 0) return false;
+  const startIso = new Date(month.getFullYear(), month.getMonth(), 1).toISOString().slice(0,10);
+  const endIso = new Date(month.getFullYear(), month.getMonth() + 1, 0).toISOString().slice(0,10);
+  for (const p of points) {
+    const label = p.label || p.date || p[0];
+    if (!label) continue;
+    // labels are often YYYY-MM-DD for month/week ranges
+    if (typeof label === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(label)) {
+      if (label >= startIso && label <= endIso) {
+        // determine if this point contains any attendance (counts or percent)
+        const hasCount = (p.on_time || p.late || p.absent) && ((p.on_time||0) + (p.late||0) + (p.absent||0) > 0);
+        const hasPercent = typeof p.percent === 'number' ? (p.percent > 0) : false;
+        if (hasCount || hasPercent) return true;
+      }
+    }
+  }
+  return false;
+};
+
+// Map UI status strings to backend API status parameter values
+const mapStatusToApi = (s: string | null | undefined) => {
+  if (!s) return 'all';
+  const v = String(s).toLowerCase();
+  if (v === 'on time' || v === 'ontime' || v === 'on_time') return 'on time';
+  if (v === 'late') return 'late';
+  if (v === 'absent') return 'absent';
+  return 'all';
+};
+
 export function AttendanceHistoryTab() {
   const { students, actions, searchQuery, gradeFilter, classFilter, roleFilter, statusFilter, fakeDate, isLoading, availableGrades, availableClasses, availableRoles } = useStudentStore(
     (state: any) => ({
@@ -279,16 +319,6 @@ export function AttendanceHistoryTab() {
 
   const selectedStatus = activeIndex !== -1 ? attendanceData[activeIndex]?.name.toLowerCase() as AttendanceStatus : null;
 
-  // Map UI status strings to backend API status parameter values
-  const mapStatusToApi = (s: string | null | undefined) => {
-    if (!s) return 'all';
-    const v = String(s).toLowerCase();
-    if (v === 'on time' || v === 'ontime' || v === 'on_time') return 'on time';
-    if (v === 'late') return 'late';
-    if (v === 'absent') return 'absent';
-    return 'all';
-  };
-
   type GradeBarDatum = { grade: string; onTime: number; late: number; absent: number; onTimeCount: number; lateCount: number; absentCount: number };
   const gradeWiseStatusData = useMemo<GradeBarDatum[]>(() => {
     // Helper to normalize server gradeBars to the UI shape
@@ -386,6 +416,61 @@ export function AttendanceHistoryTab() {
     }
   }, [calendarOpen]);
 
+  const fetchMonthAggregate = useCallback(async (month: Date, grade: string) => {
+    // Debounce rapid month navigation
+    if (fetchTimerRef.current) window.clearTimeout(fetchTimerRef.current);
+    return new Promise<void>((resolve) => {
+      fetchTimerRef.current = window.setTimeout(async () => {
+        // If a quick-check already marked the month as having data,
+        // keep the calendar visible while we fetch the full aggregate.
+        setMonthHasData((cur) => (cur === true ? true : null)); // loading unless already true
+        setFetchError(false);
+            try {
+              const monthStr = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`;
+
+              // Always fetch the full aggregate here — do not rely on a
+              // cached boolean. The selector emits quick events that we
+              // use to toggle the UI immediately, but we still perform
+              // the authoritative aggregate fetch for accuracy.
+
+              // Otherwise fetch full aggregate/trend from the backend
+              const resp = await getAttendanceTrend({ month: monthStr, grade: grade || 'all', classFilter: classFilter || undefined, roleFilter: roleFilter || undefined, status: mapStatusToApi(statusFilter) });
+              const normalizedPoints = resp?.points ?? resp?.data ?? [];
+              setMonthPoints(normalizedPoints);
+              setMonthAggregate(resp ?? null);
+              const has = computeMonthHasDataFromPoints(normalizedPoints, month);
+              setMonthHasData(has);
+              // No caching: nothing to clear here — aggregate result will
+              // directly update `monthHasData` and `monthPoints`.
+              setFetchError(false);
+            } catch (err) {
+              console.warn('attendance aggregate fetch failed', err);
+              setFetchError(true);
+              // Do NOT override `monthHasData` here. The month selector
+              // issues quick client events (`month-has-data`) which are
+              // authoritative for whether a calendar should be shown.
+            }
+        resolve();
+      }, 250);
+    });
+  }, [classFilter, roleFilter, statusFilter]);
+
+  const fetchDayAggregate = useCallback(async (date: Date | null) => {
+    if (!date) {
+      setDayAggregate(null);
+      return;
+    }
+    try {
+      const iso = date.toISOString().slice(0, 10);
+      // Use start/end to request a single day's aggregate
+      const resp = await getAttendanceAggregate({ start: iso, end: iso, grade: gradeFilter || 'all', classFilter: classFilter || undefined, roleFilter: roleFilter || undefined, status: mapStatusToApi(statusFilter) });
+      setDayAggregate(resp ?? null);
+    } catch (e) {
+      console.warn('day aggregate fetch failed', e);
+      setDayAggregate(null);
+    }
+  }, [gradeFilter, classFilter, roleFilter, statusFilter]);
+
   // Listen for client-only quick-notifications from the month selector.
   // The selector dispatches a `month-no-data` CustomEvent when it detects
   // the backend explicitly reports no data for a selected month. Only
@@ -432,93 +517,7 @@ export function AttendanceHistoryTab() {
       window.removeEventListener('month-no-data', noHandler as EventListener);
       window.removeEventListener('month-has-data', yesHandler as EventListener);
     };
-  }, [displayedMonth, gradeFilter]);
-
-
-  const isMonthWithinRange = (month: Date) => {
-    // backend 'month' aggregate covers last ~30 days ending today; consider month has possible data if it overlaps last 30 days
-    const today = new Date();
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(today.getDate() - 29);
-    const monthStart = new Date(month.getFullYear(), month.getMonth(), 1);
-    const monthEnd = new Date(month.getFullYear(), month.getMonth() + 1, 0);
-    return monthEnd >= thirtyDaysAgo && monthStart <= today;
-  };
-
-  const computeMonthHasDataFromPoints = (points: any[], month: Date) => {
-    if (!points || points.length === 0) return false;
-    const startIso = new Date(month.getFullYear(), month.getMonth(), 1).toISOString().slice(0,10);
-    const endIso = new Date(month.getFullYear(), month.getMonth() + 1, 0).toISOString().slice(0,10);
-    for (const p of points) {
-      const label = p.label || p.date || p[0];
-      if (!label) continue;
-      // labels are often YYYY-MM-DD for month/week ranges
-      if (typeof label === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(label)) {
-        if (label >= startIso && label <= endIso) {
-          // determine if this point contains any attendance (counts or percent)
-          const hasCount = (p.on_time || p.late || p.absent) && ((p.on_time||0) + (p.late||0) + (p.absent||0) > 0);
-          const hasPercent = typeof p.percent === 'number' ? (p.percent > 0) : false;
-          if (hasCount || hasPercent) return true;
-        }
-      }
-    }
-    return false;
-  };
-
-  const fetchMonthAggregate = async (month: Date, grade: string) => {
-    // Debounce rapid month navigation
-    if (fetchTimerRef.current) window.clearTimeout(fetchTimerRef.current);
-    return new Promise<void>((resolve) => {
-      fetchTimerRef.current = window.setTimeout(async () => {
-        // If a quick-check already marked the month as having data,
-        // keep the calendar visible while we fetch the full aggregate.
-        setMonthHasData((cur) => (cur === true ? true : null)); // loading unless already true
-        setFetchError(false);
-            try {
-              const monthStr = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`;
-
-              // Always fetch the full aggregate here — do not rely on a
-              // cached boolean. The selector emits quick events that we
-              // use to toggle the UI immediately, but we still perform
-              // the authoritative aggregate fetch for accuracy.
-
-              // Otherwise fetch full aggregate/trend from the backend
-              const resp = await getAttendanceTrend({ month: monthStr, grade: grade || 'all', classFilter: classFilter || undefined, roleFilter: roleFilter || undefined, status: mapStatusToApi(statusFilter) });
-              const normalizedPoints = resp?.points ?? resp?.data ?? [];
-              setMonthPoints(normalizedPoints);
-              setMonthAggregate(resp ?? null);
-              const has = computeMonthHasDataFromPoints(normalizedPoints, month);
-              setMonthHasData(has);
-              // No caching: nothing to clear here — aggregate result will
-              // directly update `monthHasData` and `monthPoints`.
-              setFetchError(false);
-            } catch (err) {
-              console.warn('attendance aggregate fetch failed', err);
-              setFetchError(true);
-              // Do NOT override `monthHasData` here. The month selector
-              // issues quick client events (`month-has-data`) which are
-              // authoritative for whether a calendar should be shown.
-            }
-        resolve();
-      }, 250);
-    });
-  };
-
-  const fetchDayAggregate = async (date: Date | null) => {
-    if (!date) {
-      setDayAggregate(null);
-      return;
-    }
-    try {
-      const iso = date.toISOString().slice(0, 10);
-      // Use start/end to request a single day's aggregate
-      const resp = await getAttendanceAggregate({ start: iso, end: iso, grade: gradeFilter || 'all', classFilter: classFilter || undefined, roleFilter: roleFilter || undefined, status: mapStatusToApi(statusFilter) });
-      setDayAggregate(resp ?? null);
-    } catch (e) {
-      console.warn('day aggregate fetch failed', e);
-      setDayAggregate(null);
-    }
-  };
+  }, [displayedMonth, gradeFilter, fetchMonthAggregate]);
 
   // Run fetch whenever displayedMonth or gradeFilter changes
   useEffect(() => {
@@ -552,13 +551,12 @@ export function AttendanceHistoryTab() {
       mounted = false;
       try { syncClient.off(syncListener); } catch (e) {}
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [displayedMonth, gradeFilter]);
+  }, [displayedMonth, gradeFilter, fetchMonthAggregate]);
 
   // Fetch day-level aggregate when selectedDate (the calendar pick) changes
   useEffect(() => {
     fetchDayAggregate(selectedDate || null);
-  }, [selectedDate, gradeFilter, classFilter, roleFilter]);
+  }, [selectedDate, fetchDayAggregate]);
 
   const filteredStudentsForTable = useMemo(() => {
     if (!selectedStatus) return students;
