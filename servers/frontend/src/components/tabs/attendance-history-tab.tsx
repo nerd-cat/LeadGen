@@ -43,7 +43,7 @@ const COLORS: Record<AttendanceStatus, string> = {
   weekend: "hsl(var(--muted-foreground))",
 };
 
- 
+
 
 const renderCustomizedLabel = ({ cx, cy, midAngle, outerRadius, percent, payload }: any) => {
   // Avoid rendering labels for very small slices (costly and noisy)
@@ -75,7 +75,7 @@ const renderCustomizedLabel = ({ cx, cy, midAngle, outerRadius, percent, payload
 const renderActiveShape = (props: any) => {
   const RADIAN = Math.PI / 180;
   const { cx, cy, midAngle, innerRadius, outerRadius, startAngle, endAngle, fill } = props;
-  
+
   const shift = 14;
   const dx = shift * Math.cos(-midAngle * RADIAN);
   const dy = shift * Math.sin(-midAngle * RADIAN);
@@ -172,14 +172,14 @@ export function AttendanceHistoryTab() {
   );
   const { setSearchQuery, setGradeFilter, setClassFilter, setRoleFilter, setStatusFilter, selectStudent, setSelectedDate, fetchAndSetStudents } = actions;
   const clearFilters = () => useStudentStore.getState().actions.clearFilters();
-  
+
   const selectedDate = useStudentStore((state: any) => state.selectedDate);
 
   // Sync with dev tools time freeze initially
   useEffect(() => {
     setSelectedDate(fakeDate ? new Date(fakeDate) : new Date());
   }, [fakeDate, setSelectedDate]);
-  
+
   // Refetch when any filter changes
   useEffect(() => {
     fetchAndSetStudents();
@@ -229,7 +229,7 @@ export function AttendanceHistoryTab() {
   const onContainerClick = (e: React.MouseEvent) => {
     // Only reset if clicking on empty space in the chart area
     const target = e.target as HTMLElement;
-    if (target.closest('.recharts-pie-sector') === null && 
+    if (target.closest('.recharts-pie-sector') === null &&
         target.closest('.recharts-legend-item') === null &&
         !target.closest('.recharts-tooltip-wrapper')) {
       setActiveIndex(-1);
@@ -240,7 +240,7 @@ export function AttendanceHistoryTab() {
     if (data && data.activePayload && data.activePayload.length > 0) {
       const gradeString = data.activePayload[0].payload.grade;
       const grade = gradeString.replace('Grade ', '');
-      
+
       if (grade === gradeFilter) {
         setGradeFilter("all");
       } else {
@@ -368,7 +368,7 @@ export function AttendanceHistoryTab() {
   }, [monthPoints, displayedMonth]);
   const fetchTimerRef = useRef<number | null>(null);
 
-  
+
 
   // Control popover open state so we can intercept Radix outside events
   const [calendarOpen, setCalendarOpen] = useState<boolean>(false);
@@ -599,7 +599,7 @@ export function AttendanceHistoryTab() {
     const p = payload[0]?.payload || {};
     const total = (p.onTimeCount || 0) + (p.lateCount || 0) + (p.absentCount || 0);
     return (
-      <div className="rounded-lg border border-border/40 p-3 bg-black/80">
+      <div className="rounded-lg border border-border/40 p-3 bg-black/65">
         <div className="font-bold mb-1 text-base text-white">{label}</div>
 
         <div className="flex justify-between items-center gap-4 py-1 text-sm">
@@ -653,7 +653,7 @@ export function AttendanceHistoryTab() {
                   >
                     <XAxis dataKey="date" tickFormatter={(d) => String(d).slice(5)} stroke="hsl(var(--muted-foreground))" fontSize={12} />
                     <YAxis domain={[0, 100]} tickFormatter={(v) => `${Math.round(Number(v))}%`} stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                    <Tooltip 
+                    <Tooltip
                       content={({ active, payload, label }) => {
                         if (active && payload && payload.length) {
                           return (
@@ -724,7 +724,7 @@ export function AttendanceHistoryTab() {
             </div>
           </CardContent>
         </Card>
-        
+
         <Card className="glassmorphic glowing-border">
             <CardHeader>
               <CardTitle className="font-headline text-primary">Section wise Presence</CardTitle>
@@ -933,7 +933,7 @@ export function AttendanceHistoryTab() {
                         <FilterX className="h-5 w-5 text-muted-foreground" />
                       </Button>
 
-                      
+
                     </div>
                   </div>
                 </div>
