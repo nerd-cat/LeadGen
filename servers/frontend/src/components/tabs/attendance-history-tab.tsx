@@ -600,6 +600,19 @@ export function AttendanceHistoryTab() {
     if (s) setStatusFilter(s);
   }, [activeIndex, attendanceData]);
 
+  const lineGraphData = useMemo(() => {
+    return (monthPoints || []).map((p: any) => {
+      const label = p.label || p.date || p[0] || '';
+      const studentCount = Number((p.studentCount ?? p.student_count ?? ((p.on_time || 0) + (p.late || 0) + (p.absent || 0))) || 0);
+      const onTimePct = studentCount > 0 ? ((Number(p.on_time || 0) / studentCount) * 100) : (typeof p.on_time_percent === 'number' ? p.on_time_percent : (p.percent || 0));
+      const latePct = studentCount > 0 ? ((Number(p.late || 0) / studentCount) * 100) : (typeof p.late_percent === 'number' ? p.late_percent : 0);
+      const absentPct = studentCount > 0 ? ((Number(p.absent || 0) / studentCount) * 100) : (typeof p.absent_percent === 'number' ? p.absent_percent : 0);
+      return { date: label, onTimePct: Number(onTimePct), latePct: Number(latePct), absentPct: Number(absentPct) };
+    });
+  }, [monthPoints]);
+
+  const tweenedLineData = useTweenedArray(lineGraphData, 'date', ['onTimePct', 'latePct', 'absentPct'], 500);
+
   const percentageFormatter = (value: number) => `${(Math.round(value * 100 * 10) / 10).toFixed(1)}%`;
 
   const GradeTooltip = ({ active, payload, label }: any) => {
@@ -649,14 +662,7 @@ export function AttendanceHistoryTab() {
               <div className="h-full">
                 <ResponsiveContainer>
                   <RechartsLineChart
-                    data={(monthPoints || []).map((p: any) => {
-                      const label = p.label || p.date || p[0] || '';
-                      const studentCount = Number((p.studentCount ?? p.student_count ?? ((p.on_time||0)+(p.late||0)+(p.absent||0))) || 0);
-                      const onTimePct = studentCount > 0 ? ((Number(p.on_time||0) / studentCount) * 100) : (typeof p.on_time_percent === 'number' ? p.on_time_percent : (p.percent || 0));
-                      const latePct = studentCount > 0 ? ((Number(p.late||0) / studentCount) * 100) : (typeof p.late_percent === 'number' ? p.late_percent : 0);
-                      const absentPct = studentCount > 0 ? ((Number(p.absent||0) / studentCount) * 100) : (typeof p.absent_percent === 'number' ? p.absent_percent : 0);
-                      return { date: label, onTimePct: Number(onTimePct), latePct: Number(latePct), absentPct: Number(absentPct) };
-                    })}
+                    data={tweenedLineData}
                     margin={{ left: 12, right: 24, top: 20, bottom: 20 }}
                   >
                     <XAxis dataKey="date" tickFormatter={(d) => String(d).slice(5)} stroke="hsl(var(--muted-foreground))" fontSize={12} />
@@ -683,9 +689,9 @@ export function AttendanceHistoryTab() {
                       }}
                     />
                     <Legend />
-                    <Line type="monotone" dataKey="onTimePct" name="On Time" stroke={COLORS['on time']} strokeWidth={2} dot={false} />
-                    <Line type="monotone" dataKey="latePct" name="Late" stroke={COLORS.late} strokeWidth={2} dot={false} />
-                    <Line type="monotone" dataKey="absentPct" name="Absent" stroke={COLORS.absent} strokeWidth={2} dot={false} />
+                    <Line type="monotone" dataKey="onTimePct" name="On Time" stroke={COLORS['on time']} strokeWidth={2} dot={false} isAnimationActive={false} />
+                    <Line type="monotone" dataKey="latePct" name="Late" stroke={COLORS.late} strokeWidth={2} dot={false} isAnimationActive={false} />
+                    <Line type="monotone" dataKey="absentPct" name="Absent" stroke={COLORS.absent} strokeWidth={2} dot={false} isAnimationActive={false} />
                   </RechartsLineChart>
                 </ResponsiveContainer>
               </div>
