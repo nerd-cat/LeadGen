@@ -353,7 +353,7 @@ export const useStudentStore = create<StudentStore>()(
             get().actions.fetchAndSetStudents(); // Refetch to show updated data
           },
           // Manage a local cache of pending attendance changes so the UI can batch them
-          addPendingAttendanceChange: (studentId: number, change: any) => {
+          addPendingAttendanceChange: (studentId: string, change: any) => {
             set(produce((state: StudentStore) => {
               state.pendingAttendanceChanges = {
                 ...(state.pendingAttendanceChanges || {}),
@@ -447,7 +447,7 @@ export const useStudentStore = create<StudentStore>()(
             await deleteAllStudentDataAction();
             get().actions.fetchAndSetStudents();
           },
-          updateStudentSummaries: (summaries: { studentId: number; summary: any }[]) => {
+          updateStudentSummaries: (summaries: { studentId: string; summary: any }[]) => {
             set(produce((state) => {
               // create a new Map instance so React/Zustand see a new reference
               const newMap = new Map(state.studentSummaries);
