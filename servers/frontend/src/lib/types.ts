@@ -16,7 +16,7 @@ export type AttendanceRecord = {
 };
 
 export type Student = {
-  id: number;
+  student_id: string; // Changed from id: number
   fingerprints: [string, string, string, string];
   name: string;
   grade: number;
@@ -39,27 +39,16 @@ export type Student = {
 // Represents a new student being added, without app-generated fields like id
 export type NewStudent = Omit<
   Student,
-  'id' | 'status' | 'hasScannedToday' | 'lastScanTime' | 'attendanceHistory'
+  'student_id' | 'status' | 'hasScannedToday' | 'lastScanTime' | 'attendanceHistory'
 > & {
   fingerprints?: [string, string, string, string];
 };
 
-export type AttendanceSummary = {
-  totalSchoolDays: number;
-  presentDays: number;
-  absentDays: number;
-  onTimeDays: number;
-  lateDays: number;
-  presencePercentage: number;
-  absencePercentage: number;
-  onTimePercentage: number;
-  latePercentage: number;
-};
-
+// ... (updated references in StudentStore)
 export type StudentStore = {
   students: Student[]; // This is the filtered list for the UI
   fullRoster: Student[]; // This is the complete, unfiltered list for stats
-  studentSummaries: Map<number, AttendanceSummary>; // Cached summaries from backend
+  studentSummaries: Map<string, AttendanceSummary>; // Cached summaries from backend (key: student_id: string)
   isLoading: boolean;
   scannedStudent: Student | null;
   recentScans: Student[];
@@ -75,7 +64,7 @@ export type StudentStore = {
   availableClasses?: string[];
   availableRoles?: string[];
   pendingAttendanceChanges?: Record<
-    number,
+    string, // key: student_id: string
     { status?: AttendanceStatus | 'null'; checkInTime?: string | null }
   >;
 
@@ -92,13 +81,13 @@ export type StudentStore = {
     selectStudent: (student: Student | null) => void;
     setFilterOptions?: (opts: { grades?: string[]; classes?: string[]; roles?: string[] }) => void;
     addStudent: (newStudent: NewStudent) => Promise<void>;
-    removeStudent: (studentId: number) => Promise<void>;
+    removeStudent: (studentId: string) => Promise<void>; // Changed from number
     updateStudent: (
-      studentId: number,
-      updatedDetails: Partial<Omit<Student, 'id'>>
+      studentId: string, // Changed from number
+      updatedDetails: Partial<Omit<Student, 'student_id'>> // Changed from id
     ) => Promise<void>;
-    updateBulkAttendance: (date: Date, changes: Record<number, any>) => Promise<void>;
-    addPendingAttendanceChange: (studentId: number, change: any) => void;
+    updateBulkAttendance: (date: Date, changes: Record<string, any>) => Promise<void>; // Changed from number key
+    addPendingAttendanceChange: (studentId: string, change: any) => void; // Changed from number
     clearPendingAttendanceChanges: () => void;
     flushPendingAttendanceChanges: (date: Date) => Promise<void>;
     // Clear UI filters to default values (used when leaving tabs)
@@ -111,7 +100,7 @@ export type StudentStore = {
     setFakeDate: (date: Date | null) => void;
     clearCache: () => void;
     updateStudentSummaries: (
-      summaries: { studentId: number; summary: AttendanceSummary }[]
+      summaries: { studentId: string; summary: AttendanceSummary }[]
     ) => void;
     // Merge a server-sent realtime patch (no filter reset)
     applyRealtimeUpdate?: (payload: any) => void;
