@@ -180,7 +180,7 @@ def init_database():
     
     cursor_students.execute('''
         CREATE TABLE IF NOT EXISTS students (
-            student_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id TEXT PRIMARY KEY,
             name TEXT NOT NULL,
             grade INTEGER NOT NULL,
             className TEXT NOT NULL,
@@ -204,7 +204,7 @@ def init_database():
     cursor_students.execute('''
         CREATE TABLE IF NOT EXISTS student_fingerprints_id (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            student_id INTEGER NOT NULL,
+            student_id TEXT NOT NULL,
             fingerprint TEXT NOT NULL,
             position INTEGER NOT NULL, -- 1..4 to indicate slot
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -225,7 +225,7 @@ def init_database():
         CREATE TABLE IF NOT EXISTS student_backup_items (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             backup_id INTEGER NOT NULL,
-            student_id INTEGER NOT NULL,
+            student_id TEXT NOT NULL,
             name TEXT NOT NULL,
             grade INTEGER NOT NULL,
             className TEXT NOT NULL,
@@ -381,7 +381,7 @@ def init_database():
     
     cursor_attendance.execute('''
         CREATE TABLE IF NOT EXISTS attendance_records (
-            student_id INTEGER NOT NULL,
+            student_id TEXT NOT NULL,
             date TEXT NOT NULL,
             status TEXT NOT NULL CHECK(status IN ('on time', 'late', 'absent')),
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -398,6 +398,7 @@ def init_database():
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
+
     # Ensure `check_in_time` column exists; if not, add it and populate existing rows.
     # Make migration resilient to busy/locked DB and run multiple retries if necessary.
     try:
@@ -470,7 +471,7 @@ def init_database():
         CREATE TABLE IF NOT EXISTS attendance_backup_items (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             backup_id INTEGER NOT NULL,
-            student_id INTEGER NOT NULL,
+            student_id TEXT NOT NULL,
             date TEXT NOT NULL,
             status TEXT NOT NULL CHECK(status IN ('on time', 'late', 'absent'))
         )
@@ -532,7 +533,7 @@ def migrate_json_to_sqlite():
 init_database()
 
 
-def get_earliest_checkin(student_id: int, date_str: str):
+def get_earliest_checkin(student_id: str, date_str: str):
     """
     Return the earliest check_in_time (ISO UTC string) for a student/date, or None.
     """
@@ -546,7 +547,7 @@ def get_earliest_checkin(student_id: int, date_str: str):
     return row['check_in_time']
 
 
-def save_checkin_utc(student_id: int, date_str: str, incoming_utc_iso: str):
+def save_checkin_utc(student_id: str, date_str: str, incoming_utc_iso: str):
     """
     Save a check-in timestamp for student/date using a transaction that ensures
     the earliest check-in is preserved. Returns the earliest check_in_time (ISO UTC).
@@ -816,7 +817,7 @@ def get_school_days_count() -> int:
         return 0
 
 
-def get_student_attendance_summary(student_id: int) -> Dict:
+def get_student_attendance_summary(student_id: str) -> Dict:
     """
     Compute per-student attendance summary based on authoritative `school_days`:
       - total_school_days

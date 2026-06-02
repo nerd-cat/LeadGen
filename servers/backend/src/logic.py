@@ -10,13 +10,13 @@ from .config import ATTENDANCE_ONTIME_END, ATTENDANCE_LATE_END
 from .utils import compute_attendance_status
 from .state import SCANNER_TOKEN, authenticated_sessions, append_event, broadcast_data_change
 
-def get_student_by_id(student_id: int) -> Optional[Dict]:
+def get_student_by_id(student_id: str) -> Optional[Dict]:
     """Get a single student with attendance history."""
     conn_students = get_db_connection('students')
     cursor_students = conn_students.cursor()
     
     # Get core student record
-    cursor_students.execute('SELECT * FROM students WHERE id = ?', (student_id,))
+    cursor_students.execute('SELECT * FROM students WHERE student_id = ?', (student_id,))
     row = cursor_students.fetchone()
     if not row:
         conn_students.close()
@@ -283,11 +283,7 @@ def get_all_students_with_history(target_date: Optional[str] = None) -> List[Dic
         if 'student_id' not in student and 'id' in student:
             student['student_id'] = student['id']
         
-        sid_val = student.get('student_id')
-        try:
-            sid = int(sid_val) if sid_val is not None else None
-        except Exception:
-            continue
+        sid = student.get('student_id')
         if sid is None:
             continue
         
@@ -333,11 +329,19 @@ def get_all_students_with_history(target_date: Optional[str] = None) -> List[Dic
 def get_attendance_summary(student: Dict, all_students: Optional[List[Dict]] = None) -> Dict:
     """Calculate attendance summary for a student."""
     try:
-        sid_val = student.get('student_id')
-        if isinstance(sid_val, (int, str)):
-            sid = int(sid_val)
-        else:
-            sid = 0
+        sid = student.get('student_id')
+        if not sid:
+            return {
+                'totalSchoolDays': 0,
+                'presentDays': 0,
+                'absentDays': 0,
+                'onTimeDays': 0,
+                'lateDays': 0,
+                'presencePercentage': 0.0,
+                'absencePercentage': 0.0,
+                'onTimePercentage': 0.0,
+                'latePercentage': 0.0
+            }
         
         db_summary = get_student_attendance_summary(sid)
         total = int(db_summary.get('total_school_days', 0))

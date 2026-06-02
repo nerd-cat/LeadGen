@@ -579,7 +579,7 @@ async def api_get_students(date: Optional[str] = Query(None), searchQuery: Optio
 
 
 @fastapi_app.get("/api/students/{student_id}")
-async def api_get_student(student_id: int):
+async def api_get_student(student_id: str):
     try:
         student = logic.get_student_by_id(student_id)
         if not student:
@@ -593,7 +593,7 @@ async def api_get_student(student_id: int):
 
 
 @fastapi_app.get('/api/students/{student_id}/summary')
-async def api_get_student_summary(student_id: int):
+async def api_get_student_summary(student_id: str):
     try:
         student = logic.get_student_by_id(student_id)
         if not student:
@@ -632,9 +632,10 @@ async def api_add_student(request: Request):
     try:
         conn_students = get_db_connection('students')
         cursor_students = conn_students.cursor()
-        cursor_students.execute('SELECT MAX(student_id) FROM students')
-        max_id = cursor_students.fetchone()[0] or 0
-        next_id = max_id + 1
+        # Generate a unique hash for student_id (git-like)
+        import hashlib
+        import uuid
+        next_id = hashlib.sha1(uuid.uuid4().bytes).hexdigest()[:12]
 
         fingerprints = data.get('fingerprints', ['', '', '', ''])
 
@@ -642,7 +643,7 @@ async def api_add_student(request: Request):
             INSERT INTO students (student_id, name, grade, className, role, email, phone,
                                 whatsapp_no, fingerprint1, fingerprint2, fingerprint3, fingerprint4,
                                 specialRoles, notes)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''', (
             next_id,
             data.get('name'),
@@ -1701,7 +1702,7 @@ async def api_get_auth_logs(limit: Optional[int] = Query(500)):
 
 
 @fastapi_app.get("/api/students/{student_id}/attendance")
-async def api_get_student_attendance(student_id: int, month: Optional[str] = Query(None)):
+async def api_get_student_attendance(student_id: str, month: Optional[str] = Query(None)):
     try:
         student = logic.get_student_by_id(student_id)
         if not student:
@@ -1816,7 +1817,7 @@ async def api_get_student_attendance(student_id: int, month: Optional[str] = Que
 
 
 @fastapi_app.get("/api/students/{student_id}/attendance/trend")
-async def api_get_student_attendance_trend(student_id: int, month: Optional[str] = Query(None)):
+async def api_get_student_attendance_trend(student_id: str, month: Optional[str] = Query(None)):
     try:
         if not month:
             raise HTTPException(status_code=400, detail="month query parameter required in YYYY-MM format")
