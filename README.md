@@ -36,7 +36,7 @@ Make sure you have
 - Python v3.8+
 - npm
 
-Then install all server dependency's by running these commands
+Then install the dependency's for both servers and start them by running these commands
 
 ```bash
 npm run install
