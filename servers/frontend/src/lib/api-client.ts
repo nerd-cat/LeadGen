@@ -11,6 +11,19 @@ async function fetchAPI(endpoint: string, options: RequestInit = {}) {
   const backendUrl = await getBackendUrl();
   const method = (options.method || 'GET').toUpperCase();
   const baseHeaders: Record<string, string> = {};
+
+  const authSession = sessionStorage.getItem('leadgen:auth');
+  let token: string | undefined;
+  if (authSession) {
+      try {
+          const parsed = JSON.parse(authSession);
+          token = parsed.token;
+      } catch (e) {}
+  }
+  if (token) {
+      baseHeaders['Authorization'] = `Bearer ${token}`;
+  }
+
   if (method !== 'GET' || options.body) {
     baseHeaders['Content-Type'] = 'application/json';
   }
