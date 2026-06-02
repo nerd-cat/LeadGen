@@ -287,7 +287,7 @@ export const useStudentStore = create<StudentStore>()(
             await addStudentAction(newStudent, timestamp, !!get().fakeDate);
             get().actions.fetchAndSetStudents(); // Refetch to show the new student
           },
-          removeStudent: async (studentId) => {
+          removeStudent: async (studentId: string) => {
             const { user } = useAuthStore.getState();
             const role = user?.role || 'user';
             const studentName = get().students.find(s => getEntityId(s) === studentId)?.name || 'Unknown';
@@ -298,7 +298,7 @@ export const useStudentStore = create<StudentStore>()(
             await removeStudentAction(studentId, timestamp, !!get().fakeDate);
             get().actions.fetchAndSetStudents(); // Refetch
           },
-          updateStudent: async (studentId, updatedDetails) => {
+          updateStudent: async (studentId: string, updatedDetails: Partial<Omit<Student, 'student_id'>>) => {
             await updateStudentAction(studentId, updatedDetails);
             get().actions.fetchAndSetStudents(); // Refetch
             // Also update selected student if it's the one being edited
