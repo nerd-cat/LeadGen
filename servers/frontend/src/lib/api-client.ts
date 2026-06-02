@@ -48,7 +48,7 @@ export async function getFilteredStudents(filters: { date?: string; searchQuery?
   return result.students || [];
 }
 
-export async function getStudentById(studentId: number) {
+export async function getStudentById(studentId: string) {
   const result = await fetchAPI(`/api/students/${studentId}`);
   return result.student || null;
 }
@@ -61,23 +61,23 @@ export async function addStudent(studentData: any) {
   return await fetchAPI('/api/add-student', { method: 'POST', body: JSON.stringify(studentData) });
 }
 
-export async function removeStudent(studentId: number) {
+export async function removeStudent(studentId: string) {
   return await fetchAPI('/api/remove-student', { method: 'POST', body: JSON.stringify({ studentId }) });
 }
 
-export async function updateStudent(studentId: number, data: any) {
+export async function updateStudent(studentId: string, data: any) {
   return await fetchAPI('/api/update-student', { method: 'POST', body: JSON.stringify({ studentId, data }) });
 }
 
 // --- Attendance/Reporting ---
 
-export async function getStudentMonthlyAttendance(studentId: number, month?: string) {
+export async function getStudentMonthlyAttendance(studentId: string, month?: string) {
   const query = month ? `?month=${month}` : '';
   const result = await fetchAPI(`/api/students/${studentId}/attendance${query}`);
   return { attendanceHistory: result.attendanceHistory || [], schoolDays: result.schoolDays || [] };
 }
 
-export async function getStudentAttendanceTrend(studentId: number, month: string) {
+export async function getStudentAttendanceTrend(studentId: string, month: string) {
   const result = await fetchAPI(`/api/students/${studentId}/attendance/trend?month=${month}`);
   return result.points || [];
 }
@@ -103,7 +103,7 @@ export async function getAllStudentsSummaries() {
   return (result.students || []).map((s: any) => ({ studentId: s.student_id, name: s.name, grade: s.grade, className: s.className, summary: s.summary || {} }));
 }
 
-export async function getStudentSummary(studentId: number) {
+export async function getStudentSummary(studentId: string) {
   return await fetchAPI(`/api/students/${studentId}/summary`);
 }
 
