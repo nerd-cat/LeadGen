@@ -67,4 +67,4 @@ npm run dev
 
 ### Contributing and license
 - Contributions: fork the repository, create a feature branch, add tests where appropriate, and open a pull request
-- License: MIT. See the `LICENSE` file for details
+- License: PolyForm Noncommercial License 1.0.0. See the [`LICENSE`](LICENSE) file for details
