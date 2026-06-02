@@ -29,7 +29,7 @@ LeadGen is an attendance monitoring system intended for school environments. It 
 - Frontend runs on port 9002 and communicates with the backend API and Socket.IO server.
 - Backend serves REST endpoints and Socket.IO events on port 5000 and stores data in local SQLite files: `students.db`, `attendance.db`, `logs.db`.
 
-## Quick start (development)
+## Quick start
 
 Make sure you have
 - Node.js v18+
@@ -39,7 +39,7 @@ Make sure you have
 Then install all server dependency's by running these commands
 
 ```bash
-npm run install-all
+npm run install
 npm run dev
 ```
 ---
