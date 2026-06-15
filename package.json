@@ -18,7 +18,7 @@
     "install-backend-dev": "cd servers/backend/src && pip3 install -r requirements-dev.txt",
     "install-all": "npm run install-frontend && npm run install-backend && npm run install-backend-dev",
     "uninstall-frontend": "cd servers/frontend && rm -rf .next node_modules package-lock.json",
-    "uninstall-backend": "cd servers/backend/src && rm -rf .venv",
+    "uninstall-backend": "cd servers/backend/src && rm -rf .venv __pycache__",
     "uninstall-backend-dev": "cd servers/backend/src && pip3 uninstall -r requirements-dev.txt -y",
     "uninstall-servers": "npm run uninstall-frontend && npm run uninstall-backend",
     "uninstall-all": "npm run uninstall-frontend && npm run uninstall-backend && npm run uninstall-backend-dev"
