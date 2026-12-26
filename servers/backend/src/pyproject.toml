@@ -1,0 +1,26 @@
+[project]
+name = "leadgen-backend"
+version = "0.1.0"
+description = "LeadGen backend server"
+requires-python = ">=3.8"
+dependencies = [
+  "Flask",
+  "Flask-Cors",
+  "reportlab",
+  "uvicorn",
+  "asgiref",
+  "fastapi",
+]
+
+[project.optional-dependencies]
+dev = [
+  "mypy",
+  "pydantic",
+  "typing-extensions",
+  "types-requests",
+  "types-reportlab",
+  "types-Flask-Cors",
+]
+
+[tool.uv]
+package = false

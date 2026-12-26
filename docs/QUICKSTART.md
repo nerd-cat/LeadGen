@@ -4,23 +4,23 @@ Run commands from the project root.
 
 ## Requirements
 
-- Node.js v18+
+- Bun v1.1+
 - Python v3.8+
-- npm
+- uv
 
 ## Setup
 
 ### (1) manual setup
 
 ```bash
-npm run install-servers
+bun run install-servers
 ```
 
 ### (2) for automated setup
 
  ```bash
 #!/usr/bin/env bash
-# Simplified setup: validate Node.js and Python versions, then run npm install-all
+# Simplified setup: validate Bun and uv, then install dependencies
 
 set -e
 
@@ -32,19 +32,21 @@ echo "=========================================="
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$PROJECT_ROOT"
 
-# Validate Node.js (major >= 18)
-if ! command -v node >/dev/null 2>&1; then
-    echo "❌ Node.js is not installed. Please install Node.js v18 or higher."
+# Validate Bun
+if ! command -v bun >/dev/null 2>&1; then
+    echo "❌ Bun is not installed. Please install Bun v1.1 or higher."
     exit 1
 fi
-node_major=$(node -v | sed 's/^v//' | cut -d. -f1)
-if [ "$node_major" -lt 18 ]; then
-    echo "❌ Node.js $(node -v) detected. Please upgrade to v18 or higher."
-    exit 1
-fi
-echo "✅ Node.js $(node -v) found"
+echo "✅ Bun $(bun --version) found"
 
-# Validate Python3 (>= 3.8)
+# Validate uv
+if ! command -v uv >/dev/null 2>&1; then
+    echo "❌ uv is not installed. Please install uv."
+    exit 1
+fi
+echo "✅ uv $(uv --version) found"
+
+# Validate Python3 (>= 3.8) for uv-managed backend
 if ! command -v python3 >/dev/null 2>&1; then
     echo "❌ Python 3 is not installed. Please install Python 3.8 or higher."
     exit 1
@@ -59,15 +61,8 @@ fi
 echo "✅ Python $py_version found"
 
 echo ""
-echo "Running npm install-all from project root..."
-if ! command -v npm >/dev/null 2>&1; then
-    echo "❌ npm is not installed. Please install npm to continue."
-    exit 1
-fi
-
-echo ""
-echo attempting to run install-all dependencies (python and node modules)...
-npm run install-all
+echo "Running bun run install-all from project root..."
+bun run install-all
 
 echo ""
 echo "=========================================="
@@ -76,35 +71,35 @@ echo "=========================================="
  ```
 
 ## Running
-- `npm run dev` (starts both)
+- `bun run dev` (starts both)
 - Frontend: `http://localhost:9002`
 - Backend: `http://localhost:5000`
 
 
 ## Development
 
-Then install all server dependency's and debug-tools then run both servers by running these commands
+Then install all server dependencies and debug-tools then run both servers by running these commands
 
 ```bash
-npm run install-all
-npm run dev
+bun run install-all
+bun run dev
 ```
 ### Starting servers separately
 
-Installing dependency's
+Installing dependencies
 
 ```bash
-npm run install-servers
+bun run install-servers
 ```
 
 Backend Server
 
 ```bash
-npm run backend
+bun run backend
 ```
 
 Frontend Server
 
 ```bash
-npm run frontend
+bun run frontend
 ```

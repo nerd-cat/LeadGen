@@ -2,108 +2,99 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
-			"type": "npm",
-			"script": "npm run deploy",
-			"path": ".",
+			"type": "shell",
+			"command": "bun run deploy",
 			"problemMatcher": [],
 			"label": "Deploy",
-			"detail": "npm: Install all server dependencies and run them",
+			"detail": "bun: Install all server dependencies and run them",
 			"presentation": {
 				"clear": true
 			}
 		}
 		,
 		{
-			"type": "npm",
-			"script": "install-servers",
-			"path": ".",
+			"type": "shell",
+			"command": "bun run install-servers",
 			"problemMatcher": [],
 			"label": "Install all server dependencies",
-			"detail": "npm: Install dependencies for both frontend and backend servers",
+			"detail": "bun: Install dependencies for both frontend and backend servers",
 			"presentation": {
 				"clear": true
 			}
 		}
 		,
 		{
-			"type": "npm",
-			"script": "dev",
-			"path": ".",
+			"type": "shell",
+			"command": "bun run dev",
 			"problemMatcher": [],
 			"label": "Run all",
-			"detail": "npm: Run both frontend and backend servers (dev)",
+			"detail": "bun: Run both frontend and backend servers (dev)",
 			"presentation": {
 				"clear": true
 			}
 		}
 		,
 		{
-			"type": "npm",
-			"script": "install-all",
-			"path": ".",
+			"type": "shell",
+			"command": "bun run install-all",
 			"problemMatcher": [],
 			"label": "Install all server dependencies",
-			"detail": "npm: Install dependencies for both servers and dev tools",
+			"detail": "bun: Install dependencies for both servers and dev tools",
 			"presentation": {
 				"clear": true
 			}
 		}
 		,
 		{
-			"type": "npm",
-			"script": "backend",
-			"path": ".",
+			"type": "shell",
+			"command": "bun run backend",
 			"problemMatcher": [],
 			"label": "Run backend server",
-			"detail": "npm: Backend_Server (dev)",
+			"detail": "bun: Backend_Server (dev)",
 			"presentation": {
 				"clear": true
 			}
 		}
 		,
 		{
-			"type": "npm",
-			"script": "frontend",
-			"path": ".",
+			"type": "shell",
+			"command": "bun run frontend",
 			"problemMatcher": [],
 			"label": "Run frontend server",
-			"detail": "npm: Run Frontend_Server (dev)",
+			"detail": "bun: Run Frontend_Server (dev)",
 			"presentation": {
 				"clear": true
 			}
 		}
 		,
 		{
-			"type": "npm",
-			"script": "typecheck-backend",
-			"path": ".",
+			"type": "shell",
+			"command": "bun run typecheck-backend",
 			"problemMatcher": [],
 			"label": "Typecheck backend",
-			"detail": "npm: Run mypy type check for backend",
+			"detail": "bun: Run mypy type check for backend",
 			"presentation": {
 				"clear": true
 			}
 		}
 		,
 		{
-			"type": "npm",
-			"script": "typecheck-frontend",
-			"path": ".",
+			"type": "shell",
+			"command": "bun run typecheck-frontend",
 			"problemMatcher": [],
 			"label": "Typecheck frontend",
-			"detail": "npm: Run TypeScript type check for frontend",
+			"detail": "bun: Run TypeScript type check for frontend",
 			"presentation": {
 				"clear": true
 			}
 		}
 		,
 		{
-			"type": "npm",
-			"script": "uninstall-all",
-			"path": ".",
+			"type": "shell",
+			"command": "bun run uninstall-all",
 			"problemMatcher": [],
 			"label": "Uninstall all dependencies",
-			"detail": "npm: Uninstall dependencies for both frontend and backend servers",
+			"detail": "bun: Uninstall dependencies for both frontend and backend servers",
 			"presentation": {
 				"clear": true
 			}

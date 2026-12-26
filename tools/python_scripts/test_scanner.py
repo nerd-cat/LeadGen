@@ -3,9 +3,8 @@
 Simple test scanner client for sending `scan_student` events to the backend.
 
 Usage:
-  pip install "python-socketio[client]"
+  uv run --with "python-socketio[client]" python tools/python_scripts/test_scanner.py --url http://localhost:5000
   export SCANNER_TOKEN="your-secret-token"  # optional
-  python tools/test_scanner.py --url http://localhost:5000
 
 At the prompt enter fingerprints separated by commas, e.g.:
   #5,#7
@@ -22,7 +21,7 @@ import time
 try:
     import socketio
 except Exception:
-    print("Missing dependency: python-socketio. Install with: pip install 'python-socketio[client]'")
+    print("Missing dependency: python-socketio. Run with: uv run --with 'python-socketio[client]' python tools/python_scripts/test_scanner.py")
     sys.exit(1)
 
 parser = argparse.ArgumentParser(description='Test scanner client')

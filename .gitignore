@@ -13,6 +13,7 @@ servers/frontend/node_modules/
 servers/frontend/.next/
 servers/frontend/.env.local
 servers/frontend/package-lock.json
+servers/frontend/bun.lockb
 
 # Backend dependencies & generated
 servers/backend/venv/
@@ -49,12 +50,13 @@ servers/backend/src/__pycache__
 servers/backend/src/*.pyc
 servers/backend/src/*.pyo
 
-# Node.js
+# JS/TS package managers
 package-lock.json
 yarn.lock
 npm-backend.log*
 yarn-backend.log*
 yarn-error.log*
+bun.lockb
 
 # OS
 .DS_Store
