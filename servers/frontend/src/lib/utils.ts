@@ -159,10 +159,10 @@ export function shrinkStudentForList(student: Student): Student {
  * Returns the canonical student id for a student-like object.
  * Uses the canonical `student_id` only (legacy `id` removed).
  */
-export function getStudentId(s?: any): number | undefined {
+export function getStudentId(s?: any): string | undefined {
   // Prefer canonical `student_id`, but tolerate other common id fields
   const id = s?.student_id ?? s?.studentId ?? s?.id;
   if (id === undefined || id === null) return undefined;
-  const n = Number(id);
-  return Number.isNaN(n) ? undefined : n;
+  const text = String(id).trim();
+  return text.length > 0 ? text : undefined;
 }

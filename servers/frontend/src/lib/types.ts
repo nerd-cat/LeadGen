@@ -44,6 +44,18 @@ export type NewStudent = Omit<
   fingerprints?: [string, string, string, string];
 };
 
+export type AttendanceSummary = {
+  totalSchoolDays: number;
+  presentDays: number;
+  absentDays: number;
+  onTimeDays: number;
+  lateDays: number;
+  presencePercentage: number;
+  absencePercentage: number;
+  onTimePercentage: number;
+  latePercentage: number;
+};
+
 // ... (updated references in StudentStore)
 export type StudentStore = {
   students: Student[]; // This is the filtered list for the UI

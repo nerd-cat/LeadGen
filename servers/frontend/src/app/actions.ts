@@ -156,7 +156,7 @@ export async function updatePasswordsAction(passwordsToUpdate: Partial<Record<Ro
 export async function getFilteredStudentsAction(filters: {
   date?: string;
   searchQuery?: string | null;
-  statusFilter?: AttendanceStatus | null;
+  statusFilter?: string | null;
   gradeFilter?: string | null;
   classFilter?: string | null;
   roleFilter?: string | null;
@@ -164,7 +164,7 @@ export async function getFilteredStudentsAction(filters: {
   return apiGetFilteredStudents(filters);
 }
 
-export async function getStudentByIdAction(studentId: number): Promise<Student | null> {
+export async function getStudentByIdAction(studentId: string): Promise<Student | null> {
   try {
     return await apiGetStudentById(studentId);
   } catch {
@@ -180,11 +180,11 @@ export async function addStudentAction(newStudent: NewStudent, timestamp: string
   return apiAddStudent(newStudent);
 }
 
-export async function removeStudentAction(studentId: number, timestamp: string, isFrozen: boolean): Promise<void> {
+export async function removeStudentAction(studentId: string, timestamp: string, isFrozen: boolean): Promise<void> {
   await apiRemoveStudent(studentId);
 }
 
-export async function updateStudentAction(studentId: number, updatedDetails: Partial<Omit<Student, 'id'>>): Promise<void> {
+export async function updateStudentAction(studentId: string, updatedDetails: Partial<Omit<Student, 'student_id'>>): Promise<void> {
   await apiUpdateStudent(studentId, updatedDetails);
 }
 

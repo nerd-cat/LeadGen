@@ -47,7 +47,7 @@ import {
 import { syncClient } from '@/lib/sync-client';
  
 
-type PendingChanges = Record<number, { status: AttendanceStatus | 'null'; checkInTime?: string | null }>;
+type PendingChanges = Record<string, { status: AttendanceStatus | 'null'; checkInTime?: string | null }>;
 
 const isWeekend = (date: Date): boolean => {
   const day = date.getDay();
@@ -86,7 +86,7 @@ export function ManualAttendanceTab() {
   const [displayedMonth, setDisplayedMonth] = useState<Date>(selectedDate ? new Date(selectedDate) : new Date());
 
   // Small combo control: editable input + popover two-column picker (hours/minutes)
-  function TimeCombo({ studentId, value, onChange }: { studentId: number; value: string; onChange: (v: string | null) => void }) {
+  function TimeCombo({ studentId, value, onChange }: { studentId: string; value: string; onChange: (v: string | null) => void }) {
     const [open, setOpen] = useState(false);
     const [selectedHour, setSelectedHour] = useState<string | null>(null);
 
@@ -230,7 +230,7 @@ export function ManualAttendanceTab() {
     }
   };
 
-  const handleStatusChange = (studentId: number, newStatus: AttendanceStatus | 'null') => {
+  const handleStatusChange = (studentId: string, newStatus: AttendanceStatus | 'null') => {
     // When user sets status directly, update the pending checkInTime accordingly
     let impliedTime: string | null | undefined = undefined;
     if (newStatus === 'on time') impliedTime = '07:14';
@@ -240,7 +240,7 @@ export function ManualAttendanceTab() {
     actions.addPendingAttendanceChange && actions.addPendingAttendanceChange(studentId, { status: newStatus, checkInTime: impliedTime });
   };
 
-  const handleTimeChange = (studentId: number, timeValue: string | null) => {
+  const handleTimeChange = (studentId: string, timeValue: string | null) => {
     // When user changes time, auto-calc status from time
     const derivedStatus = timeToStatus(timeValue ?? null);
     actions.addPendingAttendanceChange && actions.addPendingAttendanceChange(studentId, { status: derivedStatus, checkInTime: timeValue });
@@ -271,12 +271,11 @@ export function ManualAttendanceTab() {
         throw new Error("Cannot save attendance for weekend dates.");
       }
       // Build a properly typed changes map from the store pending cache
-        const changesToSave: Record<number, any> = {};
+        const changesToSave: Record<string, any> = {};
         const selectedDateStr = selectedDate ? format(selectedDate, 'yyyy-MM-dd') : null;
         const pending = pendingAttendanceChanges || {};
-        Object.entries(pending).forEach(([k, changeObj]) => {
-          const id = Number(k);
-          if (Number.isNaN(id)) return;
+        Object.entries(pending).forEach(([id, changeObj]) => {
+          if (!id) return;
           const status = changeObj?.status;
           if (!status || status === 'null') return;
 
@@ -501,8 +500,8 @@ export function ManualAttendanceTab() {
 
                     return students.map((student, i) => {
                     const selectedDateStr = selectedDate ? format(selectedDate, 'yyyy-MM-dd') : '';
-                    const sid = getStudentId(student) as number | undefined;
-                    if (sid == null) return null;
+                    const sid = getStudentId(student);
+                    if (sid === undefined) return null;
                     const fullStudent = fullStudents.find(s => getStudentId(s) === sid) as Student | undefined;
                     const record = (fullStudent?.attendanceHistory || student.attendanceHistory).find(h => h.date === selectedDateStr) as any | undefined;
 

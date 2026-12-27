@@ -57,7 +57,7 @@ export const useStudentStore = create<StudentStore>()(
         try {
           set(produce((state: StudentStore) => {
             const op = payload.op || 'upsert';
-            const id = payload.student_id;
+            const id = payload.student_id ?? payload.studentId ?? payload.id;
             if (!id) return;
 
             if (op === 'delete') {
@@ -259,7 +259,7 @@ export const useStudentStore = create<StudentStore>()(
             }
             // Always fetch the full, fresh data for the selected student
             try {
-                  const sid = getEntityId(student) as number | undefined;
+                  const sid = getEntityId(student);
                   if (sid !== undefined) {
                     const fullStudentProfile = await getStudentByIdAction(sid);
                     set({ selectedStudent: fullStudentProfile });
@@ -313,8 +313,8 @@ export const useStudentStore = create<StudentStore>()(
             // changes may map studentId -> AttendanceStatus OR -> { status, checkInTime }
             const studentsToUpdate = await getFilteredStudentsAction({ date: dateString });
             const updatedStudents = studentsToUpdate.map(student => {
-              const sid = getEntityId(student) as number | undefined;
-              const change = (sid !== undefined ? changes[sid] : undefined) || changes[getEntityId(student) as any];
+              const sid = getEntityId(student);
+              const change = sid !== undefined ? changes[sid] : undefined;
               if (change) {
                 const history = [...student.attendanceHistory];
                 const recordIndex = history.findIndex(h => h.date === dateString);
@@ -432,9 +432,10 @@ export const useStudentStore = create<StudentStore>()(
             const now = await get().actions.getCurrentAppTime();
             const today = format(now, 'yyyy-MM-dd');
             const allStudents = await getFilteredStudentsAction({ date: today });
-            const changes: Record<number, AttendanceStatus> = {};
+            const changes: Record<string, AttendanceStatus> = {};
             allStudents.forEach(s => {
-              changes[getEntityId(s) as number] = 'absent';
+              const sid = getEntityId(s);
+              if (sid !== undefined) changes[sid] = 'absent';
             });
             await get().actions.updateBulkAttendance(now, changes);
             set({ recentScans: [] });

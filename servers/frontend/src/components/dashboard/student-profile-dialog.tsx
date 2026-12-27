@@ -173,7 +173,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
   const { addActionLog } = useActionLogStore();
   
   const isDev = user?.role === 'dev';
-  const sid = getStudentId(student) as number | undefined;
+  const sid = getStudentId(student);
   const isAdmin = user?.role === 'admin';
 
   const form = useForm<z.infer<typeof editFormSchema>>({
@@ -218,7 +218,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
   async function onSubmit(values: z.infer<typeof editFormSchema>) {
     setIsPending(true);
     try {
-      const updatedDetails: Partial<Omit<Student, 'id'>> = {
+      const updatedDetails: Partial<Omit<Student, 'student_id'>> = {
         name: values.name,
         grade: values.grade,
         className: values.className,
@@ -529,7 +529,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
   const { toast } = useToast();
   
   const isDev = user?.role === 'dev';
-  const sid = getStudentId(student) as number | undefined;
+  const sid = getStudentId(student);
 
   useEffect(() => {
     if(open) {
@@ -575,16 +575,18 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
     if (!open || !student) return;
     (async () => {
       try {
+        const studentId = getStudentId(student);
+        if (!studentId) return;
         const year = displayedMonth.getFullYear();
         const monthZero = displayedMonth.getMonth();
-        const key = formatTrendKey(getStudentId(student) as number, year, monthZero + 1);
+        const key = formatTrendKey(studentId, year, monthZero + 1);
         attendanceTrendCache.current.delete(key);
-        await fetchAttendanceTrendForMonth(getStudentId(student) as number, year, monthZero);
+        await fetchAttendanceTrendForMonth(studentId, year, monthZero);
 
         try {
           const mon = displayedMonth.getMonth() + 1;
           const monthStr = `${displayedMonth.getFullYear()}-${String(mon).padStart(2, '0')}`;
-          const resp = await getStudentMonthlyAttendance(getStudentId(student) as number, monthStr) as any;
+          const resp = await getStudentMonthlyAttendance(studentId, monthStr) as any;
           const hist = resp && Array.isArray(resp.attendanceHistory) ? resp.attendanceHistory : [];
           // Strict mode: use ONLY the server-provided attendanceHistory.
           setStudentMonthlyHistory(hist);
@@ -594,16 +596,15 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
         }
 
         try {
-          const sid = getStudentId(student) as number;
-          console.debug('[StudentProfile] fetching summary for', sid);
-          clientLog('debug', 'fetching summary for', { studentId: sid });
-          const res = await getStudentSummary(sid);
+          console.debug('[StudentProfile] fetching summary for', studentId);
+          clientLog('debug', 'fetching summary for', { studentId });
+          const res = await getStudentSummary(studentId);
           console.debug('[StudentProfile] getStudentSummary response', res);
-          clientLog('debug', 'getStudentSummary response', { studentId: sid, res });
+          clientLog('debug', 'getStudentSummary response', { studentId, res });
           const s = res?.summary;
           if (s) {
               updateStudentSummaries([{
-                studentId: sid!,
+                studentId,
               summary: {
                 totalSchoolDays: s.totalSchoolDays,
                 presentDays: s.presentDays,
@@ -629,7 +630,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
           }
         } catch (e) {
           console.error('Failed to fetch student summary on open', e);
-          clientLog('error', 'Failed to fetch student summary on open', { studentId: sid, error: String(e) });
+          clientLog('error', 'Failed to fetch student summary on open', { studentId: getStudentId(student), error: String(e) });
         }
       } catch (e) {
         console.warn('Failed to refresh student profile data on open', e);
@@ -722,7 +723,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
         }
 
         if (event === 'attendance_updated') {
-          const ids: number[] = payload?.affectedIds || payload?.data?.affectedIds || [];
+          const ids: string[] = payload?.affectedIds || payload?.data?.affectedIds || [];
           if (ids.length === 0 || ids.includes(sid!)) {
             tryRefetchForStudent('attendance_updated', payload);
           }
@@ -731,7 +732,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
 
         if (event === 'data_changed') {
           const type = payload?.type || payload?.data?.type || null;
-          const ids: number[] = payload?.data?.affectedIds || payload?.affectedIds || [];
+          const ids: string[] = payload?.data?.affectedIds || payload?.affectedIds || [];
           if (type === 'attendance_db_changed' || type === 'attendance_updated' || type === 'student_updated' || type === 'student_added' || type === 'student_removed') {
             tryRefetchForStudent('data_changed', payload);
             return;
@@ -743,8 +744,8 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
         }
 
         if (event === 'students_refreshed') {
-          const ids: number[] = payload?.students?.map((s: any) => getStudentId(s)) || [];
-          if (ids.includes(sid!)) tryRefetchForStudent('students_refreshed', payload);
+          const ids: string[] = (payload?.students || []).map((s: any) => getStudentId(s)).filter(Boolean);
+          if (ids.length === 0 || ids.includes(sid!)) tryRefetchForStudent('students_refreshed', payload);
         }
       } catch (e) {
         console.error('sync handler error', e);
@@ -835,9 +836,9 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
 
   // Fetch attendance trend for currently displayed month (with retries and caching)
   // month here should be 1-12 (use monthOneBased when calling)
-  const formatTrendKey = (studentId: number, year: number, monthOneBased: number) => `${studentId}-${year}-${monthOneBased}`;
+  const formatTrendKey = (studentId: string, year: number, monthOneBased: number) => `${studentId}-${year}-${monthOneBased}`;
 
-  const fetchAttendanceTrendForMonth = async (studentId: number, year: number, monthZeroBased: number) => {
+  const fetchAttendanceTrendForMonth = async (studentId: string, year: number, monthZeroBased: number) => {
     const monthOne = monthZeroBased + 1;
         const key = formatTrendKey(studentId, year, monthOne); // Fetch attendance trend for the specified month
     // Check cache
@@ -1085,7 +1086,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
   useEffect(() => {
     let cancelled = false;
 
-    const applySummary = (studentId: number, s: any) => {
+    const applySummary = (studentId: string, s: any) => {
       if (!s) return;
       try {
         updateStudentSummaries([{
@@ -1161,7 +1162,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
           fetchSummary();
         }
         if (event === 'attendance_updated') {
-          const ids: number[] = payload?.affectedIds || payload?.data?.affectedIds || [];
+          const ids: string[] = payload?.affectedIds || payload?.data?.affectedIds || [];
             if (ids.length === 0) {
             // Generic attendance update — refresh this student's data
             const year = displayedMonth.getFullYear();
@@ -1186,7 +1187,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
             fetchSummary();
           } else {
             // If payload contains affectedIds, check membership
-            const ids: number[] = payload?.data?.affectedIds || [];
+            const ids: string[] = payload?.data?.affectedIds || [];
             if (ids.includes(sid!)) {
               const year = displayedMonth.getFullYear();
               const monthZero = displayedMonth.getMonth();
@@ -1320,7 +1321,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
 
         // attendance_updated -> if affectedIds empty (generic) or contains this student, refresh
         if (event === 'attendance_updated') {
-          const ids: number[] = payload?.affectedIds || payload?.data?.affectedIds || [];
+          const ids: string[] = payload?.affectedIds || payload?.data?.affectedIds || [];
           if (ids.length === 0 || ids.includes(sid!)) {
             const year = displayedMonth.getFullYear();
             const monthZero = displayedMonth.getMonth();
@@ -1333,7 +1334,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
         // data_changed: check type or affectedIds
         if (event === 'data_changed') {
           const type = payload?.type || payload?.data?.type || null;
-          const ids: number[] = payload?.data?.affectedIds || payload?.affectedIds || [];
+          const ids: string[] = payload?.data?.affectedIds || payload?.affectedIds || [];
           const relevantTypes = ['attendance_db_changed', 'attendance_updated', 'student_updated', 'student_added', 'student_removed'];
           if (type && relevantTypes.includes(type)) {
             try { await fetchMonthAggregate(displayedMonth); } catch (e) {}

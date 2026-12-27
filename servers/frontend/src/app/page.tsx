@@ -91,10 +91,12 @@ export default function Home() {
 
         if ((type === 'scan' || type === 'student_updated' || type === 'student_added') && data?.studentId && !fakeDate) {
           try {
-            const student = await getStudentByIdAction(data.studentId);
+            const student = await getStudentByIdAction(String(data.studentId));
             if (student) {
               const sid = getStudentId(student);
-              actions.applyRealtimeUpdate!({ op: 'upsert', id: sid, fields: shrinkStudentForList(student), server_ts: Date.now() });
+              if (sid) {
+                actions.applyRealtimeUpdate!({ op: 'upsert', student_id: sid, fields: shrinkStudentForList(student), server_ts: Date.now() });
+              }
             }
             return;
           } catch (e) {
@@ -121,7 +123,7 @@ export default function Home() {
           const sid = payload?.studentId;
           const summary = payload?.summary;
           if (sid && summary) {
-            actions.applyRealtimeUpdate!({ op: 'upsert', id: sid, fields: shrinkStudentForList(summary), server_ts: Date.now() });
+            actions.updateStudentSummaries([{ studentId: String(sid), summary }]);
           }
           return;
         }
