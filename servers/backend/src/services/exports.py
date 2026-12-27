@@ -3,7 +3,7 @@ from __future__ import annotations
 import csv
 import io
 import json
-from typing import Any
+from typing import Any, cast
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
@@ -60,8 +60,8 @@ def _csv_response_text(headers: list[str], rows: list[list[object]]) -> str:
 def student_data_csv() -> str:
     rows: list[list[object]] = []
     for student in students.list_students(date_text=today_string()):
-        contact = student["contact"]
-        fingerprints = student["fingerprints"]
+        contact = cast(dict[str, object], student["contact"])
+        fingerprints = cast(list[str], student["fingerprints"])
         rows.append(
             [
                 student["student_id"],
@@ -229,7 +229,7 @@ def _summary_rows(only_student_id: str | None = None) -> list[list[object]]:
     for student in all_students:
         if only_student_id is not None and student["student_id"] != only_student_id:
             continue
-        summary = student["summary"]
+        summary = cast(dict[str, int], student["summary"])
         rows.append(
             [
                 student["student_id"],
@@ -293,7 +293,7 @@ def student_data_pdf() -> bytes:
     headers = ["Student ID", "Name", "Grade", "Class", "Role", "Phone", "Email"]
     rows = []
     for student in students.list_students(date_text=today_string()):
-        contact = student["contact"]
+        contact = cast(dict[str, object], student["contact"])
         rows.append(
             [
                 student["student_id"],

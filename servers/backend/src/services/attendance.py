@@ -224,7 +224,7 @@ def aggregate_attendance(
                 current_status = str(record_map.get((student_id, date_iso)) or "absent")
             if status_filter and current_status != status_filter:
                 continue
-            statuses.append((int(student["grade"]), current_status))
+            statuses.append((int(str(student["grade"])), current_status))
     total = len(statuses)
     on_time_count = sum(1 for _, item_status in statuses if item_status == "on time")
     late_count = sum(1 for _, item_status in statuses if item_status == "late")

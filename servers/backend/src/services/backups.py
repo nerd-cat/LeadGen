@@ -128,6 +128,13 @@ def replace_database_from_bytes(data_type: str, content: bytes) -> None:
             check = validation_connection.execute("PRAGMA integrity_check").fetchone()
             if not check or str(check[0]).lower() != "ok":
                 raise ValueError("Uploaded SQLite database is invalid")
+            required_table = "students" if data_type == "students" else "attendance_records"
+            found = validation_connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+                (required_table,),
+            ).fetchone()
+            if found is None:
+                raise ValueError(f"Uploaded database is not a valid {data_type} database")
         finally:
             validation_connection.close()
         _copy_sqlite(temp_path, destination)

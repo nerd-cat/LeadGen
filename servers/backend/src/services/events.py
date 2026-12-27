@@ -3,7 +3,6 @@ from __future__ import annotations
 import threading
 import uuid
 from collections import deque
-from collections.abc import Callable
 from typing import Any
 
 
@@ -27,7 +26,7 @@ class EventBus:
 
     def get_since(self, since: int) -> list[dict[str, object]]:
         with self._lock:
-            return [dict(event) for event in self._events if int(event["id"]) > since]
+            return [dict(event) for event in self._events if int(str(event["id"])) > since]
 
     def register_connection(self, authenticated: bool) -> str:
         connection_id = uuid.uuid4().hex

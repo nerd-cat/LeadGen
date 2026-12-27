@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 from collections.abc import Iterable
+from typing import cast
 
 from ..db import attendance_connection, students_connection
 from .common import (
@@ -128,7 +129,7 @@ def _matches_filters(
 ) -> bool:
     if search_query:
         needle = search_query.strip().lower()
-        contact = student["contact"]
+        contact = cast(dict[str, object], student["contact"])
         haystack = " ".join(
             [
                 str(student.get("name") or ""),
@@ -211,19 +212,22 @@ def student_exists(student_id: str) -> bool:
 
 
 def _extract_phone(payload: dict[str, object]) -> str:
-    contact = payload.get("contact") if isinstance(payload.get("contact"), dict) else {}
+    raw_contact = payload.get("contact")
+    contact = cast(dict[str, object], raw_contact) if isinstance(raw_contact, dict) else {}
     value = contact.get("phone", payload.get("phone", ""))
     return str(value or "")
 
 
 def _extract_email(payload: dict[str, object]) -> str:
-    contact = payload.get("contact") if isinstance(payload.get("contact"), dict) else {}
+    raw_contact = payload.get("contact")
+    contact = cast(dict[str, object], raw_contact) if isinstance(raw_contact, dict) else {}
     value = contact.get("email", payload.get("email", ""))
     return str(value or "")
 
 
 def _extract_whatsapp(payload: dict[str, object]) -> str:
-    contact = payload.get("contact") if isinstance(payload.get("contact"), dict) else {}
+    raw_contact = payload.get("contact")
+    contact: dict[str, object] = cast(dict[str, object], raw_contact) if isinstance(raw_contact, dict) else {}
     if "whatsapp" in contact:
         value = contact.get("whatsapp")
     elif "whatsapp_no" in contact:
