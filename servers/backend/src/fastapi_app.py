@@ -1,7 +1,27 @@
-"""
-Main entry point for the FastAPI backend.
-Simply exports the application from fastapi_main.py to ensure consistency.
-"""
-from .fastapi_main import fastapi_app as app
+from __future__ import annotations
 
-# Ensure worker setup is handled (usually via @app.on_event('startup') in fastapi_main)
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from .config import settings
+
+
+def create_app() -> FastAPI:
+    settings.ensure_directories()
+    application = FastAPI(title="LeadGen API", version="0.1.0")
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"] if "*" in settings.cors_origins else settings.cors_origins,
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    @application.get("/api/health")
+    def health() -> dict[str, object]:
+        return {"success": True, "status": "ok"}
+
+    return application
+
+
+app = create_app()
