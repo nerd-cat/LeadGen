@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from ..services import students
+from ..services import events, students
 
 router = APIRouter(prefix="/api", tags=["misc"])
 
@@ -21,4 +21,5 @@ def static_filters() -> dict[str, object]:
 
 @router.get("/server/connections")
 def server_connections() -> dict[str, object]:
-    return {"success": True, "total": 0, "authenticated": 0}
+    total, authenticated = events.connection_stats()
+    return {"success": True, "total": total, "authenticated": authenticated}

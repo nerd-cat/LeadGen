@@ -4,7 +4,7 @@ from typing import Any
 
 from fastapi import APIRouter, Body, HTTPException, Query
 
-from ..services import students
+from ..services import events, students
 from ._utils import bad_request, not_found
 
 router = APIRouter(prefix="/api", tags=["students"])
@@ -50,6 +50,11 @@ def add_student(payload: dict[str, Any] = Body(...)) -> dict[str, object]:
         student = students.add_student(payload)
     except ValueError as exc:
         raise bad_request(str(exc))
+    student_id = str(student["student_id"])
+    events.publish_event(
+        "student_added",
+        {"type": "student_added", "studentId": student_id, "affectedIds": [student_id]},
+    )
     return {"success": True, "student": student}
 
 
@@ -58,8 +63,13 @@ def remove_student(payload: dict[str, Any] = Body(...)) -> dict[str, object]:
     student_id = payload.get("studentId") or payload.get("student_id")
     if not student_id:
         raise bad_request("studentId is required")
-    if not students.remove_student(str(student_id)):
+    student_id_text = str(student_id)
+    if not students.remove_student(student_id_text):
         raise not_found("Student not found")
+    events.publish_event(
+        "student_removed",
+        {"type": "student_removed", "studentId": student_id_text, "affectedIds": [student_id_text]},
+    )
     return {"success": True}
 
 
@@ -79,4 +89,9 @@ def update_student(payload: dict[str, Any] = Body(...)) -> dict[str, object]:
         raise bad_request(str(exc))
     if student is None:
         raise not_found("Student not found")
+    student_id_text = str(student["student_id"])
+    events.publish_event(
+        "student_updated",
+        {"type": "student_updated", "studentId": student_id_text, "affectedIds": [student_id_text]},
+    )
     return {"success": True, "student": student}

@@ -4,7 +4,7 @@ from typing import Any
 
 from fastapi import APIRouter, Body, Query
 
-from ..services import attendance, students
+from ..services import attendance, events, students
 from ._utils import bad_request, not_found
 
 router = APIRouter(prefix="/api", tags=["attendance"])
@@ -16,6 +16,16 @@ def save_attendance(payload: dict[str, Any] = Body(...)) -> dict[str, object]:
     if not isinstance(items, list):
         items = []
     updated = attendance.save_attendance(items)
+    affected_ids = []
+    for item in items:
+        if isinstance(item, dict):
+            student_id = item.get("student_id") or item.get("studentId")
+            if student_id and str(student_id) not in affected_ids:
+                affected_ids.append(str(student_id))
+    events.publish_event(
+        "attendance_updated",
+        {"type": "attendance_updated", "affectedIds": affected_ids},
+    )
     return {"success": True, "updated": updated}
 
 
@@ -30,6 +40,10 @@ def scan(payload: dict[str, Any] = Body(...)) -> dict[str, object]:
     student = students.get_student(student_id)
     if not student:
         raise not_found("Student not found")
+    events.publish_event(
+        "scan",
+        {"type": "scan", "studentId": student_id, "affectedIds": [student_id]},
+    )
     return student
 
 
@@ -121,6 +135,7 @@ def attendance_has_data(month: str | None = Query(default=None)) -> dict[str, ob
 @router.post("/delete-history")
 def delete_history() -> dict[str, object]:
     attendance.delete_history()
+    events.publish_event("attendance_db_changed", {"type": "attendance_db_changed", "affectedIds": []})
     return {"success": True}
 
 
@@ -128,4 +143,6 @@ def delete_history() -> dict[str, object]:
 def delete_all_student_data() -> dict[str, object]:
     students.delete_all_students()
     attendance.delete_history()
+    events.publish_event("students_refreshed", {"type": "students_refreshed", "affectedIds": []})
+    events.publish_event("attendance_db_changed", {"type": "attendance_db_changed", "affectedIds": []})
     return {"success": True}

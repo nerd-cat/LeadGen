@@ -8,7 +8,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .config import settings
 from .db import init_db
-from .routes import attendance, auth_logs, backups, exports, misc, students
+from .routes import attendance, auth_logs, backups, events, exports, misc, students
 
 
 def create_app() -> FastAPI:
@@ -38,6 +38,7 @@ def create_app() -> FastAPI:
     application.include_router(backups.router)
     application.include_router(exports.router)
     application.include_router(misc.router)
+    application.include_router(events.router)
 
     @application.get("/api/health")
     def health() -> dict[str, object]:

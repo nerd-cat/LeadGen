@@ -5,7 +5,7 @@ from typing import Any
 from fastapi import APIRouter, Body, HTTPException, Request
 from fastapi.responses import Response
 
-from ..services import exports, students
+from ..services import events, exports, students
 from ._utils import bad_request, require_optional_authorizer
 
 router = APIRouter(prefix="/api", tags=["exports"])
@@ -58,6 +58,7 @@ async def upload_student_csv(request: Request) -> dict[str, object]:
         count = exports.import_students_csv(csv_content)
     except ValueError as exc:
         raise bad_request(str(exc))
+    events.publish_event("students_refreshed", {"type": "students_refreshed", "affectedIds": []})
     return {"success": True, "message": f"Imported {count} students", "imported": count}
 
 
@@ -73,6 +74,7 @@ def upload_student_json(payload: dict[str, Any] = Body(...)) -> dict[str, object
         count = exports.import_students_json(json_content)
     except (ValueError, TypeError) as exc:
         raise bad_request(str(exc))
+    events.publish_event("students_refreshed", {"type": "students_refreshed", "affectedIds": []})
     return {"success": True, "message": f"Imported {count} students", "imported": count}
 
 
