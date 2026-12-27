@@ -4,11 +4,13 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
+from .db import init_db
 
 
 def create_app() -> FastAPI:
     settings.ensure_directories()
-    application = FastAPI(title="LeadGen API", version="0.1.0")
+    init_db()
+    application = FastAPI(title="LeadGen API", version="0.2.0")
     application.add_middleware(
         CORSMiddleware,
         allow_origins=["*"] if "*" in settings.cors_origins else settings.cors_origins,
