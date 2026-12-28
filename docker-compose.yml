@@ -1,0 +1,25 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: servers/backend/Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      TZ: Asia/Colombo
+      LEADGEN_DATA_DIR: /app/servers/backend/database
+      LEADGEN_BACKUP_DIR: /app/servers/backend/backups
+    volumes:
+      - ./servers/backend/database:/app/servers/backend/database
+      - ./servers/backend/backups:/app/servers/backend/backups
+  frontend:
+    build:
+      context: .
+      dockerfile: servers/frontend/Dockerfile
+    ports:
+      - "9002:3000"
+    environment:
+      TZ: Asia/Colombo
+      BACKEND_URL: http://backend:5000
+    depends_on:
+      - backend

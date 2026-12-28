@@ -4,7 +4,6 @@ import os
 import re
 import sqlite3
 import tempfile
-from datetime import datetime
 from pathlib import Path
 
 from ..config import settings
@@ -39,9 +38,10 @@ def _safe_filename(data_type: str, filename: str) -> Path:
 
 
 def _sanitize_timestamp(timestamp: str | None) -> str:
-    value = str(timestamp or "").strip() or datetime.now().strftime("%Y-%m-%dT%H-%M-%S")
+    fallback = settings.now().strftime("%Y-%m-%dT%H-%M-%S")
+    value = str(timestamp or "").strip() or fallback
     cleaned = re.sub(r"[^A-Za-z0-9._-]+", "-", value).strip("-")
-    return cleaned or datetime.now().strftime("%Y-%m-%dT%H-%M-%S")
+    return cleaned or fallback
 
 
 def _copy_sqlite(source: Path, destination: Path) -> None:

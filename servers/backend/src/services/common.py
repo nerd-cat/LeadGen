@@ -3,6 +3,8 @@ from __future__ import annotations
 import math
 from datetime import date, datetime, time
 
+from ..config import settings
+
 VALID_STATUSES = {"on time", "late", "absent"}
 STATIC_GRADES = [str(grade) for grade in range(6, 14)]
 STATIC_CLASSES = ["Bala", "Diri", "Edi", "Guna", "Nena", "Suru", "Viru"]
@@ -51,7 +53,13 @@ def date_string(value: object) -> str:
 
 
 def today_string() -> str:
-    return date.today().isoformat()
+    return settings.today().isoformat()
+
+
+def localize(value: datetime) -> datetime:
+    if value.tzinfo is None:
+        return value.replace(tzinfo=settings.timezone)
+    return value.astimezone(settings.timezone)
 
 
 def is_weekend(date_text: str) -> bool:
@@ -98,7 +106,7 @@ def parse_check_in(value: object, date_text: str | None = None) -> str | None:
                 return None
         return None
     if parsed.tzinfo is not None:
-        parsed = parsed.astimezone().replace(tzinfo=None)
+        parsed = localize(parsed).replace(tzinfo=None)
     return parsed.isoformat(timespec="seconds")
 
 
@@ -116,15 +124,16 @@ def check_in_epoch_ms(value: object, date_text: str | None = None) -> int | None
     parsed = check_in_datetime(value, date_text)
     if not parsed:
         return None
-    return int(parsed.timestamp() * 1000)
+    return int(localize(parsed).timestamp() * 1000)
 
 
 def arrival_fields(value: object, date_text: str | None = None) -> dict[str, object]:
     parsed = check_in_datetime(value, date_text)
     if not parsed:
         return {"arrival_ts": None, "arrival_minutes": None, "arrival_local": None}
+    localized = localize(parsed)
     return {
-        "arrival_ts": int(parsed.timestamp()),
+        "arrival_ts": int(localized.timestamp()),
         "arrival_minutes": parsed.hour * 60 + parsed.minute,
         "arrival_local": parsed.strftime("%H:%M"),
     }

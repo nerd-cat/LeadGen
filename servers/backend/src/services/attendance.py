@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 from ..config import settings
 from ..db import attendance_connection, students_connection
@@ -110,7 +110,7 @@ def scan_fingerprint(fingerprint: str) -> str | None:
     if not row:
         return None
     student_id = str(row["student_id"])
-    now = datetime.now()
+    now = settings.now()
     cutoff = now.replace(
         hour=settings.late_cutoff_hour,
         minute=settings.late_cutoff_minute,
@@ -197,7 +197,7 @@ def aggregate_attendance(
     role_filter: str | None = None,
     status: str | None = None,
 ) -> dict[str, object]:
-    start_date = parse_date(start) if start else parse_date(end) if end else date.today()
+    start_date = parse_date(start) if start else parse_date(end) if end else settings.today()
     end_date = parse_date(end) if end else start_date
     if end_date < start_date:
         start_date, end_date = end_date, start_date
