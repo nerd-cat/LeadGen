@@ -39,9 +39,6 @@ export default function MiniTrendChart({ points, statusColors }: { points: Point
     return { ...p, day: d.getDate() };
   });
 
-  console.log('MiniTrendChart received points:', sorted.length, 'points', sorted);
-  console.log('MiniTrendChart dayLabels:', dayLabels.length, dayLabels);
-
   const numericValues = dayLabels.map(p => (typeof p.arrival_minutes === 'number' ? p.arrival_minutes : NaN)).filter(v => !isNaN(v));
   const minVal = numericValues.length ? Math.min(...numericValues) : 480; // default 08:00
   const maxVal = numericValues.length ? Math.max(...numericValues) : 540; // default 09:00
@@ -86,13 +83,13 @@ export default function MiniTrendChart({ points, statusColors }: { points: Point
                 const data = payload[0].payload as Point & { day: number };
                 // Prefer the API-provided `status` string when available; otherwise
                 // fall back to flag fields.
-                const rawStatus = (data.status && String(data.status)) || (data.on_time ? 'On Time' : data.late ? 'Late' : data.absent ? 'Absent' : 'Unknown');
+                const rawStatus = (data.status && String(data.status)) || (data.on_time ? 'on time' : data.late ? 'late' : data.absent ? 'absent' : 'Unknown');
                 const status = String(rawStatus);
                 const statusKey = status.toLowerCase();
-                let statusColor = '#666';
-                if (statusKey.includes('on')) statusColor = statusColors['on time'] || '#22c55e';
-                else if (statusKey.includes('late')) statusColor = statusColors['late'] || '#eab308';
-                else if (statusKey.includes('absent')) statusColor = statusColors['absent'] || '#ef4444';
+                let statusColor = 'hsl(var(--muted-foreground))';
+                if (statusKey.includes('on')) statusColor = statusColors['on time'] || 'hsl(var(--chart-2))';
+                else if (statusKey.includes('late')) statusColor = statusColors['late'] || 'hsl(var(--chart-3))';
+                else if (statusKey.includes('absent')) statusColor = statusColors['absent'] || 'hsl(var(--destructive))';
 
                 // Derive a single raw arrival string from API fields and strictly
                 // format it to HH:MM. If formatting fails, do not show arrival.
@@ -103,7 +100,7 @@ export default function MiniTrendChart({ points, statusColors }: { points: Point
                 }
 
                 return (
-                  <div className="p-2 space-y-1 text-sm">
+                  <div className="glassmorphic rounded-md p-2 space-y-1 text-sm text-card-foreground shadow-md">
                     <div className="font-medium">Day {data.day}</div>
                     <div style={{ color: statusColor }}>Status: <span className="font-semibold">{status}</span></div>
                     {(!data.absent && arrivalTime) ? (
@@ -115,7 +112,20 @@ export default function MiniTrendChart({ points, statusColors }: { points: Point
               return null;
             }}
           />
-          <Line type="monotone" dataKey="plot_minutes" stroke={statusColors['on time'] || '#22c55e'} strokeWidth={2} dot={{ r: 3 }} connectNulls={false} isAnimationActive={true} />
+          <Line
+            type="monotone"
+            dataKey="plot_minutes"
+            stroke={statusColors['on time'] || 'hsl(var(--chart-2))'}
+            strokeWidth={2}
+            dot={(props: any) => {
+              const p = props.payload as Point;
+              const key = p.status || (p.on_time ? 'on time' : p.late ? 'late' : p.absent ? 'absent' : '');
+              const fill = statusColors[key] || 'hsl(var(--muted-foreground))';
+              return <circle cx={props.cx} cy={props.cy} r={3} fill={fill} stroke="none" />;
+            }}
+            connectNulls={false}
+            isAnimationActive={true}
+          />
 
         </LineChart>
       </ResponsiveContainer>

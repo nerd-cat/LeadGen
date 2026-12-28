@@ -26,7 +26,7 @@ export function CreditsDialog() {
         <DialogHeader>
           <div className="flex items-start justify-between">
             <DialogTitle className="font-headline text-primary text-2xl">Credits</DialogTitle>
-            <Badge variant="outline">Version Beta 1.0</Badge>
+            <Badge variant="outline" className="mr-8">Version Beta 1.0</Badge>
           </div>
           <DialogDescription className="text-center pt-2">
             Information about the creators and technologies used to create this application
@@ -60,7 +60,7 @@ export function CreditsDialog() {
           </div>
           <Separator />
            <div className="text-center pt-2">
-              <p className="text-xs text-muted-foreground">Built with Next.js, ShadCN, Tailwind CSS, Python ,Flask ,FastAPI and Soket.Io</p>
+              <p className="text-xs text-muted-foreground">Built with Next.js, ShadCN, Tailwind CSS, Python, FastAPI and HTTP long polling</p>
               <p className="text-xs text-muted-foreground">This application was brought to you by the power of AI</p>
            </div>
         </div>

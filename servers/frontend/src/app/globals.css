@@ -87,14 +87,10 @@
 }
 
 @layer utilities {
-  /* Generic glass wrapper: keep translucent background but NO blur
-     Month picker uses its own stronger blur via `.month-picker-glass`. */
   .glassmorphic {
-    @apply bg-card/40 backdrop-blur-lg border border-border;
+    @apply bg-card/60 backdrop-blur-md border border-border;
   }
 
-  /* Month picker specific glass: stronger blur + slightly darker background */
-  /* Month picker specific glass: translucent background + stronger blur */
   .month-picker-glass {
     @apply bg-card/60 backdrop-blur border border-border rounded-md;
   }
@@ -105,21 +101,20 @@
 
 @layer components {
   .glowing-border {
-    @apply border;
+    @apply border border-border/80 shadow-[0_0_18px_-6px_hsl(var(--primary)/0.25)];
   }
 
-  /* Attendance calendar day styles */
   .day-on-time {
-    @apply bg-green-500/20 text-green-700 border-green-500/30;
+    @apply bg-green-500/15 text-green-700 dark:text-green-300 border-green-500/30;
   }
   .day-late {
-    @apply bg-yellow-500/20 text-yellow-700 border-yellow-500/30;
+    @apply bg-yellow-500/15 text-yellow-700 dark:text-yellow-300 border-yellow-500/30;
   }
   .day-absent {
-    @apply bg-red-500/20 text-red-700 border-red-500/30;
+    @apply bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30;
   }
   .day-null {
-    @apply bg-gray-500/20 text-gray-700 border-gray-500/30;
+    @apply bg-gray-500/15 text-gray-700 dark:text-gray-300 border-gray-500/30;
   }
 }
 

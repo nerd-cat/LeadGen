@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useStudentStore } from "@/hooks/use-student-store";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "../ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -9,6 +8,7 @@ import { Server, Activity, Database, Wifi } from "lucide-react";
 import { ActionLog } from "../dashboard/action-log";
 import { AuthLog } from "../dashboard/auth-log";
 import { BackupManagement } from "../dashboard/backup-management";
+import { cn } from "@/lib/utils";
 // Use HTTP polling for server connection counts
 
 export function ServerTab() {
@@ -19,12 +19,20 @@ export function ServerTab() {
 
   // Global handler clears filters on tab change; no per-tab cleanup needed here.
 
-  const handleRestartServer = () => {
-    toast({ title: "Server Restart", description: "Server restart functionality would be implemented here." });
-  };
-
-  const handleCheckStatus = () => {
-    toast({ title: "Server Status", description: `Server is currently ${serverStatus}.` });
+  const handleCheckStatus = async () => {
+    try {
+      const resp = await fetch('/api/health');
+      const online = resp.ok;
+      setServerStatus(online ? 'online' : 'offline');
+      toast({
+        variant: online ? 'default' : 'destructive',
+        title: "Server Status",
+        description: `Server is currently ${online ? 'online' : 'offline'}.`,
+      });
+    } catch {
+      setServerStatus('offline');
+      toast({ variant: "destructive", title: "Server Status", description: "Could not reach the backend server." });
+    }
   };
 
   useEffect(() => {
@@ -32,6 +40,7 @@ export function ServerTab() {
     const fetchCounts = async () => {
       try {
         const resp = await fetch('/api/server/connections');
+        if (!resp.ok) return;
         const data = await resp.json();
         if (!mounted) return;
         if (data && data.success) {
@@ -59,7 +68,9 @@ export function ServerTab() {
             <Server className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">Online</div>
+            <div className={cn("text-2xl font-bold", serverStatus === 'online' ? 'text-emerald-500' : 'text-destructive')}>
+              {serverStatus === 'online' ? 'Online' : 'Offline'}
+            </div>
             <p className="text-xs text-muted-foreground">All systems operational</p>
           </CardContent>
         </Card>
@@ -71,7 +82,9 @@ export function ServerTab() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalConnections === null ? '-' : totalConnections}</div>
-            <p className="text-xs text-muted-foreground">HTTP connections</p>
+            <p className="text-xs text-muted-foreground">
+              {authenticatedConnections === null ? 'HTTP long-poll connections' : `${authenticatedConnections} authenticated`}
+            </p>
           </CardContent>
         </Card>
 
@@ -81,7 +94,7 @@ export function ServerTab() {
             <Database className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">Healthy</div>
+            <div className="text-2xl font-bold text-emerald-500">Healthy</div>
             <p className="text-xs text-muted-foreground">All tables accessible</p>
           </CardContent>
         </Card>
@@ -104,10 +117,6 @@ export function ServerTab() {
             <Button onClick={handleCheckStatus} variant="outline">
               <Activity className="h-4 w-4 mr-2" />
               Check Status
-            </Button>
-            <Button onClick={handleRestartServer} variant="destructive">
-              <Server className="h-4 w-4 mr-2" />
-              Restart Server
             </Button>
           </div>
         </CardContent>
