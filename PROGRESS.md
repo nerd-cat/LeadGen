@@ -8,7 +8,7 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 - Active user request: update the Next.js framework (Next 16.5.3 + React 19 migration) with atomic commits and handoff logging.
 - Previous request completed: deleted `GEMINI.md`, rewrote `servers/frontend/AGENTS.md` from scratch, added root `AGENTS.md`, and created this `PROGRESS.md`. Each step was committed separately.
 - Databases (gitignored, local only): `servers/backend/database/students.db` and `attendance.db` were seeded with fictional data — 24 students, 48 fake fingerprints, 720 attendance records across 30 weekdays (`2026-11-16` through `2026-12-25`). No attendance rows were seeded for `2026-12-28` yet.
-- Unrelated working-tree state: `M servers/frontend/next-env.d.ts` (generated Next.js dev/build type reference churn). Preserve it unless the user explicitly asks to commit generated files.
+- Unrelated working-tree state: clean (`servers/frontend/next-env.d.ts` returned to the committed version after the React 19 build).
 - Last verified: `uv run mypy .` (25 files clean), `bun run typecheck` (clean), `bun run build` (passed), backend TestClient integration suite and long-poll concurrency checks passed. `uv run pytest -q` reports no test files in the repo.
 - Next action: confirm `git status` and `git log --oneline -5`; if a new task arrives, work one atomic step at a time and append a committed progress entry after each step.
 
@@ -48,6 +48,7 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 
 ### Next.js / React 19 upgrade
 - `34200d5` — bumped `servers/frontend/package.json` to `next@^16.5.3`, `react@^19.3.1`, `react-dom@^19.3.1`, `@types/react@^19.3.4`, `@types/react-dom@^19.3.0`; verification: registry latest checked (`next` 16.5.3, React 19.3.1; peer deps support React 19); next action: run `bun install`, typecheck, and build.
+- `6dfbd60` — refreshed `servers/frontend/bun.lock` via `bun install`; verification: installed `next@16.5.3`, `react@19.3.1`, `react-dom@19.3.1`, `bun run typecheck` clean, `bun run build` passed with no React 18 deprecation warning; next action: update `servers/frontend/AGENTS.md` stack note from React 18 to React 19.
 
 ## Verification history
 - Backend: `uv run --project servers/backend/src mypy .` — `Success: no issues found in 25 source files`.
