@@ -1,0 +1,69 @@
+# Agent Progress / Handoff Log
+
+Updated: 2026-12-28 (Asia/Colombo)
+
+Purpose: persistent handoff record so any agent can resume exactly where work stopped, including after a rate limit or context reset. Read this file before changing code. Append a new entry after each committed step.
+
+## Current state
+- Active user request: replace agent instructions and keep an incremental commit + handoff record.
+- Done so far in this request: deleted `GEMINI.md`, rewrote `servers/frontend/AGENTS.md` from scratch, added root `AGENTS.md`, and created this `PROGRESS.md`. Each step was committed separately.
+- Databases (gitignored, local only): `servers/backend/database/students.db` and `attendance.db` were seeded with fictional data — 24 students, 48 fake fingerprints, 720 attendance records across 30 weekdays (`2026-11-16` through `2026-12-25`). No attendance rows were seeded for `2026-12-28` yet.
+- Unrelated working-tree state: `M servers/frontend/next-env.d.ts` (generated Next.js dev/build type reference churn). Preserve it unless the user explicitly asks to commit generated files.
+- Last verified: `uv run mypy .` (25 files clean), `bun run typecheck` (clean), `bun run build` (passed), backend TestClient integration suite and long-poll concurrency checks passed. `uv run pytest -q` reports no test files in the repo.
+- Next action: confirm `git status` and `git log --oneline -5`; if a new task arrives, work one atomic step at a time and append a committed progress entry after each step.
+
+## Permanent constraints
+- Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and 40-char lowercase SHA-1 `student_id` values.
+- Do not read, reuse, port, or reference legacy backend code. Do not reintroduce WebSockets/Socket.IO or numeric student IDs.
+- Frontend is Next.js under `servers/frontend/`; follow `servers/frontend/AGENTS.md`.
+- Never commit secrets or SQLite databases. Stage only intended files. Preserve unrelated working-tree changes.
+- Commit each step immediately with a short conventional message, then append to this file and commit the log update separately (`docs: update progress handoff`).
+
+## Completed work chronicle
+### Backend rewrite and frontend compatibility
+- `2ab9859` — reset backend package/configuration to the new FastAPI layout.
+- `1e6cca2` — added separate Students/Attendance SQLite schemas; cleanup commits `34d60fe`, `b91110e`.
+- `6306420` — added SHA-1 `student_id` generation service.
+- `3688530` — implemented REST API for students, attendance, auth/logs, backups, and exports.
+- `0c03de5` — added long-poll event stream (`/api/events/poll`) and event publishing from mutations.
+- `679b9fc` — fixed backend typing for mypy and added SQLite schema validation on database uploads.
+- `2ca529a` — updated frontend state/actions/profiles/manual attendance to keep SHA-1 IDs as strings; added `AttendanceSummary` type.
+- `df93bf6` — updated README from Flask/Socket.IO to FastAPI/long polling and two SQLite DBs.
+
+### Workspace and tool config
+- `d0700d1` — replaced `cspell.json` with `codebook.toml`.
+- `ef6f954` — committed generated Next.js `next-env.d.ts` and `servers/frontend/AGENTS.md` at that time (superseded below).
+
+### Local fake data
+- Seeded 24 fictional students across grades 6–13 and all static classes, with roles, contact info, and two fingerprints each.
+- Seeded 720 attendance records (on time / late / absent with realistic check-in times) and 30 `school_days` rows.
+- Verified via services: 24 students, 48 fingerprint rows, 720 attendance rows, summary/trend/aggregate endpoints populated.
+
+### Agent policy and handoff (current request)
+- `dedbd13` — deleted `GEMINI.md` per user instruction, ignoring its contents.
+- `6269e19` — rewrote `servers/frontend/AGENTS.md` from scratch, ignoring its generated Next.js contents; includes incremental-commit and `PROGRESS.md` workflow plus frontend contract.
+- `0f05b3b` — added root `AGENTS.md` with repo-wide incremental-commit, verification, and handoff rules.
+- Creating `PROGRESS.md` (this commit: `docs: add progress handoff log`) to record what was done and where to resume.
+
+## Verification history
+- Backend: `uv run --project servers/backend/src mypy .` — `Success: no issues found in 25 source files`.
+- Backend: `uv run --project servers/backend/src pytest -q` — no tests present (warning only).
+- Backend integration: full TestClient smoke covering auth, student CRUD/filtering, attendance save/scan/summary/trend/aggregate, logs, CSV/JSON/PDF export and import, backups/restore/upload validation, deletion flows, events poll, and connection stats.
+- Backend long polling: concurrent poll woke on published event; empty poll timed out; connection stats returned to zero.
+- Frontend: `bun run typecheck` and `bun run build` in `servers/frontend` both passed.
+
+## Useful commands
+- Start all: `bun run dev` from repo root.
+- Backend only: `uv run --project servers/backend/src uvicorn servers.backend.src.fastapi_app:app --host 0.0.0.0 --port 5000 --reload`.
+- Backend typecheck: `cd servers/backend/src && uv run mypy .`.
+- Frontend typecheck/build: `cd servers/frontend && bun run typecheck` / `bun run build`.
+- Inspect DB counts: `uv run --project servers/backend/src python -c "from servers.backend.src.services import students, attendance; print(len(students.list_students()), len(attendance.all_attendance_records()))"` with `PYTHONPATH=.` from repo root.
+
+## Logging rule
+Append entries in chronological order using this shape:
+
+```
+- `HASH` — what changed; verification run; next action.
+```
+
+Commit `PROGRESS.md` separately after the step it documents. If interrupted, write the current state and next action before stopping.
