@@ -1,7 +1,6 @@
 
 import { create } from 'zustand';
 import { updatePasswordsAction, validatePasswordAction } from '@/app/actions';
-import { useStudentStore } from './use-student-store';
 import { useLogStore } from './use-log-store';
 import { useActionLogStore } from './use-action-log-store';
 import { useUIStateStore } from './use-ui-state-store';
@@ -96,11 +95,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
         // Always lock dev mode on any logout
         get().lockDevMode();
-        
-        // If the user logging out is a dev, also reset the time freeze.
-        if (user?.role === 'dev') {
-            useStudentStore.getState().actions.setFakeDate(null);
-        }
         set({ user: null });
         saveUserToSession(null);
         setActiveTab('dashboard'); // Reset the active tab

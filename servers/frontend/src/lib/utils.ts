@@ -2,11 +2,16 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 import type { Student } from "./types"
-import { parseISO, getDay } from 'date-fns';
+import { parseISO, getDay, format } from 'date-fns';
+import { getServerTodayKey } from './api-client';
 
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
+}
+
+export function formatDateKey(date: Date): string {
+  return format(date, 'yyyy-MM-dd');
 }
 
 /**
@@ -125,8 +130,7 @@ export function shrinkStudentForList(student: Student): Student {
     // Fall back to scanning the attendanceHistory (useful for older server responses).
     if (lastScanTime === undefined && Array.isArray(student.attendanceHistory) && student.attendanceHistory.length > 0) {
       // Only use an attendanceHistory record if it belongs to TODAY.
-      const today = new Date();
-      const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      const todayStr = getServerTodayKey();
       const recWithTime = student.attendanceHistory.find(r => (r as any).checkInTime && (r as any).date === todayStr);
       if (recWithTime && (recWithTime as any).checkInTime) {
         const parsed = new Date((recWithTime as any).checkInTime).getTime();

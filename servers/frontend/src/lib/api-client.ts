@@ -278,9 +278,67 @@ export async function downloadStudentAttendanceSummaryAsPdf(student: any): Promi
 
 // --- Misc ---
 
+let clockOffsetMs = 0;
+let serverTimezone = 'Asia/Colombo';
+
+export function getServerTimezone(): string {
+  return serverTimezone;
+}
+
+export function serverNow(): Date {
+  return new Date(Date.now() + clockOffsetMs);
+}
+
+export function getServerTodayKey(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: serverTimezone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(serverNow());
+}
+
+export function getServerToday(): Date {
+  const [year, month, day] = getServerTodayKey().split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+export function formatServerDateTime(date: Date): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: serverTimezone,
+    weekday: 'short',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).format(date);
+}
+
+export function formatServerTimestamp(date: Date = serverNow()): string {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: serverTimezone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  const hour = values.hour === '24' ? '00' : values.hour;
+  return `${values.year}-${values.month}-${values.day}T${hour}-${values.minute}-${values.second}`;
+}
+
 export async function getCurrentTime(): Promise<Date> {
-  await fetchAPI('/api/health');
-  return new Date();
+  const startedAt = Date.now();
+  const result = await fetchAPI('/api/time');
+  if (result?.timezone) serverTimezone = String(result.timezone);
+  if (typeof result?.epochMs === 'number') clockOffsetMs = result.epochMs - startedAt;
+  return serverNow();
 }
 
 export async function getStaticFilters() {
@@ -339,6 +397,11 @@ export const apiClient = {
   downloadAttendanceSummaryAsPdf,
   downloadStudentAttendanceSummaryAsPdf,
   getCurrentTime,
+  getServerTimezone,
+  getServerToday,
+  getServerTodayKey,
+  formatServerDateTime,
+  formatServerTimestamp,
   getStaticFilters,
   deleteHistory,
   deleteAllStudentData,

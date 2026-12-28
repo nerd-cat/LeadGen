@@ -16,10 +16,10 @@ import { useUIStateStore } from '@/hooks/use-ui-state-store';
 import { useLogStore } from '@/hooks/use-log-store';
 import { useActionLogStore } from '@/hooks/use-action-log-store';
 import { Skeleton } from '@/components/ui/skeleton';
-import { format } from 'date-fns';
 import { syncClient } from '@/lib/sync-client';
 import { getStudentByIdAction } from '@/app/actions';
-import { shrinkStudentForList, getStudentId } from '@/lib/utils';
+import { shrinkStudentForList, getStudentId, parseDate } from '@/lib/utils';
+import { getServerToday, getServerTodayKey } from '@/lib/api-client';
 
 // Dynamically import heavy tab components
 const AttendanceHistoryTab = dynamic(() => import('@/components/tabs/attendance-history-tab').then(mod => mod.AttendanceHistoryTab), {
@@ -44,15 +44,14 @@ const ServerTab = dynamic(() => import('@/components/tabs/server-tab').then(mod 
 
 export default function Home() {
   const { user } = useAuthStore();
-  const store = useStudentStore();
-  const actions = store.actions!;
-  const fakeDate = store.fakeDate;
+  const actions = useStudentStore(state => state.actions)!;
   const { activeTab, setActiveTab } = useUIStateStore();
-  const { setStatusFilter, setGradeFilter, setClassFilter, setSearchQuery, setRoleFilter, fetchAndSetStudents, getCurrentAppTime, setSelectedDate } = actions;
+  const { fetchAndSetStudents, getCurrentAppTime, setSelectedDate } = actions;
   const isDev = user?.role === 'dev';
   const isAdmin = user?.role === 'admin';
   const isModerator = user?.role === 'moderator';
-  const [appDay, setAppDay] = useState(format(new Date(), 'yyyy-MM-dd'));
+  const [appDay, setAppDay] = useState('');
+  const appDayRef = useRef('');
 
   const { initialize: initializeAuthLogs } = useLogStore();
   const { initialize: initializeActionLogs } = useActionLogStore();
@@ -62,10 +61,12 @@ export default function Home() {
     initializeActionLogs();
 
     const init = async () => {
-      const currentAppTime = await getCurrentAppTime();
-      setSelectedDate(currentAppTime);
-      setAppDay(format(currentAppTime, 'yyyy-MM-dd'));
-      fetchAndSetStudents();
+      await getCurrentAppTime();
+      const today = getServerToday();
+      const todayKey = getServerTodayKey();
+      appDayRef.current = todayKey;
+      setAppDay(todayKey);
+      setSelectedDate(today);
     };
 
     init();
@@ -89,7 +90,7 @@ export default function Home() {
         const type = payload?.type;
         const data = payload?.data || {};
 
-        if ((type === 'scan' || type === 'student_updated' || type === 'student_added') && data?.studentId && !fakeDate) {
+        if ((type === 'scan' || type === 'student_updated' || type === 'student_added') && data?.studentId) {
           try {
             const student = await getStudentByIdAction(String(data.studentId));
             if (student) {
@@ -104,10 +105,10 @@ export default function Home() {
           }
         }
 
-        if (!fakeDate) debouncedRefresh();
+        debouncedRefresh();
       } catch (e) {
         console.error('onDataChanged handler error', e);
-        if (!fakeDate) debouncedRefresh();
+        debouncedRefresh();
       }
     };
 
@@ -129,7 +130,7 @@ export default function Home() {
         }
 
         if (event === 'students_refreshed' || event === 'all_summaries' || event === 'attendance_updated') {
-          if (!fakeDate) debouncedRefresh();
+          debouncedRefresh();
           return;
         }
       } catch (e) {
@@ -142,14 +143,13 @@ export default function Home() {
     // Note: tab visibility / beforeunload handlers removed per request.
 
     const dayCheckIntervalId = setInterval(async () => {
-        const currentAppTime = await getCurrentAppTime();
-        const currentAppDay = format(currentAppTime, 'yyyy-MM-dd');
-        
-        if (currentAppDay !== appDay) {
+        await getCurrentAppTime();
+        const currentAppDay = getServerTodayKey();
+        if (currentAppDay !== appDayRef.current) {
+            appDayRef.current = currentAppDay;
             setAppDay(currentAppDay);
-            // This will trigger the useEffect below
         }
-    }, 60000); // Check every minute
+    }, 60000);
 
     return () => {
       clearInterval(dayCheckIntervalId);
@@ -158,24 +158,12 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    // When the app day changes, set the selected date for all tabs and refetch
-    setSelectedDate(new Date(appDay + 'T00:00:00'));
-  }, [appDay]); 
-
-  // Refetch when fakeDate is changed by dev tools
-  useEffect(() => {
-    if (fakeDate) {
-      setAppDay(format(fakeDate, 'yyyy-MM-dd'));
-    } else {
-      // If time is reset to live, get the actual current day
-      setAppDay(format(new Date(), 'yyyy-MM-dd'));
-    }
-  }, [fakeDate]); 
+    if (!appDay) return;
+    setSelectedDate(parseDate(appDay));
+  }, [appDay, setSelectedDate]);
 
   const handleTabChange = (value: string) => {
-    // Immediately clear all filters, cache, and reset state when leaving a tab
-    // This ensures: 1) Fresh data on tab return, 2) Multi-user changes are visible, 3) No state bleed between tabs
-    actions.clearFilters();
+    actions.resetToDefault?.();
     setActiveTab(value);
   };
 
@@ -184,15 +172,17 @@ export default function Home() {
       <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
         <Header />
         <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
-          <TabsList>
-            <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
-            <TabsTrigger value="attendance-history">Attendance History</TabsTrigger>
-            {(isAdmin || isDev) && <TabsTrigger value="manual-attendance">Manual Attendance Marking</TabsTrigger>}
-            {(isAdmin || isModerator || isDev) && <TabsTrigger value="manage-prefects">Manage Prefects</TabsTrigger>}
-            {isAdmin && <TabsTrigger value="admin-settings">Admin</TabsTrigger>}
-            {(isAdmin || isDev) && <TabsTrigger value="server">Server</TabsTrigger>}
-            {isDev && <TabsTrigger value="dev-tools">Dev Tools</TabsTrigger>}
-          </TabsList>
+          <div className="w-full overflow-x-auto">
+            <TabsList>
+              <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
+              <TabsTrigger value="attendance-history">Attendance History</TabsTrigger>
+              {(isAdmin || isDev) && <TabsTrigger value="manual-attendance">Manual Attendance Marking</TabsTrigger>}
+              {(isAdmin || isModerator || isDev) && <TabsTrigger value="manage-prefects">Manage Prefects</TabsTrigger>}
+              {isAdmin && <TabsTrigger value="admin-settings">Admin</TabsTrigger>}
+              {(isAdmin || isDev) && <TabsTrigger value="server">Server</TabsTrigger>}
+              {isDev && <TabsTrigger value="dev-tools">Dev Tools</TabsTrigger>}
+            </TabsList>
+          </div>
           <TabsContent value="dashboard" className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               <StatsCards />

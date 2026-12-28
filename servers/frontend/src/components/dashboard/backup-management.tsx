@@ -27,12 +27,12 @@ import { Database, History, Trash2, RotateCcw, Loader2, Download } from "lucide-
 import { DevAuthDialog } from "./dev-auth-dialog";
 import { useStudentStore } from "@/hooks/use-student-store";
 import { ScrollArea } from "../ui/scroll-area";
-import { format } from "date-fns";
 import { Separator } from "../ui/separator";
 import { useActionLogStore } from "@/hooks/use-action-log-store";
 import { useAuthStore } from "@/hooks/use-auth-store";
 import { RolePasswordDialog } from "./role-password-dialog";
 import { syncClient } from "@/lib/sync-client";
+import { formatServerTimestamp } from "@/lib/api-client";
 
 type DataType = 'students' | 'attendance';
 type AuthActionType = 'restore' | 'delete' | 'deleteAll';
@@ -41,7 +41,7 @@ export function BackupManagement() {
   const { toast } = useToast();
   const { addActionLog } = useActionLogStore();
   const { user } = useAuthStore();
-  const { actions: { fetchAndSetStudents, getCurrentAppTime }, fakeDate } = useStudentStore();
+  const { actions: { fetchAndSetStudents } } = useStudentStore();
   const [backups, setBackups] = useState<{ students: string[], attendance: string[] }>({ students: [], attendance: [] });
   const [isLoading, setIsLoading] = useState(true);
   const [isActioning, setIsActioning] = useState<string | null>(null);
@@ -96,9 +96,8 @@ export function BackupManagement() {
     setIsActioning(actionKey);
     const authorizerRole = user?.role || 'user';
     try {
-        const now = await getCurrentAppTime();
-        const timestamp = format(now, "yyyy-MM-dd'T'HH-mm-ss");
-        const backupFileName = await createBackupAction(dataType, timestamp, !!fakeDate);
+        const timestamp = formatServerTimestamp();
+        const backupFileName = await createBackupAction(dataType, timestamp, false);
         toast({ title: "Backup Created", description: `A new ${dataType} backup has been saved.` });
         addActionLog(`[${authorizerRole}] Created backup: ${backupFileName}`);
         await fetchBackups();
@@ -202,9 +201,8 @@ export function BackupManagement() {
           await fetchBackups();
         } else {
             // It was the last backup, create a new one silently
-            const now = await getCurrentAppTime();
-            const timestamp = format(now, "yyyy-MM-dd'T'HH-mm-ss");
-            await createBackupAction(dataType, timestamp, !!fakeDate);
+            const timestamp = formatServerTimestamp();
+            await createBackupAction(dataType, timestamp, false);
             const backupTypeName = dataType === 'students' ? 'student data' : 'attendance history';
             toast({ title: "Last Backup Replaced", description: `The final ${backupTypeName} backup was deleted, so a new safety backup has been created.` });
             addActionLog(`[${authorizerRole}] Auto-created ${backupTypeName} safety backup.`);
@@ -223,11 +221,10 @@ export function BackupManagement() {
         }
 
         // Now create new safety backups
-        const now = await getCurrentAppTime();
-        const timestamp = format(now, "yyyy-MM-dd'T'HH-mm-ss");
-        await createBackupAction('students', timestamp, !!fakeDate);
+        const timestamp = formatServerTimestamp();
+        await createBackupAction('students', timestamp, false);
         addActionLog(`[${authorizerRole}] Auto-created student data safety backup.`);
-        await createBackupAction('attendance', timestamp, !!fakeDate);
+        await createBackupAction('attendance', timestamp, false);
         addActionLog(`[${authorizerRole}] Auto-created attendance history safety backup.`);
         await fetchBackups();
       }

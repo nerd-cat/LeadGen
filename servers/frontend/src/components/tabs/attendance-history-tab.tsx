@@ -31,9 +31,9 @@ import { Button } from "../ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Calendar } from "../ui/calendar";
 import { MonthYearSelector } from "../ui/month-year-selector";
-import { getAttendanceAggregate, getAttendanceTrend } from "@/lib/api-client";
+import { getAttendanceAggregate, getAttendanceTrend, getServerToday } from "@/lib/api-client";
 import { syncClient } from "@/lib/sync-client";
-import { cn, parseDate, getStudentId } from "@/lib/utils";
+import { cn, parseDate, getStudentId, formatDateKey } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const COLORS: Record<AttendanceStatus, string> = {
@@ -155,8 +155,8 @@ function useTweenedArray<T extends Record<string, any>>(data: T[], keyProp: stri
 
 const isMonthWithinRange = (month: Date) => {
   // backend 'month' aggregate covers last ~30 days ending today; consider month has possible data if it overlaps last 30 days
-  const today = new Date();
-  const thirtyDaysAgo = new Date();
+  const today = getServerToday();
+  const thirtyDaysAgo = getServerToday();
   thirtyDaysAgo.setDate(today.getDate() - 29);
   const monthStart = new Date(month.getFullYear(), month.getMonth(), 1);
   const monthEnd = new Date(month.getFullYear(), month.getMonth() + 1, 0);
@@ -165,8 +165,8 @@ const isMonthWithinRange = (month: Date) => {
 
 const computeMonthHasDataFromPoints = (points: any[], month: Date) => {
   if (!points || points.length === 0) return false;
-  const startIso = new Date(month.getFullYear(), month.getMonth(), 1).toISOString().slice(0,10);
-  const endIso = new Date(month.getFullYear(), month.getMonth() + 1, 0).toISOString().slice(0,10);
+  const startIso = formatDateKey(new Date(month.getFullYear(), month.getMonth(), 1));
+  const endIso = formatDateKey(new Date(month.getFullYear(), month.getMonth() + 1, 0));
   for (const p of points) {
     const label = p.label || p.date || p[0];
     if (!label) continue;
@@ -194,7 +194,7 @@ const mapStatusToApi = (s: string | null | undefined) => {
 };
 
 export function AttendanceHistoryTab() {
-  const { students, actions, searchQuery, gradeFilter, classFilter, roleFilter, statusFilter, fakeDate, isLoading, availableGrades, availableClasses, availableRoles } = useStudentStore(
+  const { students, actions, searchQuery, gradeFilter, classFilter, roleFilter, statusFilter, isLoading, availableGrades, availableClasses, availableRoles } = useStudentStore(
     (state: any) => ({
       students: state.students,
       actions: state.actions,
@@ -203,7 +203,6 @@ export function AttendanceHistoryTab() {
       classFilter: state.classFilter,
       roleFilter: state.roleFilter,
       statusFilter: state.statusFilter,
-      fakeDate: state.fakeDate,
       isLoading: state.isLoading,
       availableGrades: state.availableGrades,
       availableClasses: state.availableClasses,
@@ -225,10 +224,11 @@ export function AttendanceHistoryTab() {
     }
   }, [selectedDate]);
 
-  // Sync with dev tools time freeze initially
   useEffect(() => {
-    setSelectedDate(fakeDate ? new Date(fakeDate) : new Date());
-  }, [fakeDate, setSelectedDate]);
+    if (!useStudentStore.getState().selectedDate) {
+      setSelectedDate(getServerToday());
+    }
+  }, [setSelectedDate]);
 
   // Refetch when any filter changes
   useEffect(() => {
@@ -264,7 +264,7 @@ export function AttendanceHistoryTab() {
   // `availableGrades` is provided by the student store (derived from DB)
 
   // Displayed month for the popover calendar (controls month navigation independent of selectedDate)
-  const [displayedMonth, setDisplayedMonth] = useState<Date>(selectedDate ? new Date(selectedDate) : new Date());
+  const [displayedMonth, setDisplayedMonth] = useState<Date>(selectedDate ? new Date(selectedDate) : getServerToday());
   const [monthHasData, setMonthHasData] = useState<boolean | null>(null); // null = unknown/loading
   const [fetchError, setFetchError] = useState<boolean>(false);
   const [monthPoints, setMonthPoints] = useState<any[] | null>(null);
@@ -386,8 +386,8 @@ export function AttendanceHistoryTab() {
     const onTime: Date[] = [];
     const late: Date[] = [];
     const absent: Date[] = [];
-    const startIso = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth(), 1).toISOString().slice(0,10);
-    const endIso = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth() + 1, 0).toISOString().slice(0,10);
+    const startIso = formatDateKey(new Date(displayedMonth.getFullYear(), displayedMonth.getMonth(), 1));
+    const endIso = formatDateKey(new Date(displayedMonth.getFullYear(), displayedMonth.getMonth() + 1, 0));
     for (const p of monthPoints) {
       const label = p.label || p.date || p[0];
       if (!label || typeof label !== 'string') continue;
@@ -420,7 +420,7 @@ export function AttendanceHistoryTab() {
   useEffect(() => {
     if (calendarOpen) {
       // Show the current month each time the popover is opened
-      setDisplayedMonth(new Date());
+      setDisplayedMonth(getServerToday());
       setMonthHasData(null);
       setFetchError(false);
     }
@@ -471,7 +471,7 @@ export function AttendanceHistoryTab() {
       return;
     }
     try {
-      const iso = date.toISOString().slice(0, 10);
+      const iso = formatDateKey(date);
       // Use start/end to request a single day's aggregate
       const resp = await getAttendanceAggregate({ start: iso, end: iso, grade: gradeFilter || 'all', classFilter: classFilter || undefined, roleFilter: roleFilter || undefined, status: mapStatusToApi(statusFilter) });
       setDayAggregate(resp ?? null);
@@ -859,7 +859,7 @@ export function AttendanceHistoryTab() {
                           classNames={{ nav: 'hidden', caption: 'hidden' }}
                           modifiers={calendarModifiers}
                           disabled={(date) => {
-                            const isOutOfRange = date > new Date() || date < new Date("2000-01-01");
+                            const isOutOfRange = date > getServerToday() || date < new Date("2000-01-01");
                             const day = date.getDay();
                             const isWeekend = day === 0 || day === 6;
                             return isOutOfRange || isWeekend;

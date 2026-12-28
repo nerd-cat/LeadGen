@@ -31,8 +31,8 @@ import { Button } from "../ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Calendar } from "../ui/calendar";
 import { MonthYearSelector } from "../ui/month-year-selector";
-import { cn } from "@/lib/utils";
-import { getStudentId } from "@/lib/utils";
+import { cn, getStudentId, formatDateKey } from "@/lib/utils";
+import { getServerToday } from "@/lib/api-client";
 import { Search, X, Calendar as CalendarIcon, Save, Loader2, RotateCcw, ChevronDown, FilterX } from "lucide-react";
 import {
   AlertDialog,
@@ -55,11 +55,10 @@ const isWeekend = (date: Date): boolean => {
 };
 
 export function ManualAttendanceTab() {
-  const { students, actions, fakeDate, searchQuery, statusFilter, gradeFilter, classFilter, roleFilter, isLoading, pendingAttendanceChanges, availableGrades: availableGradesFromStore, availableClasses: availableClassesFromStore, availableRoles: availableRolesFromStore } = useStudentStore(
+  const { students, actions, searchQuery, statusFilter, gradeFilter, classFilter, roleFilter, isLoading, pendingAttendanceChanges, availableGrades: availableGradesFromStore, availableClasses: availableClassesFromStore, availableRoles: availableRolesFromStore } = useStudentStore(
     state => ({
       students: state.students,
       actions: state.actions,
-      fakeDate: state.fakeDate,
       searchQuery: state.searchQuery,
       statusFilter: state.statusFilter,
       gradeFilter: state.gradeFilter,
@@ -177,8 +176,10 @@ export function ManualAttendanceTab() {
   }
 
   useEffect(() => {
-    setSelectedDate(fakeDate ? new Date(fakeDate) : new Date());
-  }, [fakeDate, setSelectedDate]);
+    if (!useStudentStore.getState().selectedDate) {
+      setSelectedDate(getServerToday());
+    }
+  }, [setSelectedDate]);
   
   useEffect(() => {
     // Clear pending changes when the date changes in the store
@@ -199,7 +200,7 @@ export function ManualAttendanceTab() {
     let mounted = true;
     const fetchFull = async () => {
       try {
-        const dateStr = selectedDate ? format(selectedDate, 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd');
+        const dateStr = formatDateKey(selectedDate || getServerToday());
         const res = await getFilteredStudentsAction({ date: dateStr, searchQuery, statusFilter: null, gradeFilter, classFilter, roleFilter });
         if (mounted) setFullStudents(res);
       } catch (e) {
@@ -412,7 +413,7 @@ export function ManualAttendanceTab() {
                   onMonthChange={setDisplayedMonth}
                   selected={selectedDate}
                   onSelect={(date) => setSelectedDate(date)}
-                  disabled={(date) => date > new Date() || date < new Date("2000-01-01") || isWeekend(date)}
+                  disabled={(date) => date > getServerToday() || date < new Date("2000-01-01") || isWeekend(date)}
                   classNames={{ caption: 'hidden' }}
                   initialFocus
                   weekStartsOn={1}

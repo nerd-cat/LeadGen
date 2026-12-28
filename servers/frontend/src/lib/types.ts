@@ -71,7 +71,6 @@ export type StudentStore = {
   classFilter: string;
   roleFilter: string;
   selectedDate: Date | undefined;
-  fakeDate: Date | null;
   availableGrades?: string[];
   availableClasses?: string[];
   availableRoles?: string[];
@@ -109,7 +108,6 @@ export type StudentStore = {
     resetDailyData: () => Promise<void>;
     deleteEntireHistory: () => Promise<void>;
     deleteAllStudentData: () => Promise<void>;
-    setFakeDate: (date: Date | null) => void;
     clearCache: () => void;
     updateStudentSummaries: (
       summaries: { studentId: string; summary: AttendanceSummary }[]

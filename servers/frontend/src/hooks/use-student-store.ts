@@ -16,7 +16,7 @@ import { useActionLogStore } from './use-action-log-store';
 import { useAuthStore } from './use-auth-store';
 import { produce, enableMapSet } from 'immer';
 import { devtools } from 'zustand/middleware';
-import { shrinkStudentForList } from '@/lib/utils';
+import { shrinkStudentForList, formatDateKey } from '@/lib/utils';
 import * as api from '@/lib/api-client';
 
 // Enable Immer MapSet plugin
@@ -24,14 +24,6 @@ enableMapSet();
 
 // Helper to get the canonical id for a student-like object (use canonical `student_id` only)
 const getEntityId = (s: any) => s?.student_id ?? undefined;
-
-const getCurrentTime = async (get: () => StudentStore): Promise<Date> => {
-    const store = get();
-    if (store.fakeDate) {
-        return new Date(store.fakeDate);
-    }
-    return new Date();
-};
 
 // Normalize a date-like value to a local date (strip time component)
 const toLocalDate = (d?: any) => {
@@ -99,10 +91,10 @@ export const useStudentStore = create<StudentStore>()(
       const fetchAndSetStudents = async () => {
         set({ isLoading: true });
         try {
-          const { searchQuery, statusFilter, gradeFilter, classFilter, roleFilter, selectedDate, fakeDate } = get();
+          const { searchQuery, statusFilter, gradeFilter, classFilter, roleFilter, selectedDate } = get();
 
-          const dateObj = toLocalDate(selectedDate) || toLocalDate(fakeDate) || new Date();
-          const dateString = format(dateObj, 'yyyy-MM-dd');
+          const dateObj = toLocalDate(selectedDate) || api.getServerToday();
+          const dateString = formatDateKey(dateObj);
           
           // Fetch the filtered list for the main UI
           const students = await getFilteredStudentsAction({
@@ -166,7 +158,6 @@ export const useStudentStore = create<StudentStore>()(
         classFilter: 'all',
         roleFilter: 'all',
         selectedDate: undefined,
-        fakeDate: null,
         availableGrades: [],
         availableClasses: [],
         availableRoles: [],
@@ -175,17 +166,14 @@ export const useStudentStore = create<StudentStore>()(
         
         actions: {
           fetchAndSetStudents,
-          getCurrentAppTime: () => getCurrentTime(get),
+          getCurrentAppTime: () => api.getCurrentTime(),
           scanStudent: async (fingerprint) => {
-            const { recentScans, selectedStudent, actions } = get();
-            const scanTime = await actions.getCurrentAppTime();
-            
             try {
               // Scan student via REST
               const updatedStudent = await api.scanStudent(fingerprint);
               
               if (updatedStudent) {
-                const studentWithTime = { ...updatedStudent, lastScanTime: scanTime.getTime() };
+                const studentWithTime = { ...updatedStudent };
 
                 // Optimistically update the UI with lightweight list entries
                 set(produce((state: StudentStore) => {
@@ -210,23 +198,7 @@ export const useStudentStore = create<StudentStore>()(
               }
             } catch (error) {
               console.error('Scan failed:', error);
-              // Fallback to API if REST request fails
-              const today = scanTime.toISOString().slice(0, 10);
-              const allStudents = await getFilteredStudentsAction({ date: today });
-              const studentToUpdate = allStudents.find(s => s.fingerprints.includes(fingerprint));
-              
-              if (studentToUpdate) {
-                const refreshedStudent = { ...studentToUpdate, lastScanTime: scanTime.getTime() };
-                set({
-                  scannedStudent: refreshedStudent,
-                  recentScans: [refreshedStudent, ...recentScans.filter(s => getEntityId(s) !== getEntityId(refreshedStudent))].slice(0, 5),
-                });
-                setTimeout(() => set({ scannedStudent: null }), 3000);
-              }
             }
-          },
-          setFakeDate: (date) => {
-            set({ fakeDate: toLocalDate(date) });
           },
           setSearchQuery: (query) => {
             set({ searchQuery: query });
@@ -281,10 +253,9 @@ export const useStudentStore = create<StudentStore>()(
             const role = user?.role || 'user';
             useActionLogStore.getState().addActionLog(`[${role}] Added new student: ${newStudent.name}.`);
 
-            const now = await get().actions.getCurrentAppTime();
-            const timestamp = format(now, "yyyy-MM-dd'T'HH-mm-ss");
-            
-            await addStudentAction(newStudent, timestamp, !!get().fakeDate);
+            const timestamp = api.formatServerTimestamp();
+
+            await addStudentAction(newStudent, timestamp, false);
             get().actions.fetchAndSetStudents(); // Refetch to show the new student
           },
           removeStudent: async (studentId: string) => {
@@ -293,9 +264,8 @@ export const useStudentStore = create<StudentStore>()(
             const studentName = get().students.find(s => getEntityId(s) === studentId)?.name || 'Unknown';
             useActionLogStore.getState().addActionLog(`[${role}] Removed student: ${studentName} (ID: ${studentId}).`);
 
-            const now = await get().actions.getCurrentAppTime();
-            const timestamp = format(now, "yyyy-MM-dd'T'HH-mm-ss");
-            await removeStudentAction(studentId, timestamp, !!get().fakeDate);
+            const timestamp = api.formatServerTimestamp();
+            await removeStudentAction(studentId, timestamp, false);
             get().actions.fetchAndSetStudents(); // Refetch
           },
           updateStudent: async (studentId: string, updatedDetails: Partial<Omit<Student, 'student_id'>>) => {
@@ -309,7 +279,7 @@ export const useStudentStore = create<StudentStore>()(
             }
           },
           updateBulkAttendance: async (date, changes) => {
-            const dateString = format(date, 'yyyy-MM-dd');
+            const dateString = formatDateKey(date);
             // changes may map studentId -> AttendanceStatus OR -> { status, checkInTime }
             const studentsToUpdate = await getFilteredStudentsAction({ date: dateString });
             const updatedStudents = studentsToUpdate.map(student => {
@@ -389,11 +359,10 @@ export const useStudentStore = create<StudentStore>()(
               console.error('refreshCurrentView failed', err);
             }
           },
-          // Clear UI filters (search + grade/class/role/status) and reset selected date to today (or fakeDate if set)
+          // Clear UI filters (search + grade/class/role/status) and reset selected date to today
           // Also aggressively clear all cached data when leaving a tab
           clearFilters: () => {
-            const fake = get().fakeDate;
-            const dateToSet = toLocalDate(fake) || toLocalDate(new Date()) || new Date();
+            const dateToSet = api.getServerToday();
             // Clear all cached student data and reset filters
             set({ 
               searchQuery: '', 
@@ -412,8 +381,7 @@ export const useStudentStore = create<StudentStore>()(
           },
           // Reset filters and refetch students for default view (also reset selected date)
           resetToDefault: async () => {
-            const fake = get().fakeDate;
-            const dateToSet = toLocalDate(fake) || toLocalDate(new Date()) || new Date();
+            const dateToSet = api.getServerToday();
             set({ searchQuery: '', gradeFilter: 'all', classFilter: 'all', roleFilter: 'all', statusFilter: 'all', selectedDate: dateToSet });
             await fetchAndSetStudents();
           },
@@ -429,8 +397,8 @@ export const useStudentStore = create<StudentStore>()(
             }
           },
           resetDailyData: async () => {
-            const now = await get().actions.getCurrentAppTime();
-            const today = format(now, 'yyyy-MM-dd');
+            const now = api.getServerToday();
+            const today = formatDateKey(now);
             const allStudents = await getFilteredStudentsAction({ date: today });
             const changes: Record<string, AttendanceStatus> = {};
             allStudents.forEach(s => {
