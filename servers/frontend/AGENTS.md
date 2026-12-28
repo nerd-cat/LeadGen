@@ -18,7 +18,7 @@ This file is the project policy for work under `servers/frontend/`. It replaces 
 - Separate SQLite databases live under `servers/backend/database/` (`students.db`, `attendance.db`); action and auth logs are stored in `students.db`. They are gitignored.
 
 ## Frontend conventions
-- Stack: Next.js App Router, React 18, TypeScript, Tailwind CSS, Radix UI primitives, Zustand, React Hook Form + Zod, date-fns, Recharts, Framer Motion, lucide-react.
+- Stack: Next.js 16.5.3 App Router, React 19, TypeScript, Tailwind CSS, Radix UI primitives, Zustand, React Hook Form + Zod, date-fns, Recharts, Framer Motion, lucide-react.
 - Student state lives in `src/hooks/use-student-store.ts`; API calls in `src/lib/api-client.ts`; actions in `src/app/actions.ts`; shared types in `src/lib/types.ts`.
 - Static school values: grades `6`–`13`, classes `Bala`, `Diri`, `Edi`, `Guna`, `Nena`, `Suru`, `Viru`.
 - Run `bun run typecheck` (`tsc --noEmit`) and `bun run build` from `servers/frontend` before finishing UI changes.
