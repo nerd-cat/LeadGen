@@ -37,7 +37,7 @@ async function fetchAPI(endpoint: string, options: RequestInit = {}) {
     try {
       errorData = await response.json();
     } catch {}
-    throw new Error(errorData.error || errorData.message || `HTTP ${response.status}`);
+    throw new Error(errorData.error || errorData.message || errorData.detail || `HTTP ${response.status}`);
   }
 
   const contentType = response.headers.get('content-type');
@@ -95,19 +95,26 @@ export async function getStudentAttendanceTrend(studentId: string, month: string
   return result.points || [];
 }
 
+function toQueryString(opts: Record<string, unknown>): string {
+  const params = new URLSearchParams();
+  Object.entries(opts || {}).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '' && value !== 'all') {
+      params.set(key, String(value));
+    }
+  });
+  return params.toString();
+}
+
 export async function getAttendanceAggregate(opts: any) {
-  const params = new URLSearchParams(opts);
-  return await fetchAPI(`/api/attendance/aggregate?${params.toString()}`);
+  return await fetchAPI(`/api/attendance/aggregate?${toQueryString(opts)}`);
 }
 
 export async function getAttendanceTrend(opts: any) {
-  const params = new URLSearchParams(opts);
-  return await fetchAPI(`/api/attendance/trend?${params.toString()}`);
+  return await fetchAPI(`/api/attendance/trend?${toQueryString(opts)}`);
 }
 
 export async function getAttendanceHasData(opts: any) {
-  const params = new URLSearchParams(opts);
-  const result = await fetchAPI(`/api/attendance/has_data?${params.toString()}`);
+  const result = await fetchAPI(`/api/attendance/has_data?${toQueryString(opts)}`);
   return !!result.hasData;
 }
 
@@ -205,8 +212,21 @@ export async function deleteAllBackups() {
   return await fetchAPI('/api/delete-all-backups', { method: 'POST' });
 }
 
+async function fetchDownload(endpoint: string, init?: RequestInit): Promise<Response> {
+  const response = await fetch(endpoint, init);
+  if (!response.ok) {
+    let detail = `Download failed (HTTP ${response.status})`;
+    try {
+      const data = await response.json();
+      detail = data.detail || data.error || data.message || detail;
+    } catch {}
+    throw new Error(detail);
+  }
+  return response;
+}
+
 export async function downloadStudentDataAsCsv() {
-  return await (await fetch('/api/download-student-data-csv')).text();
+  return await (await fetchDownload('/api/download-student-data-csv')).text();
 }
 
 export async function downloadStudentDataAsJson() {
@@ -228,52 +248,40 @@ export async function downloadAttendanceHistoryAsJson() {
 }
 
 export async function downloadDetailedAttendanceHistoryAsCsv() {
-  return await (await fetch('/api/download-detailed-attendance-history-csv')).text();
+  return await (await fetchDownload('/api/download-detailed-attendance-history-csv')).text();
 }
 
 export async function downloadAttendanceSummaryAsCsv() {
-  return await (await fetch('/api/download-attendance-summary-csv')).text();
+  return await (await fetchDownload('/api/download-attendance-summary-csv')).text();
 }
 
 export async function downloadStudentAttendanceSummaryAsCsv(student: any) {
-  return await (await fetch('/api/download-student-attendance-summary-csv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ studentId: student.student_id }) })).text();
+  return await (await fetchDownload('/api/download-student-attendance-summary-csv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ studentId: student.student_id }) })).text();
+}
+
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve((reader.result as string).split(',')[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
 }
 
 export async function downloadStudentDataAsPdf(): Promise<string> {
-  const response = await fetch('/api/download-student-data-pdf');
-  const blob = await response.blob();
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve((reader.result as string).split(',')[1]);
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
+  return blobToBase64(await (await fetchDownload('/api/download-student-data-pdf')).blob());
 }
 
 export async function downloadAttendanceSummaryAsPdf(): Promise<string> {
-  const response = await fetch('/api/download-attendance-summary-pdf');
-  const blob = await response.blob();
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve((reader.result as string).split(',')[1]);
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
+  return blobToBase64(await (await fetchDownload('/api/download-attendance-summary-pdf')).blob());
 }
 
 export async function downloadStudentAttendanceSummaryAsPdf(student: any): Promise<string> {
-  const response = await fetch('/api/download-student-attendance-summary-pdf', {
+  return blobToBase64(await (await fetchDownload('/api/download-student-attendance-summary-pdf', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ studentId: student.student_id }),
-  });
-  const blob = await response.blob();
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve((reader.result as string).split(',')[1]);
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
+  })).blob());
 }
 
 // --- Misc ---
