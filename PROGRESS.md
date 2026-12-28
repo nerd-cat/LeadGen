@@ -10,7 +10,10 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 - Databases (gitignored, local only): `servers/backend/database/students.db` and `attendance.db` were seeded with fictional data — 24 students, 48 fake fingerprints, 720 attendance records across 30 weekdays (`2026-11-16` through `2026-12-25`). No attendance rows were seeded for `2026-12-28` yet.
 - Unrelated working-tree state: clean (`servers/frontend/next-env.d.ts` returned to the committed version after the React 19 build).
 - Last verified: `uv run mypy .` (25 files clean), `bun run typecheck` (clean), `bun run build` (passed), backend TestClient integration suite and long-poll concurrency checks passed. `uv run pytest -q` reports no test files in the repo.
-- Next action: final `git status` / `git log` check; if a new task arrives, work one atomic step at a time and append a committed progress entry after each step.
+- Next action: scrap the Time Freeze feature from frontend state/UI and unify frontend time with the backend timezone.
+
+### Timezone from Docker Compose (current request)
+- `62455f3` — added `docker-compose.yml` (testing settings with `TZ=Asia/Colombo` for backend/frontend), minimal Dockerfiles, backend compose TZ parser (`LEADGEN_COMPOSE_FILE` / `LEADGEN_TIMEZONE` overrides), timezone-aware date/late-cutoff/epoch helpers, and `GET /api/time`; verification: `uv run mypy .` (25 files clean), TestClient `/api/time` returned `Asia/Colombo` with `+05:30` ISO timestamp, env override and custom compose file parser smoke checks passed; next action: remove Time Freeze from frontend and consume backend time/timezone.
 
 ## Permanent constraints
 - Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and 40-char lowercase SHA-1 `student_id` values.
