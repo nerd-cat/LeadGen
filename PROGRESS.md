@@ -10,7 +10,7 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 - Databases (gitignored, local only): `servers/backend/database/students.db` and `attendance.db` were seeded with fictional data — 24 students, 48 fake fingerprints, 720 attendance records across 30 weekdays (`2026-11-16` through `2026-12-25`). No attendance rows were seeded for `2026-12-28` yet.
 - Unrelated working-tree state: clean (`servers/frontend/next-env.d.ts` returned to the committed version after the React 19 build).
 - Last verified: `uv run mypy .` (25 files clean), `bun run typecheck` (clean), `bun run build` (passed), backend TestClient integration suite and long-poll concurrency checks passed. `uv run pytest -q` reports no test files in the repo.
-- Next action: fix manual attendance TimeCombo hoisting and add-student form bugs.
+- Next action: fix month-year-selector backend URL and server-timezone bounds.
 
 ### Timezone from Docker Compose (current request)
 - `62455f3` — added `docker-compose.yml` (testing settings with `TZ=Asia/Colombo` for backend/frontend), minimal Dockerfiles, backend compose TZ parser (`LEADGEN_COMPOSE_FILE` / `LEADGEN_TIMEZONE` overrides), timezone-aware date/late-cutoff/epoch helpers, and `GET /api/time`; verification: `uv run mypy .` (25 files clean), TestClient `/api/time` returned `Asia/Colombo` with `+05:30` ISO timestamp, env override and custom compose file parser smoke checks passed; next action: remove Time Freeze from frontend and consume backend time/timezone.
@@ -20,6 +20,7 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 - `580f6a0` — normalized `statusFilter` to `null` across store defaults/reset/setter and history tab so stats card selection highlights, pie sync, dropdowns, and API filters agree; verification: `bun run typecheck` clean; next action: fix attendance history chart/table/calendar interactions.
 - `3b75a44` — stopped passing status to history pie/bar aggregate fetches so chart slices no longer collapse on click, wired calendar `modifiersClassNames`, added sticky header and Status column; verification: `bun run typecheck` clean; next action: fix student profile dialog window/tooltip/style leaks.
 - `9f8aab9` — fixed `EditStudentForm` accidental global `window.open` dependency, saved `contact.whatsapp`, made grade/class/role selects controlled, removed leaking global `<style>` and console.debug noise, switched profile date keys/calendar bounds to server timezone; verification: `bun run typecheck` clean; next action: fix manual attendance TimeCombo hoisting and add-student form bugs.
+- `4981fed` — hoisted `TimeCombo` out of `ManualAttendanceTab` render so typing keeps focus, added local draft state and strict `HH:mm` validation, and initialized calendar month from server today; verification: `bun run typecheck` clean; next action: fix month-year-selector backend URL and server-timezone bounds.
 
 ## Permanent constraints
 - Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and 40-char lowercase SHA-1 `student_id` values.
