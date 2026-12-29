@@ -4,6 +4,7 @@ import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { getAttendanceHasData, getServerToday } from "@/lib/api-client";
 
 interface MonthYearSelectorProps {
   displayedMonth: Date;
@@ -86,9 +87,10 @@ export const MonthYearSelector = React.forwardRef<
         displayedMonth.getMonth() + 1,
         1
       );
+      const serverToday = getServerToday();
       if (
         disableFutureMonths &&
-        newMonth > new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+        newMonth > new Date(serverToday.getFullYear(), serverToday.getMonth(), 1)
       ) {
         return;
       }
@@ -98,9 +100,10 @@ export const MonthYearSelector = React.forwardRef<
 
     const handleMonthSelect = (monthIndex: number) => {
       const newMonth = new Date(monthPickerYear, monthIndex, 1);
+      const serverToday = getServerToday();
       if (
         disableFutureMonths &&
-        newMonth > new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+        newMonth > new Date(serverToday.getFullYear(), serverToday.getMonth(), 1)
       ) {
         return;
       }
@@ -114,40 +117,30 @@ export const MonthYearSelector = React.forwardRef<
     };
 
     const handleThisMonth = () => {
-      onMonthChange(new Date());
+      const serverToday = getServerToday();
+      onMonthChange(serverToday);
       setShowMonthPicker(false);
-      checkMonthHasData(new Date());
+      checkMonthHasData(serverToday);
     };
 
     async function checkMonthHasData(month: Date) {
       try {
         const monthStr = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`;
-        const backendUrl = `${window.location.protocol}//${window.location.hostname}:5000`;
-        const resp = await fetch(`${backendUrl}/api/attendance/has_data?month=${encodeURIComponent(monthStr)}`);
-        if (!resp.ok) return;
-        const j = await resp.json();
-        if (j && typeof j.hasData !== 'undefined') {
-          if (j.hasData === false) {
-            const ev = new CustomEvent('month-no-data', { detail: { month: monthStr } });
-            // Dispatch asynchronously so parent components' state updates
-            // (eg. `setDisplayedMonth`) have a chance to apply before handlers run.
-            setTimeout(() => window.dispatchEvent(ev), 0);
-          } else if (j.hasData === true) {
-            const ev = new CustomEvent('month-has-data', { detail: { month: monthStr } });
-            setTimeout(() => window.dispatchEvent(ev), 0);
-          }
-        }
+        const hasData = await getAttendanceHasData({ month: monthStr });
+        const ev = new CustomEvent(hasData ? 'month-has-data' : 'month-no-data', { detail: { month: monthStr } });
+        setTimeout(() => window.dispatchEvent(ev), 0);
       } catch (e) {
         // ignore network errors here; other consumers may do their own checks
       }
     }
 
+    const serverToday = getServerToday();
     const canGoNext = !disableFutureMonths ||
       new Date(
         displayedMonth.getFullYear(),
         displayedMonth.getMonth() + 1,
         1
-      ) <= new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+      ) <= new Date(serverToday.getFullYear(), serverToday.getMonth(), 1);
 
     return (
       <div ref={ref} className="relative w-full">
