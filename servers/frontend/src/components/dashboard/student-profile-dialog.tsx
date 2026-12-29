@@ -43,9 +43,9 @@ import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
 import { Input } from "../ui/input";
 import { Separator } from "../ui/separator";
-import { parseDate, getStudentId } from "@/lib/utils";
+import { parseDate, getStudentId, formatDateKey } from "@/lib/utils";
 import { format } from "date-fns";
-import { getStudentSummary, getStudentById, getStudentMonthlyAttendance, getStudentAttendanceTrend, getAttendanceAggregate, getAttendanceHasData, getStaticFilters } from "@/lib/api-client";
+import { getStudentSummary, getStudentById, getStudentMonthlyAttendance, getStudentAttendanceTrend, getAttendanceAggregate, getAttendanceHasData, getStaticFilters, getServerToday } from "@/lib/api-client";
 import { Textarea } from "../ui/textarea";
 import { downloadStudentAttendanceSummaryAsCsvAction, downloadStudentAttendanceSummaryAsPdfAction } from "@/app/actions";
 import { useActionLogStore } from "@/hooks/use-action-log-store";
@@ -205,7 +205,6 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
 
   useEffect(() => {
     let mounted = true;
-    if (!open) return;
     getStaticFilters().then((resp) => {
       if (!mounted) return;
       if (resp.grades && resp.grades.length) setGradeOptions(resp.grades);
@@ -213,7 +212,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
       if (resp.roles && resp.roles.length) setRoleOptions(resp.roles as PrefectRole[]);
     }).catch(() => {});
     return () => { mounted = false; };
-  }, [open]);
+  }, []);
 
   async function onSubmit(values: z.infer<typeof editFormSchema>) {
     setIsPending(true);
@@ -226,6 +225,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
         contact: {
           email: values.contact.email || '',
           phone: values.contact.phone,
+          whatsapp: values.contact.whatsapp || '',
         },
         role: values.role === 'none' ? undefined : (values.role as PrefectRole),
         specialRoles: values.specialRoles,
@@ -331,9 +331,9 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Grade</FormLabel>
-                    <Select onValueChange={(value) => field.onChange(Number(value))} defaultValue={String(field.value)}>
+                    <Select onValueChange={(value) => field.onChange(Number(value))} value={String(field.value)}>
                         <FormControl>
-                            <SelectTrigger>
+                            <SelectTrigger className="glassmorphic">
                             <SelectValue placeholder="Select a grade" />
                             </SelectTrigger>
                         </FormControl>
@@ -353,7 +353,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Class</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                             <SelectTrigger className="glassmorphic">
                             <SelectValue placeholder="Select a class" />
@@ -387,7 +387,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Prefect Role</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                             <SelectTrigger className="glassmorphic">
                             <SelectValue placeholder="Select a role" />
@@ -479,8 +479,8 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
 // Helpers copied from attendance-history-tab to detect whether a month has any attendance data
 const computeMonthHasDataFromPoints = (points: any[], month: Date) => {
   if (!points || points.length === 0) return false;
-  const startIso = new Date(month.getFullYear(), month.getMonth(), 1).toISOString().slice(0,10);
-  const endIso = new Date(month.getFullYear(), month.getMonth() + 1, 0).toISOString().slice(0,10);
+  const startIso = formatDateKey(new Date(month.getFullYear(), month.getMonth(), 1));
+  const endIso = formatDateKey(new Date(month.getFullYear(), month.getMonth() + 1, 0));
   for (const p of points) {
     const label = p.label || p.date || p[0];
     if (!label) continue;
@@ -509,8 +509,7 @@ const trendHasData = (points: any[] | null) => {
 };
 
 const isMonthWithinRange = (month: Date) => {
-  // backend 'month' aggregate covers last ~30 days ending today; consider month has possible data if it overlaps last 30 days
-  const today = new Date();
+  const today = getServerToday();
   const thirtyDaysAgo = new Date();
   thirtyDaysAgo.setDate(today.getDate() - 29);
   const monthStart = new Date(month.getFullYear(), month.getMonth(), 1);
@@ -534,7 +533,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
   useEffect(() => {
     if(open) {
       setIsClient(true);
-      setDisplayedMonth(new Date());
+      setDisplayedMonth(getServerToday());
     } else {
       setIsEditing(false);
     }
@@ -545,7 +544,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
   const [attendanceStats, setAttendanceStats] = useState<any | null>(null);
 
   // Month aggregate check state (copied logic from attendance-history-tab)
-  const [displayedMonth, setDisplayedMonth] = useState<Date>(new Date());
+  const [displayedMonth, setDisplayedMonth] = useState<Date>(getServerToday());
   const [monthHasData, setMonthHasData] = useState<boolean | null>(null); // null = unknown/loading
   const [fetchError, setFetchError] = useState<boolean>(false);
   const fetchTimerRef = useRef<number | null>(null);
@@ -596,10 +595,8 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
         }
 
         try {
-          console.debug('[StudentProfile] fetching summary for', studentId);
           clientLog('debug', 'fetching summary for', { studentId });
           const res = await getStudentSummary(studentId);
-          console.debug('[StudentProfile] getStudentSummary response', res);
           clientLog('debug', 'getStudentSummary response', { studentId, res });
           const s = res?.summary;
           if (s) {
@@ -897,7 +894,6 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
     // and trigger an HTTP fetch so the frontend always uses authoritative HTTP data.
     const onPush = (data: any) => {
       if (!data || !data.success) return;
-      console.debug('attendance_trend push received (invalidating cache)', data);
       const { studentId, year, month } = data;
       const key = formatTrendKey(studentId, year, month);
       attendanceTrendCache.current.delete(key);
@@ -1138,10 +1134,8 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
 
       // Fallback: fetch from server
       try {
-        console.debug('[StudentProfile] fetchSummary() calling getStudentSummary for', sid);
         clientLog('debug', 'fetchSummary calling getStudentSummary', { studentId: sid });
         const res = await getStudentSummary(sid!);
-        console.debug('[StudentProfile] fetchSummary() getStudentSummary response', res);
         clientLog('debug', 'fetchSummary getStudentSummary response', { studentId: sid, res });
         const s = res?.summary;
         if (!cancelled && s) {
@@ -1418,13 +1412,8 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
   
   return (
     <Dialog open={open} onOpenChange={handleDialogClose}>
-      <DialogContent className="sm:max-w-3xl glassmorphic glowing-border">
-        <style>{`
-          .day-on-time { background-color: ${statusColors["on time"]}; color: white; border-radius: 999px; }
-          .day-absent { background-color: ${statusColors.absent}; color: white; border-radius: 999px; }
-          .day-late { background-color: ${statusColors.late}; color: white; border-radius: 999px; }
-        `}</style>
-        <DialogHeader>
+        <DialogContent className="sm:max-w-3xl glassmorphic glowing-border">
+        <DialogHeader className="pr-8">
           <div className="flex items-start justify-between">
             <div>
               <DialogTitle className="text-3xl font-headline text-primary">
@@ -1567,10 +1556,10 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
                                     mode="single"
                                     month={displayedMonth}
                                     onMonthChange={(m) => setDisplayedMonth(m)}
-                                    selected={new Date()}
+                                    selected={getServerToday()}
                                     classNames={{ caption: 'hidden', caption_label: 'hidden', nav: 'hidden', table: 'w-full', head_cell: 'w-full h-8 text-muted-foreground font-normal text-sm', cell: 'w-full h-8' }}
                                     disabled={(date) => {
-                                      const isOutOfRange = date > new Date() || date < new Date("2000-01-01");
+                                      const isOutOfRange = date > getServerToday() || date < new Date("2000-01-01");
                                       const day = date.getDay();
                                       const isWeekend = day === 0 || day === 6;
                                       return isOutOfRange || isWeekend;
