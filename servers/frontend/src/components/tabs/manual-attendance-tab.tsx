@@ -54,6 +54,97 @@ const isWeekend = (date: Date): boolean => {
   return day === 0 || day === 6; // 0 = Sunday, 6 = Saturday
 };
 
+const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
+const isValidTime = (v: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+
+function TimeCombo({ studentId, value, onChange }: { studentId: string; value: string; onChange: (v: string | null) => void }) {
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState(value || '');
+  const [selectedHour, setSelectedHour] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDraft(value || '');
+  }, [value]);
+
+  const commit = () => {
+    const v = draft.trim();
+    if (!v) {
+      onChange(null);
+      return;
+    }
+    if (isValidTime(v)) {
+      onChange(v);
+    } else {
+      setDraft(value || '');
+    }
+  };
+
+  const handleMinuteClick = (m: string) => {
+    const hh = selectedHour ?? (isValidTime(value) ? value.split(':')[0] : '07');
+    const newVal = `${hh}:${m}`;
+    setSelectedHour(null);
+    setOpen(false);
+    setDraft(newVal);
+    onChange(newVal);
+  };
+
+  return (
+    <div className="relative">
+      <div className="glassmorphic rounded-md flex items-center w-[140px] pr-1">
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={commit}
+          placeholder="--:--"
+          aria-label={`Check-in time input for ${studentId}`}
+          className="bg-transparent border-none outline-none px-3 py-2 w-full"
+        />
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              aria-label="Open time picker"
+              className="h-8 w-8 flex items-center justify-center text-muted-foreground"
+              style={{ padding: 0 }}
+            >
+              <ChevronDown className="h-4 w-4" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent className="p-2 w-[260px]">
+            <div className="grid grid-cols-2 gap-2">
+              <div className="max-h-56 overflow-y-auto">
+                {HOURS.map(h => (
+                  <button
+                    type="button"
+                    key={h}
+                    className={`w-full text-left p-1 ${selectedHour === h ? 'bg-primary text-white' : 'hover:bg-muted/30'}`}
+                    onClick={() => setSelectedHour(h)}
+                  >
+                    {h}
+                  </button>
+                ))}
+              </div>
+              <div className="max-h-56 overflow-y-auto">
+                {MINUTES.map(m => (
+                  <button
+                    type="button"
+                    key={m}
+                    className="w-full text-left p-1 hover:bg-muted/30"
+                    onClick={() => handleMinuteClick(m)}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </PopoverContent>
+        </Popover>
+      </div>
+    </div>
+  );
+}
+
 export function ManualAttendanceTab() {
   const { students, actions, searchQuery, statusFilter, gradeFilter, classFilter, roleFilter, isLoading, pendingAttendanceChanges, availableGrades: availableGradesFromStore, availableClasses: availableClassesFromStore, availableRoles: availableRolesFromStore } = useStudentStore(
     state => ({
@@ -82,98 +173,7 @@ export function ManualAttendanceTab() {
   // can modify attendance and it will be flushed in one go.
   const [isSaving, setIsSaving] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-  const [displayedMonth, setDisplayedMonth] = useState<Date>(selectedDate ? new Date(selectedDate) : new Date());
-
-  // Small combo control: editable input + popover two-column picker (hours/minutes)
-  function TimeCombo({ studentId, value, onChange }: { studentId: string; value: string; onChange: (v: string | null) => void }) {
-    const [open, setOpen] = useState(false);
-    const [selectedHour, setSelectedHour] = useState<string | null>(null);
-
-    const HOURS = Array.from({ length: 24 }).map((_, i) => String(i).padStart(2, '0'));
-    const MINUTES = Array.from({ length: 60 }).map((_, i) => String(i).padStart(2, '0'));
-
-    const handleHourClick = (h: string) => {
-      setSelectedHour(h);
-    };
-
-    const handleMinuteClick = (m: string) => {
-      const hh = selectedHour ?? (value ? value.split(':')[0] : '07');
-      const newVal = `${hh}:${m}`;
-      setSelectedHour(null);
-      setOpen(false);
-      onChange(newVal);
-    };
-
-    const handleInputChange = (e: any) => {
-      onChange(e.target.value || null);
-    };
-
-    const handleInputBlur = (e: any) => {
-      const v = e.target.value || '';
-      if (!v) {
-        onChange(null);
-        return;
-      }
-      // Allow HH:mm only
-      if (!/^\d{2}:\d{2}$/.test(v)) {
-        onChange(null);
-        return;
-      }
-      onChange(v);
-    };
-
-    return (
-      <div className="relative">
-        <div className="glassmorphic rounded-md flex items-center w-[140px] pr-1">
-          <input
-            value={value || ''}
-            onChange={handleInputChange}
-            onBlur={handleInputBlur}
-            placeholder="--:--"
-            aria-label={`Check-in time input`}
-            className="bg-transparent border-none outline-none px-3 py-2 w-full"
-          />
-          <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
-              <button
-                aria-label="Open time picker"
-                className="h-8 w-8 flex items-center justify-center text-muted-foreground"
-                style={{ padding: 0 }}
-              >
-                <ChevronDown className="h-4 w-4" />
-              </button>
-            </PopoverTrigger>
-            <PopoverContent className="p-2 w-[260px]">
-            <div className="grid grid-cols-2 gap-2">
-              <div className="max-h-56 overflow-y-auto">
-                {HOURS.map(h => (
-                  <button
-                    key={h}
-                    className={`w-full text-left p-1 ${selectedHour === h ? 'bg-primary text-white' : 'hover:bg-muted/30'}`}
-                    onClick={() => handleHourClick(h)}
-                  >
-                    {h}
-                  </button>
-                ))}
-              </div>
-              <div className="max-h-56 overflow-y-auto">
-                {MINUTES.map(m => (
-                  <button
-                    key={m}
-                    className="w-full text-left p-1 hover:bg-muted/30"
-                    onClick={() => handleMinuteClick(m)}
-                  >
-                    {m}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </PopoverContent>
-        </Popover>
-        </div>
-      </div>
-    );
-  }
+  const [displayedMonth, setDisplayedMonth] = useState<Date>(selectedDate ? new Date(selectedDate) : getServerToday());
 
   useEffect(() => {
     if (!useStudentStore.getState().selectedDate) {
