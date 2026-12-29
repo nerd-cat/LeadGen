@@ -10,7 +10,7 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 - Databases (gitignored, local only): `servers/backend/database/students.db` and `attendance.db` were seeded with fictional data — 24 students, 48 fake fingerprints, 720 attendance records across 30 weekdays (`2026-11-16` through `2026-12-25`). No attendance rows were seeded for `2026-12-28` yet.
 - Unrelated working-tree state: clean (`servers/frontend/next-env.d.ts` returned to the committed version after the React 19 build).
 - Last verified: `uv run mypy .` (25 files clean), `bun run typecheck` (clean), `bun run build` (passed), backend TestClient integration suite and long-poll concurrency checks passed. `uv run pytest -q` reports no test files in the repo.
-- Next action: replace `servers/backend/src/config.py` with env-only runtime settings sourced from Docker Compose.
+- Next action: report completion; no active task remaining.
 
 ### Timezone from Docker Compose (current request)
 - `62455f3` — added `docker-compose.yml` (testing settings with `TZ=Asia/Colombo` for backend/frontend), minimal Dockerfiles, backend compose TZ parser (`LEADGEN_COMPOSE_FILE` / `LEADGEN_TIMEZONE` overrides), timezone-aware date/late-cutoff/epoch helpers, and `GET /api/time`; verification: `uv run mypy .` (25 files clean), TestClient `/api/time` returned `Asia/Colombo` with `+05:30` ISO timestamp, env override and custom compose file parser smoke checks passed; next action: remove Time Freeze from frontend and consume backend time/timezone.
@@ -25,6 +25,7 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 - `47dc53d` — normalized add-student phone digits in Zod, added/saved WhatsApp field, made grade/class/role selects controlled, and reset fingerprints from updated roster count; verification: `bun run typecheck` clean; next action: fix remaining tab/UI issues and run final verification.
 - `a2aad4b` — enforced password validation before authorization, used server date for prefects CSV filename, and tied Server tab health display to actual `/api/health` status; verification: `bun run typecheck` clean; next action: run final backend/frontend verification and report completion.
 - `6be3c27` — declared all backend paths, CORS origins, role passwords, token settings, poll timings, late cutoff, and timezone in `docker-compose.yml` using `${VAR:-default}` interpolation; verification: YAML parse returned 17 backend env keys; next action: replace `servers/backend/src/config.py` with env-only runtime settings.
+- `f7bbe08` — deleted `servers/backend/src/config.py` (including compose YAML parser and `LEADGEN_COMPOSE_FILE`) and replaced it with `servers/backend/src/runtime.py` reading only the Docker-provided environment (`TZ`/`LEADGEN_TIMEZONE` + all `LEADGEN_*` vars), updating all backend imports; verification: `uv run mypy .` (25 files clean), TestClient `/api/time` default `Asia/Colombo` `+05:30` and `TZ=UTC LEADGEN_LATE_CUTOFF_HOUR=8 LEADGEN_LATE_CUTOFF_MINUTE=30` override `UTC` `08:30`; next action: report completion; no active task remaining.
 
 ## Permanent constraints
 - Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and 40-char lowercase SHA-1 `student_id` values.
