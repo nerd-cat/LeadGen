@@ -6,9 +6,23 @@ services:
     ports:
       - "5000:5000"
     environment:
-      TZ: Asia/Colombo
+      TZ: ${TZ:-Asia/Colombo}
       LEADGEN_DATA_DIR: /app/servers/backend/database
       LEADGEN_BACKUP_DIR: /app/servers/backend/backups
+      LEADGEN_STUDENTS_DB: ${LEADGEN_STUDENTS_DB:-/app/servers/backend/database/students.db}
+      LEADGEN_ATTENDANCE_DB: ${LEADGEN_ATTENDANCE_DB:-/app/servers/backend/database/attendance.db}
+      LEADGEN_STUDENTS_BACKUP_DIR: ${LEADGEN_STUDENTS_BACKUP_DIR:-/app/servers/backend/backups/students}
+      LEADGEN_ATTENDANCE_BACKUP_DIR: ${LEADGEN_ATTENDANCE_BACKUP_DIR:-/app/servers/backend/backups/attendance}
+      LEADGEN_CORS_ORIGINS: ${LEADGEN_CORS_ORIGINS:-http://localhost:9002,http://127.0.0.1:9002,http://localhost:3000}
+      LEADGEN_ADMIN_PASSWORD: ${LEADGEN_ADMIN_PASSWORD:-admin}
+      LEADGEN_MODERATOR_PASSWORD: ${LEADGEN_MODERATOR_PASSWORD:-moderator}
+      LEADGEN_DEV_PASSWORD: ${LEADGEN_DEV_PASSWORD:-dev}
+      LEADGEN_TOKEN_SECRET: ${LEADGEN_TOKEN_SECRET:-leadgen-local-secret}
+      LEADGEN_TOKEN_TTL_SECONDS: ${LEADGEN_TOKEN_TTL_SECONDS:-43200}
+      LEADGEN_POLL_TIMEOUT_SECONDS: ${LEADGEN_POLL_TIMEOUT_SECONDS:-25}
+      LEADGEN_POLL_INTERVAL_SECONDS: ${LEADGEN_POLL_INTERVAL_SECONDS:-0.15}
+      LEADGEN_LATE_CUTOFF_HOUR: ${LEADGEN_LATE_CUTOFF_HOUR:-7}
+      LEADGEN_LATE_CUTOFF_MINUTE: ${LEADGEN_LATE_CUTOFF_MINUTE:-15}
     volumes:
       - ./servers/backend/database:/app/servers/backend/database
       - ./servers/backend/backups:/app/servers/backend/backups
