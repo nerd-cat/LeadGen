@@ -17,6 +17,7 @@ import { useStudentStore } from "@/hooks/use-student-store";
 import { useAuthStore } from "@/hooks/use-auth-store";
 import { useToast } from "@/hooks/use-toast";
 import { getStudentId } from "@/lib/utils";
+import { getServerTodayKey } from "@/lib/api-client";
 import type { Student } from "@/lib/types";
 import { Plus, Download, Loader2, Upload, ChevronDown, Search, X } from "lucide-react";
 import { AddStudentForm } from "@/components/dashboard/add-student-form";
@@ -85,7 +86,7 @@ export function ManagePrefectsTab() {
       const link = document.createElement('a');
       const url = URL.createObjectURL(blob);
       link.setAttribute('href', url);
-      link.setAttribute('download', `prefects-roster-${new Date().toISOString().split('T')[0]}.csv`);
+      link.setAttribute('download', `prefects-roster-${getServerTodayKey()}.csv`);
       link.style.visibility = 'hidden';
       document.body.appendChild(link);
       link.click();

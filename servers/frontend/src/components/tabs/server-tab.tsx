@@ -71,7 +71,9 @@ export function ServerTab() {
             <div className={cn("text-2xl font-bold", serverStatus === 'online' ? 'text-emerald-500' : 'text-destructive')}>
               {serverStatus === 'online' ? 'Online' : 'Offline'}
             </div>
-            <p className="text-xs text-muted-foreground">All systems operational</p>
+            <p className="text-xs text-muted-foreground">
+              {serverStatus === 'online' ? 'Backend responding' : 'Backend unreachable'}
+            </p>
           </CardContent>
         </Card>
 
@@ -90,12 +92,16 @@ export function ServerTab() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Database Health</CardTitle>
+            <CardTitle className="text-sm font-medium">Backend Health</CardTitle>
             <Database className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-emerald-500">Healthy</div>
-            <p className="text-xs text-muted-foreground">All tables accessible</p>
+            <div className={cn("text-2xl font-bold", serverStatus === 'online' ? 'text-emerald-500' : 'text-destructive')}>
+              {serverStatus === 'online' ? 'Healthy' : 'Unavailable'}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {serverStatus === 'online' ? 'API responding' : 'API unreachable'}
+            </p>
           </CardContent>
         </Card>
       </div>

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -64,22 +64,20 @@ export function PasswordManagement({ onUnlockRequest }: { onUnlockRequest?: () =
     },
   });
 
-  useEffect(() => {
-    // We no longer fetch passwords, so we just keep the masked values.
-    // The form is only for setting new passwords.
-  }, []);
-
   const handleSaveClick = (roleToChange: Role) => {
     const newPassword = form.getValues(roleToChange);
-    
+
     if (!newPassword || newPassword === '••••••••') {
-      toast({
-        variant: "destructive",
-        title: "No Change",
-        description: "Please enter a new password.",
-      });
+      form.setError(roleToChange, { message: "Please enter a new password." });
       return;
     }
+
+    const parsed = formSchema.shape[roleToChange].safeParse(newPassword);
+    if (!parsed.success) {
+      form.setError(roleToChange, { message: parsed.error.issues[0]?.message || "Invalid password." });
+      return;
+    }
+    form.clearErrors(roleToChange);
 
     let authorizer: Role | null = 'dev';
     if (user?.role === 'admin' && (roleToChange === 'moderator' || roleToChange === 'admin')) {
@@ -107,6 +105,7 @@ export function PasswordManagement({ onUnlockRequest }: { onUnlockRequest?: () =
       });
       // Reset form field to masked value after successful save
       form.setValue(authDialog.roleToChange, '••••••••');
+      form.clearErrors(authDialog.roleToChange);
     } catch (error) {
       console.error(error);
       toast({
