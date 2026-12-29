@@ -183,16 +183,6 @@ const computeMonthHasDataFromPoints = (points: any[], month: Date) => {
   return false;
 };
 
-// Map UI status strings to backend API status parameter values
-const mapStatusToApi = (s: string | null | undefined) => {
-  if (!s) return 'all';
-  const v = String(s).toLowerCase();
-  if (v === 'on time' || v === 'ontime' || v === 'on_time') return 'on time';
-  if (v === 'late') return 'late';
-  if (v === 'absent') return 'absent';
-  return 'all';
-};
-
 export function AttendanceHistoryTab() {
   const { students, actions, searchQuery, gradeFilter, classFilter, roleFilter, statusFilter, isLoading, availableGrades, availableClasses, availableRoles } = useStudentStore(
     (state: any) => ({
@@ -444,7 +434,7 @@ export function AttendanceHistoryTab() {
               // the authoritative aggregate fetch for accuracy.
 
               // Otherwise fetch full aggregate/trend from the backend
-              const resp = await getAttendanceTrend({ month: monthStr, grade: gradeFilter || 'all', classFilter: classFilter || undefined, roleFilter: roleFilter || undefined, status: mapStatusToApi(statusFilter) });
+              const resp = await getAttendanceTrend({ month: monthStr, grade: gradeFilter || 'all', classFilter: classFilter || undefined, roleFilter: roleFilter || undefined });
               const normalizedPoints = resp?.points ?? resp?.data ?? [];
               setMonthPoints(normalizedPoints);
               setMonthAggregate(resp ?? null);
@@ -463,7 +453,7 @@ export function AttendanceHistoryTab() {
         resolve();
       }, 250);
     });
-  }, [gradeFilter, classFilter, roleFilter, statusFilter]);
+  }, [gradeFilter, classFilter, roleFilter]);
 
   const fetchDayAggregate = useCallback(async (date: Date | null) => {
     if (!date) {
@@ -472,14 +462,13 @@ export function AttendanceHistoryTab() {
     }
     try {
       const iso = formatDateKey(date);
-      // Use start/end to request a single day's aggregate
-      const resp = await getAttendanceAggregate({ start: iso, end: iso, grade: gradeFilter || 'all', classFilter: classFilter || undefined, roleFilter: roleFilter || undefined, status: mapStatusToApi(statusFilter) });
+      const resp = await getAttendanceAggregate({ start: iso, end: iso, grade: gradeFilter || 'all', classFilter: classFilter || undefined, roleFilter: roleFilter || undefined });
       setDayAggregate(resp ?? null);
     } catch (e) {
       console.warn('day aggregate fetch failed', e);
       setDayAggregate(null);
     }
-  }, [gradeFilter, classFilter, roleFilter, statusFilter]);
+  }, [gradeFilter, classFilter, roleFilter]);
 
   // Listen for client-only quick-notifications from the month selector.
   // The selector dispatches a `month-no-data` CustomEvent when it detects
@@ -858,6 +847,7 @@ export function AttendanceHistoryTab() {
                           onSelect={(date) => setSelectedDate(date)}
                           classNames={{ nav: 'hidden', caption: 'hidden' }}
                           modifiers={calendarModifiers}
+                          modifiersClassNames={{ onTime: 'day-on-time', late: 'day-late', absent: 'day-absent' }}
                           disabled={(date) => {
                             const isOutOfRange = date > getServerToday() || date < new Date("2000-01-01");
                             const day = date.getDay();
@@ -959,28 +949,35 @@ export function AttendanceHistoryTab() {
                   <Skeleton className="h-full w-full" />
                 ) : (
                   <Table>
-                      <TableHeader>
+                      <TableHeader className="sticky top-0 z-10 bg-card/95 backdrop-blur">
                           <TableRow className="hover:bg-transparent">
                               <TableHead>Name</TableHead>
                               <TableHead>Grade</TableHead>
                               <TableHead>Class</TableHead>
+                              <TableHead>Status</TableHead>
                           </TableRow>
                       </TableHeader>
                       <TableBody>
                             {filteredStudentsForTable.length > 0 ? (
                               filteredStudentsForTable.map((student: Student, i: number) => {
                                 const sid = getStudentId(student);
+                                const status = (student.status || 'unknown').toLowerCase();
                                 return (
                                 <TableRow key={sid ?? i} onClick={() => selectStudent(student)} className="cursor-pointer border-border/40 hover:bg-muted/60 transition-all">
                                   <TableCell className="font-medium">{student.name}</TableCell>
                                   <TableCell>{student.grade}</TableCell>
                                   <TableCell>{student.className}</TableCell>
+                                  <TableCell>
+                                    <span className="capitalize font-medium" style={{ color: COLORS[status as AttendanceStatus] || 'hsl(var(--muted-foreground))' }}>
+                                      {status}
+                                    </span>
+                                  </TableCell>
                                 </TableRow>
                                 );
                               })
                             ) : (
                               <TableRow>
-                                  <TableCell colSpan={3} className="text-center text-muted-foreground h-24">
+                                  <TableCell colSpan={4} className="text-center text-muted-foreground h-24">
                                       No matches found
                                   </TableCell>
                               </TableRow>
