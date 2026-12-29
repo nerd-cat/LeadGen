@@ -41,7 +41,11 @@ const formSchema = z.object({
   role: z.string().optional(),
   contact: z.object({
     email: z.string().email({ message: "Invalid email address." }).optional().or(z.literal('')),
-    phone: z.string().length(10, { message: "Phone number must be exactly 10 digits." }),
+    phone: z.preprocess(
+      (v) => (typeof v === 'string' ? v.replace(/\D/g, '') : v),
+      z.string().length(10, { message: "Phone number must be exactly 10 digits." })
+    ),
+    whatsapp: z.string().optional(),
   }),
   specialRoles: z.string().optional(),
   notes: z.string().optional(),
@@ -58,42 +62,44 @@ interface AddStudentFormProps {
 
 
 
+const getFingerprintIds = (studentCount: number) => [
+  `#${studentCount * 4 + 1}`,
+  `#${studentCount * 4 + 2}`,
+  `#${studentCount * 4 + 3}`,
+  `#${studentCount * 4 + 4}`,
+];
+
+const getFormDefaults = (studentCount: number) => ({
+  name: "",
+  grade: 10,
+  className: "Nena",
+  role: "none",
+  contact: {
+    email: "",
+    phone: "",
+    whatsapp: "",
+  },
+  specialRoles: "",
+  notes: "",
+  fingerprint1: getFingerprintIds(studentCount)[0],
+  fingerprint2: getFingerprintIds(studentCount)[1],
+  fingerprint3: getFingerprintIds(studentCount)[2],
+  fingerprint4: getFingerprintIds(studentCount)[3],
+});
+
 export function AddStudentForm({ open, onOpenChange }: AddStudentFormProps) {
   const [isPending, setIsPending] = useState(false);
-  const { actions, fullRoster, availableGrades: availableGradesFromStore, availableClasses: availableClassesFromStore, availableRoles: availableRolesFromStore } = useStudentStore();
+  const { actions, fullRoster } = useStudentStore();
   const { user } = useAuthStore();
   const { toast } = useToast();
   const isDev = user?.role === 'dev';
   const isAdmin = user?.role === 'admin';
 
-  const nextFingerprintIds = useMemo(() => {
-    const studentCount = fullRoster.length;
-    return [
-      `#${studentCount * 4 + 1}`,
-      `#${studentCount * 4 + 2}`,
-      `#${studentCount * 4 + 3}`,
-      `#${studentCount * 4 + 4}`,
-    ];
-  }, [fullRoster]);
+  const nextFingerprintIds = useMemo(() => getFingerprintIds(fullRoster.length), [fullRoster]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      name: "",
-      grade: 10,
-      className: "Nena",
-      role: "none",
-      contact: {
-        email: "",
-        phone: "",
-      },
-      specialRoles: "",
-      notes: "",
-      fingerprint1: nextFingerprintIds[0],
-      fingerprint2: nextFingerprintIds[1],
-      fingerprint3: nextFingerprintIds[2],
-      fingerprint4: nextFingerprintIds[3],
-    },
+    defaultValues: getFormDefaults(fullRoster.length),
   });
 
   // Keep default values in sync when `nextFingerprintIds` changes
@@ -136,6 +142,7 @@ export function AddStudentForm({ open, onOpenChange }: AddStudentFormProps) {
           contact: {
             email: values.contact.email || '',
             phone: values.contact.phone,
+            whatsapp: values.contact.whatsapp || '',
           },
           specialRoles: values.specialRoles,
           notes: values.notes,
@@ -152,7 +159,7 @@ export function AddStudentForm({ open, onOpenChange }: AddStudentFormProps) {
             title: "Student Added",
             description: `${values.name} has been added to the database.`,
         });
-        form.reset();
+        form.reset(getFormDefaults(fullRoster.length + 1));
         onOpenChange(false);
     } catch (error) {
         toast({
@@ -199,7 +206,7 @@ export function AddStudentForm({ open, onOpenChange }: AddStudentFormProps) {
                     render={({ field }) => (
                         <FormItem>
                           <FormLabel>Grade</FormLabel>
-                          <Select onValueChange={(value) => field.onChange(Number(value))} defaultValue={String(field.value)}>
+                          <Select onValueChange={(value) => field.onChange(Number(value))} value={String(field.value)}>
                             <FormControl>
                               <SelectTrigger className="glassmorphic">
                                 <SelectValue placeholder="Select a grade" />
@@ -221,7 +228,7 @@ export function AddStudentForm({ open, onOpenChange }: AddStudentFormProps) {
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Class</FormLabel>
-                         <Select onValueChange={field.onChange} defaultValue={field.value}>
+                         <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger className="glassmorphic">
                                 <SelectValue placeholder="Select a class" />
@@ -244,7 +251,7 @@ export function AddStudentForm({ open, onOpenChange }: AddStudentFormProps) {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Prefect Role</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger className="glassmorphic">
                             <SelectValue placeholder="Select a role" />
@@ -269,6 +276,19 @@ export function AddStudentForm({ open, onOpenChange }: AddStudentFormProps) {
                       <FormLabel>Phone</FormLabel>
                       <FormControl>
                         <Input placeholder="xxx xxx xxxx" {...field} className="glassmorphic"/>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="contact.whatsapp"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>WhatsApp (Optional)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="WhatsApp number (optional)" {...field} className="glassmorphic"/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
