@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from ..config import settings
+from ..runtime import settings
 from .connections import attendance_connection, students_connection
 
 STUDENTS_SCHEMA = """

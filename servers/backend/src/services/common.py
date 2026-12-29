@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 from datetime import date, datetime, time
 
-from ..config import settings
+from ..runtime import settings
 
 VALID_STATUSES = {"on time", "late", "absent"}
 STATIC_GRADES = [str(grade) for grade in range(6, 14)]

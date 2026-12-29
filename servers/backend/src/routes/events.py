@@ -4,7 +4,7 @@ import asyncio
 
 from fastapi import APIRouter, Query, Request
 
-from ..config import settings
+from ..runtime import settings
 from ..services import auth, events
 
 router = APIRouter(prefix="/api", tags=["events"])

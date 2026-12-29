@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from ..config import settings
+from ..runtime import settings
 
 
 def connect(path: Path) -> sqlite3.Connection:

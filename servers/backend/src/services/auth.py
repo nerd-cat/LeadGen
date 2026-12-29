@@ -7,7 +7,7 @@ import json
 import secrets
 import time
 
-from ..config import settings
+from ..runtime import settings
 from ..db import students_connection
 
 

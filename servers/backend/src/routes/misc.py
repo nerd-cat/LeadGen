@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from ..config import settings
+from ..runtime import settings
 from ..services import events, students
 
 router = APIRouter(prefix="/api", tags=["misc"])

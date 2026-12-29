@@ -6,7 +6,7 @@ import sqlite3
 import tempfile
 from pathlib import Path
 
-from ..config import settings
+from ..runtime import settings
 from ..db import init_db
 
 

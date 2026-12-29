@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from .config import settings
+from .runtime import settings
 from .db import init_db
 from .routes import attendance, auth_logs, backups, events, exports, misc, students
 

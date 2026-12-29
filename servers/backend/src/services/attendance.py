@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from ..config import settings
+from ..runtime import settings
 from ..db import attendance_connection, students_connection
 from .common import (
     VALID_STATUSES,
