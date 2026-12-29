@@ -153,7 +153,7 @@ export const useStudentStore = create<StudentStore>()(
         recentScans: [],
         searchQuery: '',
         selectedStudent: null,
-        statusFilter: 'all',
+              statusFilter: null, 
         gradeFilter: 'all',
         classFilter: 'all',
         roleFilter: 'all',
@@ -205,7 +205,7 @@ export const useStudentStore = create<StudentStore>()(
             get().actions.fetchAndSetStudents();
           },
           setStatusFilter: (status) => {
-            set({ statusFilter: status });
+            set({ statusFilter: !status || status === 'all' ? null : status });
             get().actions.fetchAndSetStudents();
           },
           setGradeFilter: (grade) => {
@@ -369,7 +369,7 @@ export const useStudentStore = create<StudentStore>()(
               gradeFilter: 'all', 
               classFilter: 'all', 
               roleFilter: 'all', 
-              statusFilter: 'all', 
+        statusFilter: null,
               selectedDate: dateToSet,
               // Aggressive cache clearing
               students: [],
@@ -382,7 +382,7 @@ export const useStudentStore = create<StudentStore>()(
           // Reset filters and refetch students for default view (also reset selected date)
           resetToDefault: async () => {
             const dateToSet = api.getServerToday();
-            set({ searchQuery: '', gradeFilter: 'all', classFilter: 'all', roleFilter: 'all', statusFilter: 'all', selectedDate: dateToSet });
+            set({ searchQuery: '', gradeFilter: 'all', classFilter: 'all', roleFilter: 'all', statusFilter: null, selectedDate: dateToSet });
             await fetchAndSetStudents();
           },
           flushPendingAttendanceChanges: async (date) => {

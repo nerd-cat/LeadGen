@@ -581,19 +581,19 @@ export function AttendanceHistoryTab() {
       return;
     }
 
-    if (statusFilter === 'all') {
+    if (!statusFilter || statusFilter === 'all') {
       setActiveIndex(-1);
       return;
     }
 
-    const idx = attendanceData.findIndex((d) => d.name.toLowerCase() === statusFilter);
+    const idx = attendanceData.findIndex((d) => d.name.toLowerCase() === statusFilter.toLowerCase());
     setActiveIndex(idx >= 0 ? idx : -1);
   }, [statusFilter, attendanceData]);
 
   useEffect(() => {
     // pie selection -> statusFilter
     if (activeIndex === -1) {
-      setStatusFilter('all');
+      setStatusFilter(null);
       return;
     }
     const s = attendanceData[activeIndex]?.name?.toLowerCase();
@@ -884,7 +884,7 @@ export function AttendanceHistoryTab() {
                     </div>
                     </PopoverContent>
                 </Popover>
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <Select value={statusFilter || 'all'} onValueChange={setStatusFilter}>
                   <SelectTrigger className="glassmorphic w-full sm:w-[160px]">
                     <SelectValue placeholder="Filter by status" />
                   </SelectTrigger>
@@ -940,7 +940,7 @@ export function AttendanceHistoryTab() {
                           // Reset pie selection local state
                             setActiveIndex(-1);
                             // Reset new local status filter as well
-                            setStatusFilter('all');
+                            setStatusFilter(null);
                         }}
                         aria-label="Clear filters"
                       >
