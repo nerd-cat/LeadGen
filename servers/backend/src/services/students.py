@@ -13,7 +13,7 @@ from .common import (
     is_weekend,
     today_string,
 )
-from .student_ids import generate_student_id, is_sha1_hex
+from .student_ids import generate_student_id, is_uuid7
 
 
 def _fingerprints_from_row(row: sqlite3.Row) -> list[str]:
@@ -284,7 +284,7 @@ def _insert_student(conn: sqlite3.Connection, payload: dict[str, object], *, stu
     special_roles = payload.get("specialRoles")
     notes = payload.get("notes")
     fingerprints = _fingerprints_from_payload(payload)
-    sid = student_id if student_id and is_sha1_hex(student_id) else generate_student_id(
+    sid = student_id if student_id and is_uuid7(student_id) else generate_student_id(
         name, grade, class_name, connection=conn
     )
     conn.execute(
@@ -447,7 +447,7 @@ def import_students(items: Iterable[dict[str, object]]) -> int:
             if not str(item.get("name") or "").strip():
                 continue
             candidate_id = item.get("student_id") or item.get("studentId") or item.get("id")
-            sid = str(candidate_id) if candidate_id and is_sha1_hex(str(candidate_id)) else None
+            sid = str(candidate_id) if candidate_id and is_uuid7(str(candidate_id)) else None
             if sid and connection.execute(
                 "SELECT 1 FROM students WHERE student_id = ? LIMIT 1", (sid,)
             ).fetchone():
