@@ -5,7 +5,8 @@ Updated: 2026-12-28 (Asia/Colombo)
 Purpose: persistent handoff record so any agent can resume exactly where work stopped, including after a rate limit or context reset. Read this file before changing code. Append a new entry after each committed step.
 
 ## Current state
-- Active user request: delete the old `admin` account/role and rename `dev` to `Admin` (admin password default `dev`, dev privileges only). In progress.
+- Active user request: delete the old `admin` account/role and rename `dev` to `Admin` (admin password default `dev`, former dev privileges only) — complete. Only `admin` and `moderator` roles remain.
+- Unrelated working-tree state: `servers/frontend/AGENTS.md` generated Next.js block left untouched (uncommitted).
 - Databases (gitignored, local only): `students.db`, `attendance.db`, and both backup `.db` files migrated to UUIDv7 — 24 students, 48 fingerprint rows, 722 attendance rows (including one live scan on `2026-12-30`); all 793 `student_id` values across live DBs are canonical UUIDv7 with zero SHA-1 remaining.
 - Previous request completed: deleted `GEMINI.md`, rewrote `servers/frontend/AGENTS.md` from scratch, added root `AGENTS.md`, and created this `PROGRESS.md`. Each step was committed separately.
 - Databases (gitignored, local only): `servers/backend/database/students.db` and `attendance.db` were seeded with fictional data — 24 students, 48 fake fingerprints, 720 attendance records across 30 weekdays (`2026-11-16` through `2026-12-25`). No attendance rows were seeded for `2026-12-28` yet.
@@ -47,6 +48,9 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 
 ### Remove old admin role and rename dev to Admin (current request)
 - `ff28146` — removed `LEADGEN_DEV_PASSWORD` and old `admin` default in `runtime.py`/`docker-compose.yml`; only `admin` (default password `dev`) and `moderator` remain; updated local `students.db` password rows to match (uncommitted data); verification: `uv run mypy .` (25 files clean) and TestClient auth/password-update smoke (`admin`/`dev` works, `dev` role and `admin` password rejected, `dev` target role ignored); next action: update frontend auth roles and role-gated UI.
+- `57ac8af` — set frontend `Role` to `'admin' | 'moderator'`, renamed unlock state to `isAdminUnlocked`/`unlockAdminMode`/`lockAdminMode`, simplified sign-in dropdown to Moderator/Admin (removed hidden Alt+Shift Dev item and dev badge), renamed `dev-auth-dialog.tsx` to `admin-auth-dialog.tsx` validating `'admin'`, and removed `admin-tab.tsx`/`admin-actions.tsx`; verification: completed by following commits; next action: finish wiring role-gated UI.
+- `acb1446` — mapped former dev checks to the new `admin` role across `page.tsx`, `dashboard-layout.tsx`, `password-management.tsx`, `backup-management.tsx`, `add-student-form.tsx`, `student-profile-dialog.tsx`, `manage-prefects-tab.tsx`, and `README.md`; removed old admin-only tab/actions and admin/dev password split; verification: `bun run typecheck` and `bun run build` clean; next action: commit relabeled admin tools tab.
+- `92ae24d` — renamed `dev-tab.tsx` to `admin-tools-tab.tsx` (`DevTab` → `AdminToolsTab`), renamed DevLocker/unlock labels and action-log tags to Admin, and switched authorization dialogs to `role="admin"`; verification: `uv run mypy .` (25 files clean), `bun run typecheck`, `bun run build`, local-DB TestClient auth smoke (`admin`/`dev` and `moderator`/`moderator` succeed, `dev` role rejected), and grep confirmed no remaining role-name `dev` references; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
 
 ## Permanent constraints
 - Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and RFC 9562 UUIDv7 `student_id` values.
