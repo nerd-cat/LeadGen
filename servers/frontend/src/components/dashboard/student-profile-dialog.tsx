@@ -1033,52 +1033,6 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
     return false;
   }, [hasMonthlyHistory, modifiers, monthHasData, fetchError, attendanceStats, displayedMonth]);
 
-  // Build trend points from per-student monthly attendance records only
-  const monthlyTrendPoints = useMemo(() => {
-    if (!Array.isArray(studentMonthlyHistory) || studentMonthlyHistory.length === 0) return [];
-    const prefix = format(displayedMonth, 'yyyy-MM');
-    const pts: any[] = [];
-    for (const r of studentMonthlyHistory) {
-      const label = r?.date || r?.label;
-      if (!label || typeof label !== 'string') continue;
-      if (!label.startsWith(prefix)) continue;
-      const status = (r?.status || '').toString().trim().toLowerCase();
-      const point: any = { date: label };
-      if (status === 'on_time') point.on_time = 1;
-      else if (status === 'late') point.late = 1;
-      else if (status === 'absent') point.absent = 1;
-
-      // arrival minutes: prefer explicit field, then arrival_ts (seconds)
-      if (typeof r.arrival_minutes === 'number') {
-        point.arrival_minutes = r.arrival_minutes;
-      } else if (r.arrival_ts) {
-        try {
-          const d = new Date(r.arrival_ts * 1000);
-          point.arrival_minutes = d.getHours() * 60 + d.getMinutes();
-          point.arrival_local = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        } catch (e) {
-          point.arrival_minutes = null;
-          point.arrival_local = null;
-        }
-      } else if (r.checkInTime || r.check_in_time || r.arrival_local) {
-        // Some API responses provide a pre-formatted checkInTime or arrival_local
-        // string instead of numeric minutes. Preserve those so tooltip can use them.
-        point.arrival_minutes = null;
-        point.arrival_local = (r.arrival_local || r.checkInTime || r.check_in_time) || null;
-      } else {
-        point.arrival_minutes = null;
-        point.arrival_local = null;
-      }
-
-      // Preserve API check-in field names so downstream tooltip logic can
-      // prefer original API-provided values.
-      point.checkInTime = r.checkInTime || r.check_in_time || null;
-
-      pts.push(point);
-    }
-    return pts;
-  }, [studentMonthlyHistory, displayedMonth]);
-
   useEffect(() => {
     let cancelled = false;
 
@@ -1409,7 +1363,17 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
       }
       onOpenChange(isOpen);
   }
-  
+
+  const trendPoints = Array.isArray(attendanceTrend) ? attendanceTrend : [];
+  const noDataView = (
+    <div className="w-full h-full flex items-center justify-center">
+      <div className="w-full h-full p-3 rounded-md text-center text-muted-foreground flex flex-col items-center justify-center">
+        <div className="text-lg font-semibold mb-1">No Data Available</div>
+        <div className="text-sm">There is no attendance data for this month</div>
+      </div>
+    </div>
+  );
+
   return (
     <Dialog open={open} onOpenChange={handleDialogClose}>
         <DialogContent className="sm:max-w-3xl glassmorphic glowing-border">
@@ -1539,16 +1503,17 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
                                 <Skeleton className="h-full w-full" />
                               </div>
                             ) : (monthHasAnyData === false) ? (
-                              <div className="w-full h-full flex items-center justify-center">
-                                <div className="w-full h-full p-3 rounded-md text-center text-muted-foreground flex flex-col items-center justify-center">
-                                  <div className="text-lg font-semibold mb-1">No Data Available</div>
-                                  <div className="text-sm">There is no attendance data for this month</div>
-                                </div>
-                              </div>
+                              noDataView
                             ) : showTrend ? (
-                              <div className="w-full h-full">
-                                <MiniTrendChart points={monthlyTrendPoints} statusColors={statusColors} />
-                              </div>
+                              trendLoading || attendanceTrend === null ? (
+                                <Skeleton className="h-full w-full" />
+                              ) : trendPoints.length > 0 ? (
+                                <div className="w-full h-full">
+                                  <MiniTrendChart points={trendPoints} statusColors={statusColors} />
+                                </div>
+                              ) : (
+                                noDataView
+                              )
                             ) : (
                               <div className="w-full h-[250px] flex items-center justify-center px-2">
                                 <div className="flex justify-center w-full max-w-[500px]">
