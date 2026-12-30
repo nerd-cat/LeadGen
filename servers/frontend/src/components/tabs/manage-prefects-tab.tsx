@@ -42,9 +42,7 @@ export function ManagePrefectsTab() {
 
   const rows = useMemo(() => students || [], [students]);
 
-  const isAdmin = user?.role === 'admin';
-  const isDev = user?.role === 'dev';
-  const canEdit = isAdmin || isDev;
+  const canEdit = user?.role === 'admin';
 
 
   const handleRowClick = useCallback((student: Student) => {
@@ -194,7 +192,7 @@ export function ManagePrefectsTab() {
                 )}
                 Download
               </Button>
-              {(isAdmin || isDev) && (
+              {canEdit && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button

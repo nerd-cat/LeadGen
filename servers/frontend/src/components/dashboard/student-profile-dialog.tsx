@@ -172,9 +172,8 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
   const { user } = useAuthStore();
   const { addActionLog } = useActionLogStore();
   
-  const isDev = user?.role === 'dev';
-  const sid = getStudentId(student);
   const isAdmin = user?.role === 'admin';
+  const sid = getStudentId(student);
 
   const form = useForm<z.infer<typeof editFormSchema>>({
     resolver: zodResolver(editFormSchema),
@@ -232,7 +231,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
         notes: values.notes,
       };
 
-      if (isDev) {
+      if (isAdmin) {
         updatedDetails.fingerprints = [
           values.fingerprint1 || '',
           values.fingerprint2 || '',
@@ -276,17 +275,16 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
                 </FormItem>
               )}
             />
-            {(isDev || isAdmin) && (
+            {isAdmin && (
               <div className="space-y-2">
                   <FormLabel>Fingerprint IDs</FormLabel>
-                   {isAdmin && <p className="text-xs text-destructive">Fingerprint IDs are auto-generated and cannot be edited</p>}
                   <div className="grid grid-cols-2 gap-4">
                       <FormField
                       control={form.control}
                       name="fingerprint1"
                       render={({ field }) => (
                           <FormItem>
-                          <FormControl><Input placeholder="fp1" {...field} className="glassmorphic disabled:cursor-not-allowed" readOnly={!isDev} disabled={!isDev} /></FormControl>
+                          <FormControl><Input placeholder="fp1" {...field} className="glassmorphic" /></FormControl>
                           <FormMessage />
                           </FormItem>
                       )}
@@ -296,7 +294,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
                       name="fingerprint2"
                       render={({ field }) => (
                           <FormItem>
-                          <FormControl><Input placeholder="fp2" {...field} className="glassmorphic disabled:cursor-not-allowed" readOnly={!isDev} disabled={!isDev} /></FormControl>
+                          <FormControl><Input placeholder="fp2" {...field} className="glassmorphic" /></FormControl>
                           <FormMessage />
                           </FormItem>
                       )}
@@ -306,7 +304,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
                       name="fingerprint3"
                       render={({ field }) => (
                           <FormItem>
-                          <FormControl><Input placeholder="fp3" {...field} className="glassmorphic disabled:cursor-not-allowed" readOnly={!isDev} disabled={!isDev} /></FormControl>
+                          <FormControl><Input placeholder="fp3" {...field} className="glassmorphic" /></FormControl>
                           <FormMessage />
                           </FormItem>
                       )}
@@ -316,7 +314,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
                       name="fingerprint4"
                       render={({ field }) => (
                           <FormItem>
-                          <FormControl><Input placeholder="fp4" {...field} className="glassmorphic disabled:cursor-not-allowed" readOnly={!isDev} disabled={!isDev} /></FormControl>
+                          <FormControl><Input placeholder="fp4" {...field} className="glassmorphic" /></FormControl>
                           <FormMessage />
                           </FormItem>
                       )}
@@ -527,7 +525,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
   const [isDownloading, setIsDownloading] = useState(false);
   const { toast } = useToast();
   
-  const isDev = user?.role === 'dev';
+  const isAdmin = user?.role === 'admin';
   const sid = getStudentId(student);
 
   useEffect(() => {
@@ -1385,7 +1383,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
               </DialogTitle>
               <DialogDescription>
                 Grade {student.grade} - Class {student.className}
-                {user?.role === 'dev' && (
+                {user?.role === 'admin' && (
                   <> | ID: {sid ?? '—'}</>
                 )}
               </DialogDescription>
@@ -1467,7 +1465,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
                     ) : (
                       <Skeleton className="h-40 w-full" />
                     )}
-                     {isDev && (
+                     {isAdmin && (
                         <div className="space-y-2">
                            <h3 className="font-headline text-lg text-accent-foreground">Fingerprint IDs</h3>
                             <div className="p-4 rounded-lg space-y-2 text-sm glassmorphic">

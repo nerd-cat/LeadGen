@@ -15,10 +15,10 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user } = useAuthStore();
   const { activeTab } = useUIStateStore();
 
-  const isPrivilegedUser = !!user && (user.role === 'admin' || user.role === 'dev');
+  const isPrivilegedUser = !!user && user.role === 'admin';
   const canEdit = isPrivilegedUser && activeTab === 'manage-prefects';
-  const canDelete = !!user && (user.role === 'admin' || user.role === 'dev');
-  const canDownload = !!user && (user.role === 'moderator' || user.role === 'admin' || user.role === 'dev');
+  const canDelete = isPrivilegedUser;
+  const canDownload = !!user;
 
   useEffect(() => {
     // Listen for summary updates via centralized sync client

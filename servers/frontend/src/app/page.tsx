@@ -31,10 +31,7 @@ const ManualAttendanceTab = dynamic(() => import('@/components/tabs/manual-atten
 const ManagePrefectsTab = dynamic(() => import('@/components/tabs/manage-prefects-tab').then(mod => mod.ManagePrefectsTab), {
   loading: () => <Skeleton className="h-[400px] w-full" />,
 });
-const AdminTab = dynamic(() => import('@/components/tabs/admin-tab').then(mod => mod.AdminTab), {
-  loading: () => <Skeleton className="h-[400px] w-full" />,
-});
-const DevTab = dynamic(() => import('@/components/tabs/dev-tab').then(mod => mod.DevTab), {
+const AdminToolsTab = dynamic(() => import('@/components/tabs/admin-tools-tab').then(mod => mod.AdminToolsTab), {
   loading: () => <Skeleton className="h-[400px] w-full" />,
 });
 const ServerTab = dynamic(() => import('@/components/tabs/server-tab').then(mod => mod.ServerTab), {
@@ -47,7 +44,6 @@ export default function Home() {
   const actions = useStudentStore(state => state.actions)!;
   const { activeTab, setActiveTab } = useUIStateStore();
   const { fetchAndSetStudents, getCurrentAppTime, setSelectedDate } = actions;
-  const isDev = user?.role === 'dev';
   const isAdmin = user?.role === 'admin';
   const isModerator = user?.role === 'moderator';
   const [appDay, setAppDay] = useState('');
@@ -176,11 +172,10 @@ export default function Home() {
             <TabsList>
               <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
               <TabsTrigger value="attendance-history">Attendance History</TabsTrigger>
-              {(isAdmin || isDev) && <TabsTrigger value="manual-attendance">Manual Attendance Marking</TabsTrigger>}
-              {(isAdmin || isModerator || isDev) && <TabsTrigger value="manage-prefects">Manage Prefects</TabsTrigger>}
-              {isAdmin && <TabsTrigger value="admin-settings">Admin</TabsTrigger>}
-              {(isAdmin || isDev) && <TabsTrigger value="server">Server</TabsTrigger>}
-              {isDev && <TabsTrigger value="dev-tools">Dev Tools</TabsTrigger>}
+              {isAdmin && <TabsTrigger value="manual-attendance">Manual Attendance Marking</TabsTrigger>}
+              {(isAdmin || isModerator) && <TabsTrigger value="manage-prefects">Manage Prefects</TabsTrigger>}
+              {isAdmin && <TabsTrigger value="server">Server</TabsTrigger>}
+              {isAdmin && <TabsTrigger value="admin-tools">Admin Tools</TabsTrigger>}
             </TabsList>
           </div>
           <TabsContent value="dashboard" className="space-y-4">
@@ -200,29 +195,24 @@ export default function Home() {
           <TabsContent value="attendance-history">
             <AttendanceHistoryTab />
           </TabsContent>
-          {(isAdmin || isDev) && (
+          {isAdmin && (
             <TabsContent value="manual-attendance">
               <ManualAttendanceTab />
             </TabsContent>
           )}
-          {(isAdmin || isModerator || isDev) && (
+          {(isAdmin || isModerator) && (
             <TabsContent value="manage-prefects">
               <ManagePrefectsTab />
             </TabsContent>
           )}
            {isAdmin && (
-            <TabsContent value="admin-settings">
-              <AdminTab />
-            </TabsContent>
-          )}
-           {(isAdmin || isDev) && (
             <TabsContent value="server">
               <ServerTab />
             </TabsContent>
           )}
-           {isDev && (
-            <TabsContent value="dev-tools">
-              <DevTab />
+           {isAdmin && (
+            <TabsContent value="admin-tools">
+              <AdminToolsTab />
             </TabsContent>
           )}
         </Tabs>

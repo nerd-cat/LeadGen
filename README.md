@@ -1,6 +1,6 @@
 # LeadGen
 
-⚠️ **PROJECT STATUS: TEMPORARILY STOPPED**
+⚠️ **PROJECT STATUS: WIP**
 
 This project is currently not in working condition and is temporarily stopped due to O/L exams. Development will resume after the exams conclude. Thank you for your understanding.
 
@@ -22,7 +22,7 @@ LeadGen is an attendance monitoring system intended for school environments. It 
 - Student records management, search, and role assignments (e.g., prefect)
 - Integration points for fingerprint scanners for rapid check-ins
 - Historical records, CSV import/export, and automated local backups
-- Role-based access control (Admin, Moderator, Developer)
+- Role-based access control (Admin, Moderator)
 - Lightweight migration tools and data integrity checks
 
 ### Architecture

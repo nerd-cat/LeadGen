@@ -24,13 +24,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import { listBackupsAction, createBackupAction, restoreBackupAction, deleteBackupAction, deleteAllBackupsAction, downloadBackupAction } from "@/app/actions";
 import { Database, History, Trash2, RotateCcw, Loader2, Download } from "lucide-react";
-import { DevAuthDialog } from "./dev-auth-dialog";
+import { AdminAuthDialog } from "./admin-auth-dialog";
 import { useStudentStore } from "@/hooks/use-student-store";
 import { ScrollArea } from "../ui/scroll-area";
 import { Separator } from "../ui/separator";
 import { useActionLogStore } from "@/hooks/use-action-log-store";
 import { useAuthStore } from "@/hooks/use-auth-store";
-import { RolePasswordDialog } from "./role-password-dialog";
 import { syncClient } from "@/lib/sync-client";
 import { formatServerTimestamp } from "@/lib/api-client";
 
@@ -357,7 +356,7 @@ export function BackupManagement() {
                     <AlertDialogHeader>
                       <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        This action is irreversible and requires developer authorization, It will permanently delete ALL backup files
+                        This action is irreversible and requires admin authorization, It will permanently delete ALL backup files
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -372,21 +371,8 @@ export function BackupManagement() {
         </CardContent>
       </Card>
       
-      {user?.role === 'dev' && (
-        <DevAuthDialog
-            open={authDialog.isOpen}
-            onOpenChange={(isOpen) => {
-                if (!isOpen) {
-                    setAuthDialog({ isOpen: false, dataType: null, fileName: null, actionType: null });
-                }
-            }}
-            onSuccess={handleAuthorizedAction}
-        />
-      )}
-
       {user?.role === 'admin' && (
-        <RolePasswordDialog
-            role="admin"
+        <AdminAuthDialog
             open={authDialog.isOpen}
             onOpenChange={(isOpen) => {
                 if (!isOpen) {
@@ -394,8 +380,6 @@ export function BackupManagement() {
                 }
             }}
             onSuccess={handleAuthorizedAction}
-            title="Admin Authorization"
-            description="Please enter the admin password to confirm this action."
         />
       )}
     </>
