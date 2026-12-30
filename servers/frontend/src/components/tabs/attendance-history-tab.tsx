@@ -1,11 +1,10 @@
 
 "use client";
 
-import { useState, useMemo, useCallback, useRef, useEffect, memo } from "react";
+import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { useUIStateStore } from "@/hooks/use-ui-state-store";
 import { Pie, PieChart, Cell, ResponsiveContainer, Sector, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, LineChart as RechartsLineChart, Line } from "recharts";
-// framer-motion removed for chart wrappers to rely on Recharts animations only
-import { Search, X, Calendar as CalendarIcon, ChevronLeft, ChevronRight, FilterX, LineChart } from "lucide-react";
+import { Search, X, Calendar as CalendarIcon, FilterX, LineChart } from "lucide-react";
 import { format } from "date-fns";
 import {
   Card,
@@ -97,62 +96,6 @@ const renderActiveShape = (props: any) => {
 };
 
 
-// Hook: tween numeric fields between previous and next arrays for smooth transitions
-function useTweenedArray<T extends Record<string, any>>(data: T[], keyProp: string, numericKeys: string[], duration = 400) {
-  const prevRef = useRef<T[]>(data);
-  const [tweened, setTweened] = useState<T[]>(data);
-
-  useEffect(() => {
-    const start = prevRef.current || [];
-    const end = data || [];
-
-    // fast path
-    if (start.length === 0 && end.length === 0) return;
-
-    let rafId = 0;
-    let startTime: number | null = null;
-
-    const step = (ts: number) => {
-      if (!startTime) startTime = ts;
-      const t = Math.min(1, (ts - startTime) / duration);
-      const ease = 1 - Math.pow(1 - t, 3); // easeOutCubic
-
-      // build a map from key to start/end entries
-      const startMap = new Map<string, T>();
-      start.forEach((it) => startMap.set(String(it[keyProp]), it));
-      const endMap = new Map<string, T>();
-      end.forEach((it) => endMap.set(String(it[keyProp]), it));
-
-      const out: T[] = end.map((endItem) => {
-        const k = String(endItem[keyProp]);
-        const s = startMap.get(k) || ({} as T);
-        const e = endMap.get(k) || ({} as T);
-        const merged: any = { ...endItem };
-        numericKeys.forEach((nk) => {
-          const sv = Number(s[nk] ?? 0);
-          const ev = Number(e[nk] ?? 0);
-          merged[nk] = sv + (ev - sv) * ease;
-        });
-        return merged as T;
-      });
-
-      setTweened(out);
-
-      if (t < 1) {
-        rafId = window.requestAnimationFrame(step);
-      } else {
-        prevRef.current = end;
-      }
-    };
-
-    rafId = window.requestAnimationFrame(step);
-    return () => { if (rafId) window.cancelAnimationFrame(rafId); };
-  }, [data, keyProp, duration]);
-
-  return tweened;
-}
-
-
 const isMonthWithinRange = (month: Date) => {
   // backend 'month' aggregate covers last ~30 days ending today; consider month has possible data if it overlaps last 30 days
   const today = getServerToday();
@@ -228,28 +171,12 @@ export function AttendanceHistoryTab() {
   // Global handler clears filters on tab change; no per-tab cleanup here.
 
   const [activeIndex, setActiveIndex] = useState(-1);
-  const studentListRef = useRef<HTMLDivElement>(null);
-  const [animateKey, setAnimateKey] = useState(0);
-  const [animateNow, setAnimateNow] = useState(false);
-  // Trigger short animation when data updates due to filters
-  const [animateData, setAnimateData] = useState(false);
-
 
   const activeTab = useUIStateStore(state => state.activeTab);
   const { setActiveTab } = useUIStateStore();
   // Local toggle to show inline line-graph instead of pie+bar
   const [showLineGraph, setShowLineGraph] = useState(false);
   // Visibility and websocket-driven refreshes are handled centrally in `page.tsx`.
-
-  // Animate on data changes (filters) for smooth transitions
-  useEffect(() => {
-    // don't animate if still loading
-    if (isLoading) return;
-    // trigger a short animation when attendance or grade data arrays change
-    setAnimateData(true);
-    const t = window.setTimeout(() => setAnimateData(false), 450);
-    return () => window.clearTimeout(t);
-  }, [students.length, (availableGrades || []).length, gradeFilter, classFilter, roleFilter, isLoading]);
 
   // `availableGrades` is provided by the student store (derived from DB)
 
@@ -600,8 +527,6 @@ export function AttendanceHistoryTab() {
     });
   }, [monthPoints]);
 
-  const tweenedLineData = useTweenedArray(lineGraphData, 'date', ['onTimePct', 'latePct', 'absentPct'], 500);
-
   const percentageFormatter = (value: number) => `${(Math.round(value * 100 * 10) / 10).toFixed(1)}%`;
 
   const GradeTooltip = ({ active, payload, label }: any) => {
@@ -651,7 +576,7 @@ export function AttendanceHistoryTab() {
               <div className="h-full">
                 <ResponsiveContainer>
                   <RechartsLineChart
-                    data={tweenedLineData}
+                    data={lineGraphData}
                     margin={{ left: 12, right: 24, top: 20, bottom: 20 }}
                   >
                     <XAxis dataKey="date" tickFormatter={(d) => String(d).slice(5)} stroke="hsl(var(--muted-foreground))" fontSize={12} />
@@ -678,9 +603,9 @@ export function AttendanceHistoryTab() {
                       }}
                     />
                     <Legend />
-                    <Line type="monotone" dataKey="onTimePct" name="On Time" stroke={COLORS['on time']} strokeWidth={2} dot={false} isAnimationActive={false} />
-                    <Line type="monotone" dataKey="latePct" name="Late" stroke={COLORS.late} strokeWidth={2} dot={false} isAnimationActive={false} />
-                    <Line type="monotone" dataKey="absentPct" name="Absent" stroke={COLORS.absent} strokeWidth={2} dot={false} isAnimationActive={false} />
+                    <Line type="monotone" dataKey="onTimePct" name="On Time" stroke={COLORS['on time']} strokeWidth={2} dot={false} isAnimationActive={true} animationDuration={650} animationEasing="ease-out" />
+                    <Line type="monotone" dataKey="latePct" name="Late" stroke={COLORS.late} strokeWidth={2} dot={false} isAnimationActive={true} animationDuration={650} animationEasing="ease-out" />
+                    <Line type="monotone" dataKey="absentPct" name="Absent" stroke={COLORS.absent} strokeWidth={2} dot={false} isAnimationActive={true} animationDuration={650} animationEasing="ease-out" />
                   </RechartsLineChart>
                 </ResponsiveContainer>
               </div>
@@ -700,7 +625,6 @@ export function AttendanceHistoryTab() {
               <ResponsiveContainer>
                 <PieChart margin={{ top: 30, right: 30, bottom: 30, left: 30 }}>
                   <Pie
-                    key={`pie-${animateKey}`}
                     activeIndex={activeIndex}
                     activeShape={renderActiveShape}
                     data={attendanceData}
@@ -760,7 +684,7 @@ export function AttendanceHistoryTab() {
         )}
       </div>
 
-        <Card className="glassmorphic glowing-border" ref={studentListRef}>
+        <Card className="glassmorphic glowing-border">
           <CardHeader className="relative">
                 <CardTitle className="font-headline text-primary capitalize">
                      {selectedStatus ? `${selectedStatus} Students` : `All Students`}
