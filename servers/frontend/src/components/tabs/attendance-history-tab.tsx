@@ -3,7 +3,7 @@
 
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { useUIStateStore } from "@/hooks/use-ui-state-store";
-import { Pie, PieChart, Cell, ResponsiveContainer, Sector, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, LineChart as RechartsLineChart, Line } from "recharts";
+import { Pie, PieChart, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, LineChart as RechartsLineChart, Line } from "recharts";
 import { Search, X, Calendar as CalendarIcon, FilterX, LineChart } from "lucide-react";
 import { format } from "date-fns";
 import {
@@ -71,30 +71,14 @@ const renderCustomizedLabel = ({ cx, cy, midAngle, outerRadius, percent, payload
   );
 };
 
-const renderActiveShape = (props: any) => {
-  const RADIAN = Math.PI / 180;
-  const { cx, cy, midAngle, innerRadius, outerRadius, startAngle, endAngle, fill } = props;
-
-  const shift = 14;
-  const dx = shift * Math.cos(-midAngle * RADIAN);
-  const dy = shift * Math.sin(-midAngle * RADIAN);
-
-  return (
-    <g transform={`translate(${dx}, ${dy})`}>
-      <Sector
-        cx={cx}
-        cy={cy}
-        innerRadius={innerRadius}
-        outerRadius={outerRadius}
-        startAngle={startAngle}
-        endAngle={endAngle}
-        fill={fill}
-        stroke="none"
-      />
-    </g>
-  );
+const getSliceOffset = (data: { value: number }[], index: number, shift = 12) => {
+  const total = data.reduce((sum, d) => sum + Math.max(0, d.value), 0);
+  if (total <= 0 || !data[index]) return { dx: 0, dy: 0 };
+  const before = data.slice(0, index).reduce((sum, d) => sum + Math.max(0, d.value), 0);
+  const midAngle = ((before + Math.max(0, data[index].value) / 2) / total) * 360;
+  const rad = -midAngle * (Math.PI / 180);
+  return { dx: shift * Math.cos(rad), dy: shift * Math.sin(rad) };
 };
-
 
 const isMonthWithinRange = (month: Date) => {
   // backend 'month' aggregate covers last ~30 days ending today; consider month has possible data if it overlaps last 30 days
@@ -625,8 +609,6 @@ export function AttendanceHistoryTab() {
               <ResponsiveContainer>
                 <PieChart margin={{ top: 30, right: 30, bottom: 30, left: 30 }}>
                   <Pie
-                    activeIndex={activeIndex}
-                    activeShape={renderActiveShape}
                     data={attendanceData}
                     cx="50%"
                     cy="60%"
@@ -638,13 +620,26 @@ export function AttendanceHistoryTab() {
                     labelLine={false}
                     label={renderCustomizedLabel}
                     isAnimationActive={true}
-                    animationDuration={500}
+                    animationDuration={650}
                     animationBegin={0}
                     animationEasing="ease-out"
                   >
-                    {attendanceData.map((entry: any, index: number) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} stroke="none" />
-                    ))}
+                    {attendanceData.map((entry: any, index: number) => {
+                      const { dx, dy } = activeIndex === index
+                        ? getSliceOffset(attendanceData, index)
+                        : { dx: 0, dy: 0 };
+                      return (
+                        <Cell
+                          key={`cell-${index}`}
+                          fill={entry.color}
+                          stroke="none"
+                          style={{
+                            transform: `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`,
+                            transition: "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)",
+                          }}
+                        />
+                      );
+                    })}
                   </Pie>
                 </PieChart>
               </ResponsiveContainer>
@@ -671,9 +666,9 @@ export function AttendanceHistoryTab() {
                         separator=": "
                       />
                       <Legend />
-                      <Bar dataKey="onTime" name="On Time" stackId="a" fill={COLORS["on time"]} isAnimationActive={true} animationDuration={500} animationBegin={0} animationEasing="ease-out" />
-                      <Bar dataKey="late" name="Late" stackId="a" fill={COLORS["late"]} isAnimationActive={true} animationDuration={500} animationBegin={50} animationEasing="ease-out" />
-                      <Bar dataKey="absent" name="Absent" stackId="a" fill={COLORS["absent"]} isAnimationActive={true} animationDuration={500} animationBegin={100} animationEasing="ease-out" />
+                      <Bar dataKey="onTime" name="On Time" stackId="a" fill={COLORS["on time"]} isAnimationActive={true} animationDuration={650} animationBegin={0} animationEasing="ease-out" />
+                      <Bar dataKey="late" name="Late" stackId="a" fill={COLORS["late"]} isAnimationActive={true} animationDuration={650} animationBegin={0} animationEasing="ease-out" />
+                      <Bar dataKey="absent" name="Absent" stackId="a" fill={COLORS["absent"]} isAnimationActive={true} animationDuration={650} animationBegin={0} animationEasing="ease-out" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
