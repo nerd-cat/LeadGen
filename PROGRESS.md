@@ -29,6 +29,7 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 
 ### Student profile attendance line graph visual fixes (current request)
 - `38eca82` — rewrote `MiniTrendChart` to derive arrival minutes from `arrival_minutes`/`arrival_local`/`checkInTime`, use rounded time-axis bounds, fix clipped axis margins and crowded day ticks, remove fake absent sentinel values from the arrival line (absent days now render as separate red markers), show full date/status/arrival in tooltips, and add a status legend; verification: `bun run typecheck` clean; next action: feed the dialog chart authoritative trend points and remove the broken monthly-history derivation.
+- `2d39a34` — switched the profile dialog line graph to `attendanceTrend` from `getStudentAttendanceTrend` (which includes server-computed arrival minutes/status), added loading and empty states, and removed the dead `monthlyTrendPoints` derivation that nulled arrival minutes; verification: `bun run typecheck` and `bun run build` clean; next action: report completion (unrelated working-tree deletions/generated changes left untouched).
 
 ## Permanent constraints
 - Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and 40-char lowercase SHA-1 `student_id` values.
