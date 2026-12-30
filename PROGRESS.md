@@ -39,6 +39,9 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 - `62b426e` — removed all legacy SHA-1 migration/compatibility code: deleted `SHA1_PATTERN`, `is_sha1_hex`, `migrate_legacy_student_ids`, compat parameters on `generate_student_id`, and the `init_db()` migration hook; tightened CSV/JSON student import and frontend `getStudentId` to canonical `student_id` only; verification: `uv run mypy .` (25 files clean), `bun run typecheck`, `bun run build`, grep confirmed no SHA-1/migration code in backend/frontend sources, TestClient add/import smoke returned UUIDv7 IDs; next action: report completion.
 - Fresh test-data IDs (data-only, no code changes) — generated 24 brand-new UUIDv7 values and replaced every `student_id` across `students.db`, `attendance.db`, and both backup DBs with one consistent mapping; verification: 24 students, 48 fingerprints, 722 attendance rows, 720 backup attendance rows all valid UUIDv7 with zero old IDs remaining, roster names unchanged, TestClient `/api/students` and `/api/scan` passed; next action: report completion (offer to add new fictional test students if desired).
 
+### Attendance history tab animation smoothing (current request)
+- `c6f85b2` — removed the custom `useTweenedArray` requestAnimationFrame loop and dead animation state/effects in `attendance-history-tab.tsx`, and let Recharts animate the trend lines natively (`isAnimationActive`, 650ms `ease-out`); verification: `bun run typecheck` clean; next action: smooth pie active-slice transition, unify bar timing, and add smooth chart/calendar view transitions.
+
 ## Permanent constraints
 - Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and RFC 9562 UUIDv7 `student_id` values.
 - Do not read, reuse, port, or reference legacy backend code. Do not reintroduce WebSockets/Socket.IO or numeric student IDs.
