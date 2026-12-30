@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { useUIStateStore } from "@/hooks/use-ui-state-store";
 import { Pie, PieChart, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, LineChart as RechartsLineChart, Line } from "recharts";
 import { Search, X, Calendar as CalendarIcon, FilterX, LineChart } from "lucide-react";
@@ -70,6 +70,12 @@ const renderCustomizedLabel = ({ cx, cy, midAngle, outerRadius, percent, payload
       </text>
     </g>
   );
+};
+
+const chartVariants: Variants = {
+  enter: (direction: number) => ({ opacity: 0, y: direction * 8 }),
+  center: { opacity: 1, y: 0 },
+  exit: (direction: number) => ({ opacity: 0, y: direction * -8 }),
 };
 
 const getSliceOffset = (data: { value: number }[], index: number, shift = 12) => {
@@ -161,6 +167,7 @@ export function AttendanceHistoryTab() {
   const { setActiveTab } = useUIStateStore();
   // Local toggle to show inline line-graph instead of pie+bar
   const [showLineGraph, setShowLineGraph] = useState(false);
+  const [chartDirection, setChartDirection] = useState(1);
   // Visibility and websocket-driven refreshes are handled centrally in `page.tsx`.
 
   // `availableGrades` is provided by the student store (derived from DB)
@@ -550,15 +557,17 @@ export function AttendanceHistoryTab() {
 
   return (
     <div className="space-y-4">
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence mode="wait" custom={chartDirection} initial={false}>
         {showLineGraph ? (
           <motion.div
             key="trend"
+            custom={chartDirection}
+            variants={chartVariants}
+            initial="enter"
+            animate="center"
+            exit="exit"
             className="grid grid-cols-1 lg:grid-cols-2 gap-4"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
+            transition={{ duration: 0.24, ease: [0.4, 0, 0.2, 1] }}
           >
           <Card className="glassmorphic glowing-border col-span-1 lg:col-span-2">
             <CardHeader>
@@ -608,11 +617,13 @@ export function AttendanceHistoryTab() {
         ) : (
           <motion.div
             key="breakdown"
+            custom={chartDirection}
+            variants={chartVariants}
+            initial="enter"
+            animate="center"
+            exit="exit"
             className="grid grid-cols-1 lg:grid-cols-2 gap-4"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
+            transition={{ duration: 0.24, ease: [0.4, 0, 0.2, 1] }}
           >
         <Card className="glassmorphic glowing-border">
           <CardHeader className="pb-2">
@@ -652,7 +663,7 @@ export function AttendanceHistoryTab() {
                           stroke="none"
                           style={{
                             transform: `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`,
-                            transition: "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)",
+                            transition: "transform 240ms cubic-bezier(0.4, 0, 0.2, 1)",
                           }}
                         />
                       );
@@ -707,7 +718,10 @@ export function AttendanceHistoryTab() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() => setShowLineGraph((s) => !s)}
+                  onClick={() => {
+                    setChartDirection(showLineGraph ? -1 : 1);
+                    setShowLineGraph((s) => !s);
+                  }}
                   aria-label="Toggle line graph"
                   className="absolute right-3 top-3 z-20"
                 >
@@ -774,41 +788,62 @@ export function AttendanceHistoryTab() {
 
                       {/* Choose UI: if we know the month has data, always show the calendar first.
                           Otherwise show error skeleton, loading placeholder, or no-data message. */}
-                      {monthHasData === true ? (
-                        <div className="animate-in fade-in duration-200 [&_button]:transition-colors [&_button]:duration-200">
-                          <Calendar
-                            mode="single"
-                            month={displayedMonth}
-                            onMonthChange={(m) => setDisplayedMonth(m)}
-                            selected={selectedDate}
-                            onSelect={(date) => setSelectedDate(date)}
-                            classNames={{ nav: 'hidden', caption: 'hidden' }}
-                            modifiers={calendarModifiers}
-                            modifiersClassNames={{ onTime: 'day-on-time', late: 'day-late', absent: 'day-absent' }}
-                            disabled={(date) => {
-                              const isOutOfRange = date > getServerToday() || date < new Date("2000-01-01");
-                              const day = date.getDay();
-                              const isWeekend = day === 0 || day === 6;
-                              return isOutOfRange || isWeekend;
-                            }}
-                            initialFocus
-                            weekStartsOn={1}
-                          />
-                        </div>
-                      ) : monthHasData === false ? (
-                        // No data for this month: render a calendar-sized placeholder and overlay a message
-                        <div className="relative animate-in fade-in duration-200">
-                          <div className="min-w-[280px] min-h-[280px] p-3 rounded-md border border-border/40 bg-background"></div>
-                          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-muted-foreground">
-                            <div className="text-lg font-semibold mb-2">No Data Available</div>
-                            <div className="text-sm">There is no attendance data for this month</div>
-                          </div>
-                        </div>
-                      ) : ( // loading or fetch error -> show Skeleton
-                        <div className="relative">
-                          <Skeleton className="min-w-[280px] min-h-[280px]" />
-                        </div>
-                      )}
+                      <div className="relative min-w-[280px] min-h-[280px]">
+                        <AnimatePresence initial={false}>
+                          {monthHasData === true ? (
+                            <motion.div
+                              key="calendar"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0 }}
+                              transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
+                              className="absolute inset-0 [&_button]:transition-colors [&_button]:duration-200"
+                            >
+                              <Calendar
+                                mode="single"
+                                month={displayedMonth}
+                                onMonthChange={(m) => setDisplayedMonth(m)}
+                                selected={selectedDate}
+                                onSelect={(date) => setSelectedDate(date)}
+                                classNames={{ nav: 'hidden', caption: 'hidden' }}
+                                modifiers={calendarModifiers}
+                                modifiersClassNames={{ onTime: 'day-on-time', late: 'day-late', absent: 'day-absent' }}
+                                disabled={(date) => {
+                                  const isOutOfRange = date > getServerToday() || date < new Date("2000-01-01");
+                                  const day = date.getDay();
+                                  const isWeekend = day === 0 || day === 6;
+                                  return isOutOfRange || isWeekend;
+                                }}
+                                initialFocus
+                                weekStartsOn={1}
+                              />
+                            </motion.div>
+                          ) : monthHasData === false ? (
+                            <motion.div
+                              key="no-data"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0 }}
+                              transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
+                              className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-muted-foreground rounded-md border border-border/40 bg-background"
+                            >
+                              <div className="text-lg font-semibold mb-2">No Data Available</div>
+                              <div className="text-sm">There is no attendance data for this month</div>
+                            </motion.div>
+                          ) : (
+                            <motion.div
+                              key="loading"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0 }}
+                              transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
+                              className="absolute inset-0"
+                            >
+                              <Skeleton className="h-full w-full" />
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
                     </div>
                     </PopoverContent>
                 </Popover>
@@ -901,7 +936,7 @@ export function AttendanceHistoryTab() {
                                 const sid = getStudentId(student);
                                 const status = (student.status || 'unknown').toLowerCase();
                                 return (
-                                <TableRow key={sid ?? i} onClick={() => selectStudent(student)} className="cursor-pointer border-border/40 hover:bg-muted/60 transition-colors duration-200 ease-out">
+                                <TableRow key={sid ?? i} onClick={() => selectStudent(student)} className="cursor-pointer border-border/40 hover:bg-muted/60 transition-colors duration-200 ease-in-out">
                                   <TableCell className="font-medium">{student.name}</TableCell>
                                   <TableCell>{student.grade}</TableCell>
                                   <TableCell>{student.className}</TableCell>
