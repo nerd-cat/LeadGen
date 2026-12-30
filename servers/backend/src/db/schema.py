@@ -127,6 +127,3 @@ def init_db() -> None:
     with attendance_connection() as connection:
         connection.execute("PRAGMA journal_mode = WAL")
         connection.executescript(ATTENDANCE_SCHEMA)
-    from ..services.student_ids import migrate_legacy_student_ids
-
-    migrate_legacy_student_ids()

@@ -125,7 +125,7 @@ def _normalize_csv_row(raw: dict[str, Any]) -> dict[str, object]:
         fingerprint_values.append("")
 
     payload: dict[str, object] = {
-        "student_id": pick("student_id", "studentid", "id"),
+        "student_id": pick("student_id"),
         "name": pick("name"),
         "grade": pick("grade"),
         "className": pick("classname", "class_name", "class"),
