@@ -11,7 +11,7 @@ This file is the project policy for work under `servers/frontend/`. It replaces 
 6. If you get rate-limited or stop mid-task, leave `PROGRESS.md` accurate so another agent can resume without guessing.
 
 ## Architecture contract
-- Canonical student identity is the 40-character lowercase SHA-1 hex string `student_id`. Keep it as `string` everywhere; never coerce to `number`.
+- Canonical student identity is the RFC 9562 UUIDv7 string `student_id`. Keep it as `string` everywhere; never coerce to `number`.
 - Backend is a fresh FastAPI implementation in `servers/backend/src`, served by Uvicorn on port 5000. Do not read, port, or reference legacy backend code.
 - Real-time updates use HTTP long polling (`GET /api/events/poll?since=<id>&timeout=25`) via `src/lib/sync-client.ts`. There is no WebSocket/Socket.IO layer.
 - Next.js rewrites `/api/:path*` to `BACKEND_URL` (default `http://localhost:5000`). `/api/client-logs` and `/api/config` are local Next.js routes.

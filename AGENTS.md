@@ -11,7 +11,7 @@ Read `PROGRESS.md` before starting work. It is the append-only handoff record of
 6. If interrupted or rate-limited, leave `PROGRESS.md` current so another agent can resume exactly where you stopped.
 
 ## Project constraints
-- The backend is a from-scratch FastAPI service in `servers/backend/src` with long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and 40-char SHA-1 `student_id` values.
+- The backend is a from-scratch FastAPI service in `servers/backend/src` with long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and RFC 9562 UUIDv7 `student_id` values.
 - Do not read, reuse, port, or reference legacy backend code. Do not reintroduce WebSockets/Socket.IO or numeric student IDs.
 - Frontend is Next.js under `servers/frontend/`; see `servers/frontend/AGENTS.md` for frontend-specific conventions.
 - Runtime: Bun for frontend (`bun run dev`, `bun run typecheck`, `bun run build`), uv for backend (`uv run --project servers/backend/src ...`).
