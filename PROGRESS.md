@@ -5,7 +5,7 @@ Updated: 2026-12-28 (Asia/Colombo)
 Purpose: persistent handoff record so any agent can resume exactly where work stopped, including after a rate limit or context reset. Read this file before changing code. Append a new entry after each committed step.
 
 ## Current state
-- Active user request: remove all legacy migration/compatibility code for student IDs; UUIDv7-only implementation complete.
+- Active user request: delete the old `admin` account/role and rename `dev` to `Admin` (admin password default `dev`, dev privileges only). In progress.
 - Databases (gitignored, local only): `students.db`, `attendance.db`, and both backup `.db` files migrated to UUIDv7 — 24 students, 48 fingerprint rows, 722 attendance rows (including one live scan on `2026-12-30`); all 793 `student_id` values across live DBs are canonical UUIDv7 with zero SHA-1 remaining.
 - Previous request completed: deleted `GEMINI.md`, rewrote `servers/frontend/AGENTS.md` from scratch, added root `AGENTS.md`, and created this `PROGRESS.md`. Each step was committed separately.
 - Databases (gitignored, local only): `servers/backend/database/students.db` and `attendance.db` were seeded with fictional data — 24 students, 48 fake fingerprints, 720 attendance records across 30 weekdays (`2026-11-16` through `2026-12-25`). No attendance rows were seeded for `2026-12-28` yet.
@@ -44,6 +44,9 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 - `6db01aa` — replaced the abrupt Recharts `activeShape` translation with a CSS-transitioned per-slice `Cell` `transform` (smooth on both select and deselect) and unified Pie/Bar/Line timing to 650ms `ease-out` with no staggered bar starts; verification: `bun run typecheck` clean and Recharts `Cell` style propagation confirmed in `Pie.js`/`Sector.js`; next action: smooth chart view/calendar transitions and table hover.
 - `634440d` — added a Framer Motion `AnimatePresence` fade/slide between the line-trend and pie+bar views, fade-in transitions for calendar/no-data states with day-color transitions, and `transition-colors` row hover; verification: `bun run typecheck` and `bun run build` clean; next action: report completion, leaving unrelated `servers/frontend/AGENTS.md` generated-block change untouched.
 - `9a93675` — smoothed reverse transitions in `attendance-history-tab.tsx`: direction-aware `AnimatePresence` chart variants (toggling back reverses the slide direction), symmetric `cubic-bezier(0.4, 0, 0.2, 1)` easing for pie slice select/deselect, fixed-height crossfade for calendar/skeleton/no-data states in both directions, and `ease-in-out` row hover; verification: `bun run typecheck` and `bun run build` clean; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
+
+### Remove old admin role and rename dev to Admin (current request)
+- `ff28146` — removed `LEADGEN_DEV_PASSWORD` and old `admin` default in `runtime.py`/`docker-compose.yml`; only `admin` (default password `dev`) and `moderator` remain; updated local `students.db` password rows to match (uncommitted data); verification: `uv run mypy .` (25 files clean) and TestClient auth/password-update smoke (`admin`/`dev` works, `dev` role and `admin` password rejected, `dev` target role ignored); next action: update frontend auth roles and role-gated UI.
 
 ## Permanent constraints
 - Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and RFC 9562 UUIDv7 `student_id` values.
