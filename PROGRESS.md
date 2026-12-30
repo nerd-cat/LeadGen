@@ -78,6 +78,9 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 - `6dfbd60` — refreshed `servers/frontend/bun.lock` via `bun install`; verification: installed `next@16.5.3`, `react@19.3.1`, `react-dom@19.3.1`, `bun run typecheck` clean, `bun run build` passed with no React 18 deprecation warning; next action: update `servers/frontend/AGENTS.md` stack note from React 18 to React 19.
 - `c9fffa2` — updated `servers/frontend/AGENTS.md` to Next.js 16.5.3 / React 19; verification: `git status` clean aside from this log; next action: run final status/typecheck check and report completion.
 
+### Legacy file cleanup (current request)
+- `a4d8184` — removed unused legacy files (`.vscode/settings.json`, `.vscode/tasks.json`, `stuff/Work_list.txt`, `stuff/comand_cheet_sheet.txt`, `stuff/nots.txt`, `unused/database/*.db`, `unused/database/passwords.json`); verification: `git diff --cached --stat` confirmed 9 deletions only, no code references to removed paths (`rg` clean outside PROGRESS.md); next action: commit this PROGRESS update separately and report (unrelated `servers/frontend/AGENTS.md` change left untouched).
+
 ## Verification history
 - Backend: `uv run --project servers/backend/src mypy .` — `Success: no issues found in 25 source files`.
 - Backend: `uv run --project servers/backend/src pytest -q` — no tests present (warning only).
