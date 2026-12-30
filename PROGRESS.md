@@ -94,6 +94,9 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 ### Legacy file cleanup (current request)
 - `a4d8184` — removed unused legacy files (`.vscode/settings.json`, `.vscode/tasks.json`, `stuff/Work_list.txt`, `stuff/comand_cheet_sheet.txt`, `stuff/nots.txt`, `unused/database/*.db`, `unused/database/passwords.json`); verification: `git diff --cached --stat` confirmed 9 deletions only, no code references to removed paths (`rg` clean outside PROGRESS.md); next action: commit this PROGRESS update separately and report (unrelated `servers/frontend/AGENTS.md` change left untouched).
 
+### Branch cleanup (current request)
+- Branch cleanup (git refs only, no commit) — deleted remote branches `next-phase` and `next-phase-2` from `origin` via `git push origin --delete next-phase next-phase-2` and pruned remote-tracking refs; local repo already had only `main`; verification: `git branch -a` shows only `main`, `origin/HEAD`, `origin/main`; next action: report completion (unrelated `servers/frontend/AGENTS.md` change left untouched).
+
 ## Verification history
 - Backend: `uv run --project servers/backend/src mypy .` — `Success: no issues found in 25 source files`.
 - Backend: `uv run --project servers/backend/src pytest -q` — no tests present (warning only).
