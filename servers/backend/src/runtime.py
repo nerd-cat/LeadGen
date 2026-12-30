@@ -79,9 +79,8 @@ class RuntimeSettings:
                 ["http://localhost:9002", "http://127.0.0.1:9002", "http://localhost:3000"],
             ),
             default_passwords={
-                "admin": os.getenv("LEADGEN_ADMIN_PASSWORD", "admin"),
+                "admin": os.getenv("LEADGEN_ADMIN_PASSWORD", "dev"),
                 "moderator": os.getenv("LEADGEN_MODERATOR_PASSWORD", "moderator"),
-                "dev": os.getenv("LEADGEN_DEV_PASSWORD", "dev"),
             },
             token_secret=os.getenv("LEADGEN_TOKEN_SECRET", "leadgen-local-secret"),
             token_ttl_seconds=int(os.getenv("LEADGEN_TOKEN_TTL_SECONDS", str(60 * 60 * 12))),
