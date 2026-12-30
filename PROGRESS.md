@@ -5,7 +5,8 @@ Updated: 2026-12-28 (Asia/Colombo)
 Purpose: persistent handoff record so any agent can resume exactly where work stopped, including after a rate limit or context reset. Read this file before changing code. Append a new entry after each committed step.
 
 ## Current state
-- Active user request: update the Next.js framework (Next 16.5.3 + React 19 migration) with atomic commits and handoff logging.
+- Active user request: migrate LeadGen student IDs from SHA-1 to UUIDv7 and make UUIDv7 the default going forward.
+- Databases (gitignored, local only): `students.db`, `attendance.db`, and both backup `.db` files migrated to UUIDv7 — 24 students, 48 fingerprint rows, 722 attendance rows (including one live scan on `2026-12-30`); all 793 `student_id` values across live DBs are canonical UUIDv7 with zero SHA-1 remaining.
 - Previous request completed: deleted `GEMINI.md`, rewrote `servers/frontend/AGENTS.md` from scratch, added root `AGENTS.md`, and created this `PROGRESS.md`. Each step was committed separately.
 - Databases (gitignored, local only): `servers/backend/database/students.db` and `attendance.db` were seeded with fictional data — 24 students, 48 fake fingerprints, 720 attendance records across 30 weekdays (`2026-11-16` through `2026-12-25`). No attendance rows were seeded for `2026-12-28` yet.
 - Unrelated working-tree state: clean (`servers/frontend/next-env.d.ts` returned to the committed version after the React 19 build).
@@ -33,9 +34,11 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 
 ### UUIDv7 student ID migration (current request)
 - `ac0653a` — replaced SHA-1 student ID generation with RFC 9562 UUIDv7 (monotonic within a millisecond), switched explicit ID validation to `is_uuid7`, and added `migrate_legacy_student_ids()` called from `init_db()` to rewrite SHA-1 IDs across students, fingerprints, backup items, and attendance records; verification: `uv run mypy .` (25 files clean) and 500 generated IDs passed version/variant/monotonic/collision checks; next action: run migration on local databases and verify row counts and ID formats.
+- Local data migration — ran `init_db()` on `students.db` and `attendance.db` and rewrote the two existing backup `.db` files with the same old→new mapping; verification: 24 students, 48 fingerprint rows, 722 attendance rows, all 793 live `student_id` values UUIDv7 with zero SHA-1; TestClient smoke of `/api/students`, profile/trend/aggregate endpoints, CSV export, `/api/scan`, and isolated add-student + legacy-SHA-1 CSV import all returned UUIDv7 IDs; next action: update agent constraint docs.
+- `e536eaf` — updated `AGENTS.md` and `servers/frontend/AGENTS.md` to declare RFC 9562 UUIDv7 as the canonical `student_id` (staged only the constraint line in the frontend file, preserving generated Next.js agent-rules block); verification: `git diff --cached` showed only the two constraint lines; next action: run final mypy, frontend typecheck/build, and report completion.
 
 ## Permanent constraints
-- Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and 40-char lowercase SHA-1 `student_id` values.
+- Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and RFC 9562 UUIDv7 `student_id` values.
 - Do not read, reuse, port, or reference legacy backend code. Do not reintroduce WebSockets/Socket.IO or numeric student IDs.
 - Frontend is Next.js under `servers/frontend/`; follow `servers/frontend/AGENTS.md`.
 - Never commit secrets or SQLite databases. Stage only intended files. Preserve unrelated working-tree changes.
