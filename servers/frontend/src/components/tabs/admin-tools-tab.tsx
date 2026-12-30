@@ -30,11 +30,11 @@ import { useAuthStore } from "@/hooks/use-auth-store";
 import { RolePasswordDialog } from "../dashboard/role-password-dialog";
 import { useLogStore } from "@/hooks/use-log-store";
 
-function DevLocker({ title, onUnlock }: { title: string, onUnlock: () => void }) {
-  const { isDevUnlocked } = useAuthStore();
+function AdminLocker({ title, onUnlock }: { title: string, onUnlock: () => void }) {
+  const { isAdminUnlocked } = useAuthStore();
   return (
     <Button variant="ghost" size="icon" onClick={onUnlock} className="h-6 w-6">
-      {isDevUnlocked ? <Unlock className="text-green-500" /> : <Lock className="text-red-500" />}
+      {isAdminUnlocked ? <Unlock className="text-green-500" /> : <Lock className="text-red-500" />}
        <span className="sr-only">Toggle lock for {title}</span>
     </Button>
   )
@@ -78,7 +78,7 @@ function DebugActions({ onUnlockRequest }: { onUnlockRequest: () => void }) {
   const { actions } = useStudentStore();
   const { toast } = useToast();
   const { addActionLog } = useActionLogStore();
-  const { isDevUnlocked } = useAuthStore();
+  const { isAdminUnlocked } = useAuthStore();
   
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
@@ -92,9 +92,9 @@ function DebugActions({ onUnlockRequest }: { onUnlockRequest: () => void }) {
       const randomFingerprint = randomStudent.fingerprints[Math.floor(Math.random() * 4)];
       if (randomFingerprint) {
         actions.scanStudent(randomFingerprint);
-        addActionLog(`[Dev] Simulated scan for ${randomStudent.name}.`);
+        addActionLog(`[Admin] Simulated scan for ${randomStudent.name}.`);
         toast({
-          title: "Dev Scan Simulated",
+          title: "Admin Scan Simulated",
           description: `Scanned for ${randomStudent.name}.`,
         });
       } else {
@@ -138,21 +138,21 @@ function DebugActions({ onUnlockRequest }: { onUnlockRequest: () => void }) {
 
     if (actionToConfirm === 'delete-history') {
       await actions.deleteEntireHistory();
-      addActionLog('[Dev] Deleted all attendance history');
+      addActionLog('[Admin] Deleted all attendance history');
       toast({
         title: "Attendance History Deleted",
         description: "All historical attendance data has been cleared",
       });
     } else if (actionToConfirm === 'delete-students') {
       await actions.deleteAllStudentData();
-      addActionLog('[Dev] Deleted all student data');
+      addActionLog('[Admin] Deleted all student data');
       toast({
         title: "All Student Data Deleted",
         description: "All student profiles and related history have been cleared",
       });
     } else if (actionToConfirm === 'reset-daily') {
         await actions.resetDailyData();
-        addActionLog('[Dev] Reset daily data');
+        addActionLog('[Admin] Reset daily data');
         toast({
             title: "Daily Data Reset",
             description: "All student statuses have been reset to 'absent'",
@@ -196,7 +196,7 @@ function DebugActions({ onUnlockRequest }: { onUnlockRequest: () => void }) {
                 Tools to test and debug application functionality
                 </CardDescription>
             </div>
-             <DevLocker title="Debug Actions" onUnlock={onUnlockRequest} />
+              <AdminLocker title="Debug Actions" onUnlock={onUnlockRequest} />
         </CardHeader>
         <CardContent className="space-y-4">
             <div className="flex items-center justify-between p-4 border rounded-lg">
@@ -204,14 +204,14 @@ function DebugActions({ onUnlockRequest }: { onUnlockRequest: () => void }) {
                     <h3 className="font-semibold">Simulate Fingerprint Scan</h3>
                     <p className="text-sm text-muted-foreground">Trigger a scan for a random student</p>
                 </div>
-                <Button onClick={handleScan} disabled={!isDevUnlocked}>Simulate Scan</Button>
+                <Button onClick={handleScan} disabled={!isAdminUnlocked}>Simulate Scan</Button>
             </div>
             <div className="flex items-center justify-between p-4 border rounded-lg">
                 <div>
                     <h3 className="font-semibold">Reset Daily Data</h3>
                     <p className="text-sm text-muted-foreground">Reset all students to `absent` for today</p>
                 </div>
-                <Button variant="secondary" onClick={() => handleRequest('reset-daily')} disabled={!isDevUnlocked}>Reset Data</Button>
+                <Button variant="secondary" onClick={() => handleRequest('reset-daily')} disabled={!isAdminUnlocked}>Reset Data</Button>
             </div>
              <div className="flex items-center justify-between p-4 border border-destructive/50 rounded-lg">
                 <div>
@@ -245,19 +245,19 @@ function DebugActions({ onUnlockRequest }: { onUnlockRequest: () => void }) {
             </AlertDialogFooter>
         </AlertDialogContent>
     </AlertDialog>
-     <RolePasswordDialog
-        role="dev"
-        open={authDialogOpen}
-        onOpenChange={(isOpen) => {
-          if (!isOpen) {
-            setAuthDialogOpen(false);
-            setActionToConfirm(null);
-          }
-        }}
-        onSuccess={handleAuthorizedAction}
-        title="Developer Authorization Required"
-        description="This is a highly destructive action, Please enter the developer password to confirm"
-      />
+      <RolePasswordDialog
+         role="admin"
+         open={authDialogOpen}
+         onOpenChange={(isOpen) => {
+           if (!isOpen) {
+             setAuthDialogOpen(false);
+             setActionToConfirm(null);
+           }
+         }}
+         onSuccess={handleAuthorizedAction}
+         title="Admin Authorization Required"
+         description="This is a highly destructive action, Please enter the Admin password to confirm"
+       />
     </>
   );
 }
@@ -265,32 +265,32 @@ function DebugActions({ onUnlockRequest }: { onUnlockRequest: () => void }) {
 
 // Global handler clears filters on tab change; no per-tab cleanup here.
 
-export function DevTab() {
+export function AdminToolsTab() {
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
-  const { isDevUnlocked, unlockDevMode, lockDevMode } = useAuthStore();
+  const { isAdminUnlocked, unlockAdminMode, lockAdminMode } = useAuthStore();
   const { addLog } = useLogStore();
   const { addActionLog } = useActionLogStore();
   const { toast } = useToast();
 
   const handleUnlockRequest = () => {
-    if (isDevUnlocked) {
-      lockDevMode();
-      addActionLog("[Dev] Locked developer mode");
-      toast({ title: "Developer Mode Locked", description: "Sensitive actions are now disabled" });
+    if (isAdminUnlocked) {
+      lockAdminMode();
+      addActionLog("[Admin] Locked admin mode");
+      toast({ title: "Admin Mode Locked", description: "Sensitive actions are now disabled" });
     } else {
       setIsAuthDialogOpen(true);
     }
   }
 
   const handleUnlockAttempt = async (password: string) => {
-    const success = await unlockDevMode(password);
+    const success = await unlockAdminMode(password);
     if(success) {
-      addActionLog("[Dev] Unlocked developer mode");
-      toast({ title: "Developer Mode Unlocked", description: "Sensitive actions are now enabled" });
+      addActionLog("[Admin] Unlocked admin mode");
+      toast({ title: "Admin Mode Unlocked", description: "Sensitive actions are now enabled" });
       setIsAuthDialogOpen(false);
     } else {
-      addLog("Failed dev authorization attempt.");
-      toast({ variant: "destructive", title: "Authorization Failed", description: "Incorrect developer password" });
+      addLog("Failed admin authorization attempt.");
+      toast({ variant: "destructive", title: "Authorization Failed", description: "Incorrect Admin password" });
       return false;
     }
     return true;
@@ -308,26 +308,26 @@ export function DevTab() {
       </div>
 
       <RolePasswordDialog
-        role="dev"
+        role="admin"
         open={isAuthDialogOpen}
         onOpenChange={setIsAuthDialogOpen}
         onSuccess={async (password) => {
           if (password) {
-            const success = await unlockDevMode(password);
+            const success = await unlockAdminMode(password);
             if (success) {
-              addActionLog("[Dev] Unlocked developer mode");
-              toast({ title: "Developer Mode Unlocked", description: "Sensitive actions are now enabled" });
+              addActionLog("[Admin] Unlocked admin mode");
+              toast({ title: "Admin Mode Unlocked", description: "Sensitive actions are now enabled" });
               setIsAuthDialogOpen(false);
               return true;
             } else {
-              addLog("Failed dev authorization attempt");
+              addLog("Failed admin authorization attempt");
               return false;
             }
           }
           return true;
         }}
-        title="Developer Authorization"
-        description="Enter the developer password to unlock sensitive controls"
+        title="Admin Authorization"
+        description="Enter the Admin password to unlock sensitive controls"
         isUnlockAttempt={true}
       />
     </>
