@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useUIStateStore } from "@/hooks/use-ui-state-store";
 import { Pie, PieChart, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, LineChart as RechartsLineChart, Line } from "recharts";
 import { Search, X, Calendar as CalendarIcon, FilterX, LineChart } from "lucide-react";
@@ -549,8 +550,16 @@ export function AttendanceHistoryTab() {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <AnimatePresence mode="wait" initial={false}>
         {showLineGraph ? (
+          <motion.div
+            key="trend"
+            className="grid grid-cols-1 lg:grid-cols-2 gap-4"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+          >
           <Card className="glassmorphic glowing-border col-span-1 lg:col-span-2">
             <CardHeader>
               <CardTitle className="font-headline text-primary">Attendance Trend</CardTitle>
@@ -595,8 +604,16 @@ export function AttendanceHistoryTab() {
               </div>
             </CardContent>
           </Card>
+          </motion.div>
         ) : (
-          <>
+          <motion.div
+            key="breakdown"
+            className="grid grid-cols-1 lg:grid-cols-2 gap-4"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+          >
         <Card className="glassmorphic glowing-border">
           <CardHeader className="pb-2">
             <CardTitle className="font-headline text-primary">Attendance Breakdown</CardTitle>
@@ -675,9 +692,9 @@ export function AttendanceHistoryTab() {
               </div>
             </CardContent>
           </Card>
-          </>
+          </motion.div>
         )}
-      </div>
+      </AnimatePresence>
 
         <Card className="glassmorphic glowing-border">
           <CardHeader className="relative">
@@ -758,27 +775,29 @@ export function AttendanceHistoryTab() {
                       {/* Choose UI: if we know the month has data, always show the calendar first.
                           Otherwise show error skeleton, loading placeholder, or no-data message. */}
                       {monthHasData === true ? (
-                        <Calendar
-                          mode="single"
-                          month={displayedMonth}
-                          onMonthChange={(m) => setDisplayedMonth(m)}
-                          selected={selectedDate}
-                          onSelect={(date) => setSelectedDate(date)}
-                          classNames={{ nav: 'hidden', caption: 'hidden' }}
-                          modifiers={calendarModifiers}
-                          modifiersClassNames={{ onTime: 'day-on-time', late: 'day-late', absent: 'day-absent' }}
-                          disabled={(date) => {
-                            const isOutOfRange = date > getServerToday() || date < new Date("2000-01-01");
-                            const day = date.getDay();
-                            const isWeekend = day === 0 || day === 6;
-                            return isOutOfRange || isWeekend;
-                          }}
-                          initialFocus
-                          weekStartsOn={1}
-                        />
+                        <div className="animate-in fade-in duration-200 [&_button]:transition-colors [&_button]:duration-200">
+                          <Calendar
+                            mode="single"
+                            month={displayedMonth}
+                            onMonthChange={(m) => setDisplayedMonth(m)}
+                            selected={selectedDate}
+                            onSelect={(date) => setSelectedDate(date)}
+                            classNames={{ nav: 'hidden', caption: 'hidden' }}
+                            modifiers={calendarModifiers}
+                            modifiersClassNames={{ onTime: 'day-on-time', late: 'day-late', absent: 'day-absent' }}
+                            disabled={(date) => {
+                              const isOutOfRange = date > getServerToday() || date < new Date("2000-01-01");
+                              const day = date.getDay();
+                              const isWeekend = day === 0 || day === 6;
+                              return isOutOfRange || isWeekend;
+                            }}
+                            initialFocus
+                            weekStartsOn={1}
+                          />
+                        </div>
                       ) : monthHasData === false ? (
                         // No data for this month: render a calendar-sized placeholder and overlay a message
-                        <div className="relative">
+                        <div className="relative animate-in fade-in duration-200">
                           <div className="min-w-[280px] min-h-[280px] p-3 rounded-md border border-border/40 bg-background"></div>
                           <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-muted-foreground">
                             <div className="text-lg font-semibold mb-2">No Data Available</div>
@@ -882,7 +901,7 @@ export function AttendanceHistoryTab() {
                                 const sid = getStudentId(student);
                                 const status = (student.status || 'unknown').toLowerCase();
                                 return (
-                                <TableRow key={sid ?? i} onClick={() => selectStudent(student)} className="cursor-pointer border-border/40 hover:bg-muted/60 transition-all">
+                                <TableRow key={sid ?? i} onClick={() => selectStudent(student)} className="cursor-pointer border-border/40 hover:bg-muted/60 transition-colors duration-200 ease-out">
                                   <TableCell className="font-medium">{student.name}</TableCell>
                                   <TableCell>{student.grade}</TableCell>
                                   <TableCell>{student.className}</TableCell>
