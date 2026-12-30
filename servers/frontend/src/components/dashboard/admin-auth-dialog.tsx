@@ -32,13 +32,13 @@ const formSchema = z.object({
   password: z.string().min(1, { message: "Password is required." }),
 });
 
-interface DevAuthDialogProps {
+interface AdminAuthDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess: (password: string) => void;
 }
 
-export function DevAuthDialog({ open, onOpenChange, onSuccess }: DevAuthDialogProps) {
+export function AdminAuthDialog({ open, onOpenChange, onSuccess }: AdminAuthDialogProps) {
   const [isPending, setIsPending] = useState(false);
   const { addLog } = useLogStore();
   const { toast } = useToast();
@@ -61,7 +61,7 @@ export function DevAuthDialog({ open, onOpenChange, onSuccess }: DevAuthDialogPr
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsPending(true);
     
-    const isValid = await validatePasswordAction('dev', values.password);
+    const isValid = await validatePasswordAction('admin', values.password);
 
     if (isValid) {
       try {
@@ -71,9 +71,9 @@ export function DevAuthDialog({ open, onOpenChange, onSuccess }: DevAuthDialogPr
         onOpenChange(false);
       }
     } else {
-      addLog('Failed dev authorization attempt.');
+      addLog('Failed admin authorization attempt.');
       // Show a short toast and close the dialog to let the parent show result popup
-      toast({ variant: 'destructive', title: 'Authorization Failed', description: 'Developer password incorrect.' });
+      toast({ variant: 'destructive', title: 'Authorization Failed', description: 'Admin password incorrect.' });
       onOpenChange(false);
     }
     setIsPending(false);
@@ -83,9 +83,9 @@ export function DevAuthDialog({ open, onOpenChange, onSuccess }: DevAuthDialogPr
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md glassmorphic glowing-border" hideCloseButton>
         <DialogHeader>
-          <DialogTitle className="font-headline text-primary">Developer Authorization</DialogTitle>
+          <DialogTitle className="font-headline text-primary">Admin Authorization</DialogTitle>
           <DialogDescription>
-            Please enter the Developer password to authorize this sensitive action
+            Please enter the Admin password to authorize this sensitive action
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -95,7 +95,7 @@ export function DevAuthDialog({ open, onOpenChange, onSuccess }: DevAuthDialogPr
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Developer Password</FormLabel>
+                  <FormLabel>Admin Password</FormLabel>
                   <FormControl>
                     <Input type="password" {...field} className="glassmorphic"/>
                   </FormControl>

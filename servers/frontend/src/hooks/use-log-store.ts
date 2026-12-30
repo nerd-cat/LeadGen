@@ -40,7 +40,7 @@ export const useLogStore = create<LogState>((set, get) => ({
   clearLogs: async () => {
     const { user } = useAuthStore.getState();
     set({ logs: [] });
-    // Only call clearAuthLogsAction when we have a valid role (admin/moderator/dev)
+    // Only call clearAuthLogsAction when we have a valid role (admin/moderator)
     if (user?.role) {
       await clearAuthLogsAction(user.role);
     }

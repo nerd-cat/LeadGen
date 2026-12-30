@@ -4,7 +4,7 @@
 import { useState, useEffect } from "react";
 import { useAuthStore } from "@/hooks/use-auth-store";
 import { Button } from "@/components/ui/button";
-import { LogIn, LogOut, Shield, Code, User, Settings, Loader2 } from "lucide-react";
+import { LogIn, LogOut, Shield, User, Settings, Loader2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,7 +26,6 @@ export function Authentication() {
   const { setActiveTab } = useUIStateStore();
   const [dialogRole, setDialogRole] = useState<Role | null>(null);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
-  const [showDevOption, setShowDevOption] = useState(false);
 
   useEffect(() => {
     initializeAuth();
@@ -48,13 +47,6 @@ export function Authentication() {
     setActiveTab('dashboard');
   };
 
-  const handleTriggerPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (e.altKey && e.shiftKey) {
-      setShowDevOption(true);
-    }
-  };
-
-
   if (!isInitialized) {
     return (
        <Button variant="outline" disabled>
@@ -67,9 +59,9 @@ export function Authentication() {
   if (!user) {
     return (
       <>
-        <DropdownMenu onOpenChange={(isOpen) => !isOpen && setShowDevOption(false)}>
+        <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" onPointerDown={handleTriggerPointerDown}>
+            <Button variant="outline">
               <LogIn className="mr-2 h-4 w-4" />
               Sign in
             </Button>
@@ -83,12 +75,6 @@ export function Authentication() {
                   <Shield className="mr-2 h-4 w-4 text-red-500" />
                   <span>Admin</span>
               </DropdownMenuItem>
-              {showDevOption && (
-                <DropdownMenuItem onClick={() => handleSignInRequest('dev')}>
-                    <Code className="mr-2 h-4 w-4 text-blue-500" />
-                    <span>Dev</span>
-                </DropdownMenuItem>
-              )}
           </DropdownMenuContent>
         </DropdownMenu>
         {dialogRole && (
@@ -108,7 +94,6 @@ export function Authentication() {
   const getRoleBadge = () => {
       if (user.role === 'admin') return <span className="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-red-500 ring-2 ring-background" title="Admin"></span>;
       if (user.role === 'moderator') return <span className="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-yellow-500 ring-2 ring-background" title="Moderator"></span>;
-      if (user.role === 'dev') return <span className="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-blue-500 ring-2 ring-background" title="Dev"></span>;
       return null;
   }
   

@@ -5,7 +5,7 @@ import { useLogStore } from './use-log-store';
 import { useActionLogStore } from './use-action-log-store';
 import { useUIStateStore } from './use-ui-state-store';
 
-export type Role = 'admin' | 'moderator' | 'dev';
+export type Role = 'admin' | 'moderator';
 
 interface User {
   role: Role;
@@ -15,13 +15,13 @@ interface User {
 interface AuthState {
   user: User | null;
   isInitialized: boolean;
-  isDevUnlocked: boolean; 
+  isAdminUnlocked: boolean; 
   initializeAuth: () => void;
   login: (role: Role, token?: string) => void;
   logout: () => void;
   changePasswordForRole: (role: Role, newPassword: string, authorizerRole: Role, authorizerPassword?: string) => Promise<void>;
-  unlockDevMode: (password: string) => Promise<boolean>; 
-  lockDevMode: () => void; 
+  unlockAdminMode: (password: string) => Promise<boolean>; 
+  lockAdminMode: () => void; 
 }
 
 const AUTH_SESSION_KEY = 'leadgen:auth';
@@ -56,7 +56,7 @@ function saveUserToSession(user: User | null) {
 export const useAuthStore = create<AuthState>((set, get) => ({
     user: null,
     isInitialized: false,
-    isDevUnlocked: false, // Default to locked
+    isAdminUnlocked: false, // Default to locked
     initializeAuth: () => {
         // Prevent re-initialization
         if (get().isInitialized) return;
@@ -93,8 +93,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             addLog(`User signed out from role: ${user.role}`);
         }
 
-        // Always lock dev mode on any logout
-        get().lockDevMode();
+        // Always lock admin mode on any logout
+        get().lockAdminMode();
         set({ user: null });
         saveUserToSession(null);
         setActiveTab('dashboard'); // Reset the active tab
@@ -103,15 +103,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         const passwordsToUpdate: Partial<Record<Role, string>> = { [role]: newPassword };
         await updatePasswordsAction(passwordsToUpdate as Record<Role, string>, authorizerRole, authorizerPassword);
     },
-    unlockDevMode: async (password) => {
-        const isValid = await validatePasswordAction('dev', password);
+    unlockAdminMode: async (password) => {
+        const isValid = await validatePasswordAction('admin', password);
         if (isValid) {
-            set({ isDevUnlocked: true });
+            set({ isAdminUnlocked: true });
             return true;
         }
         return false;
     },
-    lockDevMode: () => {
-        set({ isDevUnlocked: false });
+    lockAdminMode: () => {
+        set({ isAdminUnlocked: false });
     }
 }));
