@@ -75,6 +75,9 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 - `0266498` — removed redundant `glassmorphic` overrides from all Input/Textarea/SelectTrigger filter controls so `glass-control` applies consistently, and replaced the remaining opaque `bg-black/65`, `bg-background`, and `bg-card/95` tooltips/no-data/sticky table headers in `attendance-history-tab.tsx` with translucent `bg-glass` glass panels; verification: `bun run typecheck` and `bun run build` clean; next action: polish dialogs/overlays and report completion.
 - `f70e374` — switched dialog, alert dialog, sheet, menubar, checkbox, and switch surfaces to the `bg-glass` frosted-glass treatment; verification: `bun run typecheck` and `bun run build` clean; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
 
+### Strict design system and dark-theme contrast fix (current request)
+- `916b206` — added `src/design-system/tokens.ts` as the single typed source of truth for complete light and dark palettes (semantic colors, status hues, 16 surface recipes with hover/focus states, ambient gradients), `scripts/generate-design-system.ts` (`design-system` / `design-system:check` scripts), and generated `src/design-system/generated.css`; dark glass tint dialed back from washed-out gray to deep navy glass; verification: `bun run design-system:check` and `bun run typecheck` clean; next action: wire globals.css, tailwind config, and layout to the generated system.
+
 ## Permanent constraints
 - Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and RFC 9562 UUIDv7 `student_id` values.
 - Do not read, reuse, port, or reference legacy backend code. Do not reintroduce WebSockets/Socket.IO or numeric student IDs.
