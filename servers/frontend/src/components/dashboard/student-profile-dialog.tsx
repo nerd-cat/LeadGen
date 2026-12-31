@@ -571,7 +571,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
   const [fetchError, setFetchError] = useState<boolean>(false);
   const fetchTimerRef = useRef<number | null>(null);
   // Trend (line chart) state + cache
-  const [showTrend, setShowTrend] = useState<boolean>(true);
+  const [showTrend, setShowTrend] = useState<boolean>(false);
   const [trendLoading, setTrendLoading] = useState<boolean>(false);
   const [trendError, setTrendError] = useState<boolean>(false);
   const [attendanceTrend, setAttendanceTrend] = useState<any[] | null>(null);
@@ -1382,6 +1382,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
       if(!isOpen) {
         setIsClient(false);
         setIsEditing(false);
+        setShowTrend(false);
       }
       onOpenChange(isOpen);
   }
