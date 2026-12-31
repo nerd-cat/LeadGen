@@ -16,7 +16,8 @@ import type { Student, AttendanceStatus, PrefectRole } from "@/lib/types";
 import { Mail, Phone, GraduationCap, Trash2, Loader2, Save, Pencil, UserCheck, Clock, UserX, Edit, Download, FileText, Fingerprint, File as FileIcon, ChevronLeft, ChevronRight, TrendingUp, Calendar as CalendarIcon } from "lucide-react";
 import WhatsAppIcon from "@/icons/WhatsAppIcon";
 import MiniTrendChart from "@/components/ui/mini-trend-chart";
-import { useMemo, useState, useEffect, useRef } from "react";
+import { useMemo, useState, useEffect, useRef, type ReactNode } from "react";
+import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { clientLog } from "@/lib/client-logger";
 import {
   AlertDialog,
@@ -51,6 +52,29 @@ import { downloadStudentAttendanceSummaryAsCsvAction, downloadStudentAttendanceS
 import { useActionLogStore } from "@/hooks/use-action-log-store";
 import { useAuthStore } from "@/hooks/use-auth-store";
 import { RolePasswordDialog } from "./role-password-dialog";
+
+const chartStateVariants: Variants = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  exit: { opacity: 0 },
+};
+
+const chartStateTransition = { duration: 0.22, ease: [0.4, 0, 0.2, 1] as const };
+
+function ChartState({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <motion.div
+      variants={chartStateVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      transition={chartStateTransition}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
 
 interface StudentProfileDialogProps {
   student: Student | null;
@@ -1363,6 +1387,9 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
   }
 
   const trendPoints = Array.isArray(attendanceTrend) ? attendanceTrend : [];
+  // Keep a single skeleton key while either history or trend is loading so the
+  // pulse continues uninterrupted until the profile data is ready to reveal.
+  const isLoadingChart = studentMonthlyHistory === null || (showTrend && (trendLoading || attendanceTrend === null));
   const noDataView = (
     <div className="w-full h-full flex items-center justify-center">
       <div className="w-full h-full p-3 rounded-md text-center text-muted-foreground flex flex-col items-center justify-center">
@@ -1496,45 +1523,43 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
                           />
 
                           <div className="w-full h-[250px] mt-2">
-                            {studentMonthlyHistory === null ? (
-                              <div className="w-full h-full flex items-center justify-center">
-                                <Skeleton className="h-full w-full" />
-                              </div>
-                            ) : (monthHasAnyData === false) ? (
-                              noDataView
-                            ) : showTrend ? (
-                              trendLoading || attendanceTrend === null ? (
-                                <Skeleton className="h-full w-full" />
-                              ) : trendPoints.length > 0 ? (
-                                <div className="w-full h-full">
+                            <AnimatePresence mode="wait" initial={false}>
+                              {isLoadingChart ? (
+                                <ChartState key="loading-skeleton" className="w-full h-full flex items-center justify-center">
+                                  <Skeleton className="h-full w-full" />
+                                </ChartState>
+                              ) : (monthHasAnyData === false) || (showTrend && trendPoints.length === 0) ? (
+                                <ChartState key="no-data" className="w-full h-full">
+                                  {noDataView}
+                                </ChartState>
+                              ) : showTrend ? (
+                                <ChartState key="trend-chart" className="w-full h-full">
                                   <MiniTrendChart points={trendPoints} statusColors={statusColors} />
-                                </div>
+                                </ChartState>
                               ) : (
-                                noDataView
-                              )
-                            ) : (
-                              <div className="w-full h-[250px] flex items-center justify-center px-2">
-                                <div className="flex justify-center w-full max-w-[500px]">
-                                  <Calendar
-                                    mode="single"
-                                    month={displayedMonth}
-                                    onMonthChange={(m) => setDisplayedMonth(m)}
-                                    selected={getServerToday()}
-                                    classNames={{ caption: 'hidden', caption_label: 'hidden', nav: 'hidden', table: 'w-full', head_cell: 'w-full h-8 text-muted-foreground font-normal text-sm', cell: 'w-full h-8' }}
-                                    disabled={(date) => {
-                                      const isOutOfRange = date > getServerToday() || date < new Date("2000-01-01");
-                                      const day = date.getDay();
-                                      const isWeekend = day === 0 || day === 6;
-                                      return isOutOfRange || isWeekend;
-                                    }}
-                                    modifiers={modifiers}
-                                    modifiersClassNames={modifiersClassNames}
-                                    className="w-full p-0"
-                                    weekStartsOn={1}
-                                  />
-                                </div>
-                              </div>
-                            )}
+                                <ChartState key="calendar" className="w-full h-[250px] flex items-center justify-center px-2">
+                                  <div className="flex justify-center w-full max-w-[500px]">
+                                    <Calendar
+                                      mode="single"
+                                      month={displayedMonth}
+                                      onMonthChange={(m) => setDisplayedMonth(m)}
+                                      selected={getServerToday()}
+                                      classNames={{ caption: 'hidden', caption_label: 'hidden', nav: 'hidden', table: 'w-full', head_cell: 'w-full h-8 text-muted-foreground font-normal text-sm', cell: 'w-full h-8' }}
+                                      disabled={(date) => {
+                                        const isOutOfRange = date > getServerToday() || date < new Date("2000-01-01");
+                                        const day = date.getDay();
+                                        const isWeekend = day === 0 || day === 6;
+                                        return isOutOfRange || isWeekend;
+                                      }}
+                                      modifiers={modifiers}
+                                      modifiersClassNames={modifiersClassNames}
+                                      className="w-full p-0"
+                                      weekStartsOn={1}
+                                    />
+                                  </div>
+                                </ChartState>
+                              )}
+                            </AnimatePresence>
                           </div>
                         </div>
                        ) : (

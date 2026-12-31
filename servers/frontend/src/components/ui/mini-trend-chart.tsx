@@ -128,7 +128,6 @@ export default function MiniTrendChart({ points, statusColors }: { points: Point
               strokeWidth={2}
               connectNulls={false}
               isAnimationActive={true}
-              animationBegin={300}
               animationDuration={650}
               animationEasing="ease-out"
               dot={(props: any) => {
@@ -152,7 +151,6 @@ export default function MiniTrendChart({ points, statusColors }: { points: Point
               stroke="none"
               connectNulls={false}
               isAnimationActive={true}
-              animationBegin={300}
               animationDuration={650}
               animationEasing="ease-out"
               legendType="none"
