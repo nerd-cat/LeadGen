@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "design-system": "bun run scripts/generate-design-system.ts",
+    "design-system:check": "bun run scripts/generate-design-system.ts --check"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.3.4",
