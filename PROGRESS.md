@@ -53,7 +53,8 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 - `92ae24d` — renamed `dev-tab.tsx` to `admin-tools-tab.tsx` (`DevTab` → `AdminToolsTab`), renamed DevLocker/unlock labels and action-log tags to Admin, and switched authorization dialogs to `role="admin"`; verification: `uv run mypy .` (25 files clean), `bun run typecheck`, `bun run build`, local-DB TestClient auth smoke (`admin`/`dev` and `moderator`/`moderator` succeed, `dev` role rejected), and grep confirmed no remaining role-name `dev` references; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
 
 ### Student profile line graph animation (current request)
-- `afd3032` — enabled Recharts animation (650ms `ease-out`, matching the history tab trend) on the student profile arrival line and absent-marker line in `mini-trend-chart.tsx`; verification: `bun run typecheck` and `bun run build` clean; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
+- `afd3032` — enabled Recharts animation (650ms `ease-out`, matching the history tab trend) on the student profile arrival line and absent-marker line in `mini-trend-chart.tsx`; verification: `bun run typecheck` and `bun run build` clean; next action: delay animation until the profile dialog finishes rendering.
+- `85b6afd` — added `animationBegin={300}` to both profile trend lines so the line draws after the dialog's 200ms entrance and profile content render settle; verification: `bun run typecheck` and `bun run build` clean; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
 
 ## Permanent constraints
 - Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and RFC 9562 UUIDv7 `student_id` values.
