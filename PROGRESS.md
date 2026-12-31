@@ -69,6 +69,9 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 - `0ab8723` — made filter boxes glassy/translucent across shared UI primitives (`input`, `select` trigger/content, `textarea`, outline `button`, `popover`, `dropdown-menu`, `tooltip`): semi-transparent `bg-background/45` or `bg-popover/75`, `backdrop-blur`, and soft border/shadow; verification: `cd servers/frontend && bun run typecheck` clean; next action: make the tab-bar and range sliders translucent to complete the glass look.
 - `786fdfb` — made the tab-bar slider (`tabs.tsx`: `bg-muted/40` track + `bg-background/55` animated indicator) and Radix range slider (`slider.tsx`: translucent track/range/thumb with backdrop blur) glassy; verification: `cd servers/frontend && bun run typecheck` and `bun run build` clean; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
 
+### Modern translucent UI refresh (current request)
+- `527f03b` — introduced a `--glass` theme token and `glass-control` utility, lightened dark-mode surface/border tokens and reduced card tint (`bg-card/45`), added layered radial ambient gradients to the page background, and made dialogs/alert dialogs/sheets/overlays, chart tooltips, table footer, switches, and checkboxes lighter and translucent; verification: `bun run typecheck` and `bun run build` clean; next action: lighten filter inputs/selects/popovers/menus and sliders/tab bar with the new glass token.
+
 ## Permanent constraints
 - Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and RFC 9562 UUIDv7 `student_id` values.
 - Do not read, reuse, port, or reference legacy backend code. Do not reintroduce WebSockets/Socket.IO or numeric student IDs.
