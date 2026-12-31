@@ -71,6 +71,7 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 
 ### Modern translucent UI refresh (current request)
 - `527f03b` — introduced a `--glass` theme token and `glass-control` utility, lightened dark-mode surface/border tokens and reduced card tint (`bg-card/45`), added layered radial ambient gradients to the page background, and made dialogs/alert dialogs/sheets/overlays, chart tooltips, table footer, switches, and checkboxes lighter and translucent; verification: `bun run typecheck` and `bun run build` clean; next action: lighten filter inputs/selects/popovers/menus and sliders/tab bar with the new glass token.
+- `7b638c6` — applied `glass-control` (`border-white/15 bg-glass/20 backdrop-blur-xl`) to inputs, selects, textareas, outline buttons, and replaced dark `bg-popover/75` menus/tooltips with `bg-glass/30 backdrop-blur-2xl`; lightened slider track/thumb, tab-bar track/indicator, alerts, toasts, progress, skeletons, badges, and avatars; verification: `bun run typecheck` and `bun run build` clean; next action: review component-level overrides and visually verify the whole UI.
 
 ## Permanent constraints
 - Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and RFC 9562 UUIDv7 `student_id` values.
