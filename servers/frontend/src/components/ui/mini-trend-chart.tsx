@@ -127,7 +127,9 @@ export default function MiniTrendChart({ points, statusColors }: { points: Point
               stroke="hsl(var(--primary))"
               strokeWidth={2}
               connectNulls={false}
-              isAnimationActive={false}
+              isAnimationActive={true}
+              animationDuration={650}
+              animationEasing="ease-out"
               dot={(props: any) => {
                 const p = props.payload as (typeof plotted)[number];
                 return (
@@ -148,7 +150,9 @@ export default function MiniTrendChart({ points, statusColors }: { points: Point
               dataKey="absent_plot"
               stroke="none"
               connectNulls={false}
-              isAnimationActive={false}
+              isAnimationActive={true}
+              animationDuration={650}
+              animationEasing="ease-out"
               legendType="none"
               tooltipType="none"
               dot={(props: any) => {
