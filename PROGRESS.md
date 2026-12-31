@@ -59,6 +59,9 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 - `2e043e1` — set `showTrend` initial state to `false` and reset it on dialog close so the attendance calendar renders by default on each profile open (line graph still available via the toggle); verification: `bun run typecheck` and `bun run build` clean; next action: make the profile line animation one continuous left-to-right sweep.
 - `998c7ef` — replaced Recharts' per-subpath stroke-dash animation (`connectNulls={false}` split the line at absent days) with a Framer Motion 650ms `inset(0% 100% 0% 0%)` → `inset(0% 0% 0% 0%)` clip reveal keyed on plotted data, so the whole line and markers sweep left-to-right as one continuous animation after the skeleton fade-out; verification: `bun run typecheck`, `bun run build`, and `mixComplex` inset interpolation smoke (`inset(0% 50% 0% 0%)` at t=0.5) clean; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
 
+### Dashboard status tile scale (current request)
+- `67d0587` — reduced `stats-cards.tsx` growth for On Time/Late/Absent tiles from `hover:scale-105`/`scale-110` to `hover:scale-[1.02]`/`scale-[1.03]` with mutually exclusive classes so a selected tile never grows further on hover or overlaps neighbors across the `gap-4` grid; total card hover likewise reduced to `1.02`; verification: `bun run typecheck` and `bun run build` clean; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
+
 ## Permanent constraints
 - Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and RFC 9562 UUIDv7 `student_id` values.
 - Do not read, reuse, port, or reference legacy backend code. Do not reintroduce WebSockets/Socket.IO or numeric student IDs.
