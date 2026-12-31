@@ -62,6 +62,9 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 ### Dashboard status tile scale (current request)
 - `67d0587` — reduced `stats-cards.tsx` growth for On Time/Late/Absent tiles from `hover:scale-105`/`scale-110` to `hover:scale-[1.02]`/`scale-[1.03]` with mutually exclusive classes so a selected tile never grows further on hover or overlaps neighbors across the `gap-4` grid; total card hover likewise reduced to `1.02`; verification: `bun run typecheck` and `bun run build` clean; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
 
+### Tab bar animated slider (current request)
+- `4fbb830` — turned the shared tab bar trigger indicator into an animated slider in `servers/frontend/src/components/ui/tabs.tsx` by tracking active tab value via Tabs context and rendering a single `motion.div` (`layoutId="active-tab-indicator"`) only for the active trigger; verification: `cd servers/frontend && bun run typecheck` clean; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
+
 ## Permanent constraints
 - Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and RFC 9562 UUIDv7 `student_id` values.
 - Do not read, reuse, port, or reference legacy backend code. Do not reintroduce WebSockets/Socket.IO or numeric student IDs.
