@@ -56,8 +56,9 @@ export function StatsCards() {
   const getCardClasses = (status: AttendanceStatus) => {
     const isSelected = statusFilter === status;
     return cn(
-      "glassmorphic glowing-border cursor-pointer transition-all duration-300 hover:scale-105",
-      isSelected && "scale-110 ring-2 ring-primary",
+      "glassmorphic glowing-border cursor-pointer transition-all duration-300",
+      // Subtle lift so selected/hovered tiles never overlap their neighbors
+      isSelected ? "scale-[1.03] ring-2 ring-primary" : "hover:scale-[1.02]",
       statusFilter !== null && !isSelected && "opacity-60 hover:opacity-100"
     );
   };
@@ -65,8 +66,9 @@ export function StatsCards() {
   const getTotalCardClasses = () => {
     const isSelected = statusFilter === null;
     return cn(
-      "glassmorphic glowing-border cursor-pointer transition-all duration-300 hover:scale-105",
-       // Never scale, but show ring if it's the "active" filter clearer
+      "glassmorphic glowing-border cursor-pointer transition-all duration-300",
+      // Never grow when active, but show ring if it's the "active" filter clearer
+      !isSelected && "hover:scale-[1.02]",
       isSelected && "ring-2 ring-primary",
       statusFilter !== null && !isSelected && "opacity-60 hover:opacity-100"
     )
