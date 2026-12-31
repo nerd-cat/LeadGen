@@ -52,6 +52,9 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 - `acb1446` — mapped former dev checks to the new `admin` role across `page.tsx`, `dashboard-layout.tsx`, `password-management.tsx`, `backup-management.tsx`, `add-student-form.tsx`, `student-profile-dialog.tsx`, `manage-prefects-tab.tsx`, and `README.md`; removed old admin-only tab/actions and admin/dev password split; verification: `bun run typecheck` and `bun run build` clean; next action: commit relabeled admin tools tab.
 - `92ae24d` — renamed `dev-tab.tsx` to `admin-tools-tab.tsx` (`DevTab` → `AdminToolsTab`), renamed DevLocker/unlock labels and action-log tags to Admin, and switched authorization dialogs to `role="admin"`; verification: `uv run mypy .` (25 files clean), `bun run typecheck`, `bun run build`, local-DB TestClient auth smoke (`admin`/`dev` and `moderator`/`moderator` succeed, `dev` role rejected), and grep confirmed no remaining role-name `dev` references; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
 
+### Student profile line graph animation (current request)
+- `afd3032` — enabled Recharts animation (650ms `ease-out`, matching the history tab trend) on the student profile arrival line and absent-marker line in `mini-trend-chart.tsx`; verification: `bun run typecheck` and `bun run build` clean; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
+
 ## Permanent constraints
 - Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and RFC 9562 UUIDv7 `student_id` values.
 - Do not read, reuse, port, or reference legacy backend code. Do not reintroduce WebSockets/Socket.IO or numeric student IDs.
