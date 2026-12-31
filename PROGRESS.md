@@ -67,6 +67,7 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 
 ### Glass look for filter boxes and sliders (current request)
 - `0ab8723` — made filter boxes glassy/translucent across shared UI primitives (`input`, `select` trigger/content, `textarea`, outline `button`, `popover`, `dropdown-menu`, `tooltip`): semi-transparent `bg-background/45` or `bg-popover/75`, `backdrop-blur`, and soft border/shadow; verification: `cd servers/frontend && bun run typecheck` clean; next action: make the tab-bar and range sliders translucent to complete the glass look.
+- `786fdfb` — made the tab-bar slider (`tabs.tsx`: `bg-muted/40` track + `bg-background/55` animated indicator) and Radix range slider (`slider.tsx`: translucent track/range/thumb with backdrop blur) glassy; verification: `cd servers/frontend && bun run typecheck` and `bun run build` clean; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
 
 ## Permanent constraints
 - Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and RFC 9562 UUIDv7 `student_id` values.
