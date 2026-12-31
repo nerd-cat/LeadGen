@@ -144,7 +144,7 @@ export function RolePasswordDialog({ role, open, onOpenChange, onSuccess, title,
                 <FormItem>
                   <FormLabel>Password</FormLabel>
                   <FormControl>
-                    <Input type="password" {...field} className="glassmorphic"/>
+                    <Input type="password" {...field}/>
                   </FormControl>
                   <FormMessage />
                 </FormItem>

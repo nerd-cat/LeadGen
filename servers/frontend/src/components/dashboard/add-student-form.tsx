@@ -192,7 +192,7 @@ export function AddStudentForm({ open, onOpenChange }: AddStudentFormProps) {
                     <FormItem>
                       <FormLabel>Full Name</FormLabel>
                       <FormControl>
-                        <Input placeholder="Jaxon Ryker" {...field} className="glassmorphic"/>
+                        <Input placeholder="Jaxon Ryker" {...field}/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -207,7 +207,7 @@ export function AddStudentForm({ open, onOpenChange }: AddStudentFormProps) {
                           <FormLabel>Grade</FormLabel>
                           <Select onValueChange={(value) => field.onChange(Number(value))} value={String(field.value)}>
                             <FormControl>
-                              <SelectTrigger className="glassmorphic">
+                              <SelectTrigger>
                                 <SelectValue placeholder="Select a grade" />
                               </SelectTrigger>
                             </FormControl>
@@ -229,7 +229,7 @@ export function AddStudentForm({ open, onOpenChange }: AddStudentFormProps) {
                         <FormLabel>Class</FormLabel>
                          <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
-                              <SelectTrigger className="glassmorphic">
+                              <SelectTrigger>
                                 <SelectValue placeholder="Select a class" />
                               </SelectTrigger>
                             </FormControl>
@@ -252,7 +252,7 @@ export function AddStudentForm({ open, onOpenChange }: AddStudentFormProps) {
                       <FormLabel>Prefect Role</FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
-                          <SelectTrigger className="glassmorphic">
+                          <SelectTrigger>
                             <SelectValue placeholder="Select a role" />
                           </SelectTrigger>
                         </FormControl>
@@ -274,7 +274,7 @@ export function AddStudentForm({ open, onOpenChange }: AddStudentFormProps) {
                     <FormItem>
                       <FormLabel>Phone</FormLabel>
                       <FormControl>
-                        <Input placeholder="xxx xxx xxxx" {...field} className="glassmorphic"/>
+                        <Input placeholder="xxx xxx xxxx" {...field}/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -287,7 +287,7 @@ export function AddStudentForm({ open, onOpenChange }: AddStudentFormProps) {
                     <FormItem>
                       <FormLabel>WhatsApp (Optional)</FormLabel>
                       <FormControl>
-                        <Input placeholder="WhatsApp number (optional)" {...field} className="glassmorphic"/>
+                        <Input placeholder="WhatsApp number (optional)" {...field}/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -300,7 +300,7 @@ export function AddStudentForm({ open, onOpenChange }: AddStudentFormProps) {
                     <FormItem>
                       <FormLabel>Email (Optional)</FormLabel>
                       <FormControl>
-                        <Input placeholder="example@example.com" {...field} className="glassmorphic"/>
+                        <Input placeholder="example@example.com" {...field}/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -311,16 +311,16 @@ export function AddStudentForm({ open, onOpenChange }: AddStudentFormProps) {
                       <FormLabel>Fingerprint IDs (Editable)</FormLabel>
                       <div className="grid grid-cols-2 gap-4">
                           <FormField control={form.control} name="fingerprint1" render={({ field }) => (
-                              <FormItem><FormControl><Input {...field} className="glassmorphic" /></FormControl><FormMessage /></FormItem>
+                              <FormItem><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                           )} />
                           <FormField control={form.control} name="fingerprint2" render={({ field }) => (
-                              <FormItem><FormControl><Input {...field} className="glassmorphic" /></FormControl><FormMessage /></FormItem>
+                              <FormItem><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                           )} />
                           <FormField control={form.control} name="fingerprint3" render={({ field }) => (
-                              <FormItem><FormControl><Input {...field} className="glassmorphic" /></FormControl><FormMessage /></FormItem>
+                              <FormItem><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                           )} />
                           <FormField control={form.control} name="fingerprint4" render={({ field }) => (
-                              <FormItem><FormControl><Input {...field} className="glassmorphic" /></FormControl><FormMessage /></FormItem>
+                              <FormItem><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                           )} />
                       </div>
                   </div>
@@ -332,7 +332,7 @@ export function AddStudentForm({ open, onOpenChange }: AddStudentFormProps) {
                     <FormItem>
                       <FormLabel>Special Roles (Optional)</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Hall monitor" {...field} className="glassmorphic"/>
+                        <Textarea placeholder="Hall monitor" {...field}/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -345,7 +345,7 @@ export function AddStudentForm({ open, onOpenChange }: AddStudentFormProps) {
                     <FormItem>
                       <FormLabel>Notes (Optional)</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Any relevant notes about the student..." {...field} className="glassmorphic"/>
+                        <Textarea placeholder="Any relevant notes about the student..." {...field}/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>

@@ -371,7 +371,7 @@ export function ManualAttendanceTab() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search by name, phone, WhatsApp or email"
-                className="pl-9 pr-9 glassmorphic"
+                className="pl-9 pr-9"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -391,7 +391,7 @@ export function ManualAttendanceTab() {
                 <Button
                   variant={"outline"}
                   className={cn(
-                    "w-full sm:w-auto justify-start text-left font-normal glassmorphic",
+                    "w-full sm:w-auto justify-start text-left font-normal",
                     !selectedDate && "text-muted-foreground"
                   )}
                 >
@@ -421,7 +421,7 @@ export function ManualAttendanceTab() {
               </PopoverContent>
             </Popover>
             <Select value={statusFilter || 'all'} onValueChange={setStatusFilter}>
-              <SelectTrigger className="glassmorphic w-full sm:w-[160px]">
+              <SelectTrigger className="w-full sm:w-[160px]">
                 <SelectValue placeholder="Filter by status" />
               </SelectTrigger>
               <SelectContent>
@@ -432,7 +432,7 @@ export function ManualAttendanceTab() {
               </SelectContent>
             </Select>
              <Select value={gradeFilter} onValueChange={setGradeFilter}>
-              <SelectTrigger className="glassmorphic w-full sm:w-[140px]">
+              <SelectTrigger className="w-full sm:w-[140px]">
                 <SelectValue placeholder="Filter by grade" />
               </SelectTrigger>
               <SelectContent>
@@ -443,7 +443,7 @@ export function ManualAttendanceTab() {
               </SelectContent>
             </Select>
             <Select value={classFilter} onValueChange={setClassFilter}>
-              <SelectTrigger className="glassmorphic w-full sm:w-[140px]">
+              <SelectTrigger className="w-full sm:w-[140px]">
                 <SelectValue placeholder="Filter by class" />
               </SelectTrigger>
               <SelectContent>
@@ -454,7 +454,7 @@ export function ManualAttendanceTab() {
               </SelectContent>
             </Select>
              <Select value={roleFilter} onValueChange={setRoleFilter}>
-                <SelectTrigger className="glassmorphic w-full sm:w-[180px]">
+                <SelectTrigger className="w-full sm:w-[180px]">
                     <SelectValue placeholder="Filter by role" />
                 </SelectTrigger>
                 <SelectContent>
@@ -551,7 +551,7 @@ export function ManualAttendanceTab() {
                               value={displayStatus as unknown as string}
                               onValueChange={(newStatus: AttendanceStatus | 'null') => handleStatusChange(sid, newStatus)}
                             >
-                              <SelectTrigger className="w-[120px] glassmorphic">
+                              <SelectTrigger className="w-[120px]">
                                 <SelectValue placeholder="Set status" />
                               </SelectTrigger>
                               <SelectContent>

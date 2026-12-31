@@ -169,7 +169,7 @@ export function PasswordManagement({ onUnlockRequest }: { onUnlockRequest?: () =
                       <FormLabel className={cn(roleColors[role])}>{role.charAt(0).toUpperCase() + role.slice(1)} Password</FormLabel>
                       <div className="flex items-center gap-2">
                         <FormControl>
-                          <Input type="password" {...field} className="glassmorphic" disabled={isSaveDisabled()} />
+                          <Input type="password" {...field} disabled={isSaveDisabled()} />
                         </FormControl>
                         <Button type="button" size="icon" onClick={() => handleSaveClick(role)} disabled={isSaveDisabled()}>
                            {isPending === role ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}

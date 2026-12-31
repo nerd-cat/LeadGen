@@ -94,7 +94,7 @@ export function UploadAuthDialog({ role, open, onOpenChange, onSuccess }: Upload
                 <FormItem>
                   <FormLabel>Password</FormLabel>
                   <FormControl>
-                    <Input type="password" {...field} className="glassmorphic"/>
+                    <Input type="password" {...field}/>
                   </FormControl>
                   <FormMessage />
                 </FormItem>

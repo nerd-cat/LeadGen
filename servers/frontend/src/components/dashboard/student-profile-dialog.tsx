@@ -294,7 +294,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Full Name</FormLabel>
-                  <FormControl><Input {...field} className="glassmorphic" /></FormControl>
+                  <FormControl><Input {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -308,7 +308,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
                       name="fingerprint1"
                       render={({ field }) => (
                           <FormItem>
-                          <FormControl><Input placeholder="fp1" {...field} className="glassmorphic" /></FormControl>
+                          <FormControl><Input placeholder="fp1" {...field} /></FormControl>
                           <FormMessage />
                           </FormItem>
                       )}
@@ -318,7 +318,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
                       name="fingerprint2"
                       render={({ field }) => (
                           <FormItem>
-                          <FormControl><Input placeholder="fp2" {...field} className="glassmorphic" /></FormControl>
+                          <FormControl><Input placeholder="fp2" {...field} /></FormControl>
                           <FormMessage />
                           </FormItem>
                       )}
@@ -328,7 +328,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
                       name="fingerprint3"
                       render={({ field }) => (
                           <FormItem>
-                          <FormControl><Input placeholder="fp3" {...field} className="glassmorphic" /></FormControl>
+                          <FormControl><Input placeholder="fp3" {...field} /></FormControl>
                           <FormMessage />
                           </FormItem>
                       )}
@@ -338,7 +338,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
                       name="fingerprint4"
                       render={({ field }) => (
                           <FormItem>
-                          <FormControl><Input placeholder="fp4" {...field} className="glassmorphic" /></FormControl>
+                          <FormControl><Input placeholder="fp4" {...field} /></FormControl>
                           <FormMessage />
                           </FormItem>
                       )}
@@ -355,7 +355,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
                     <FormLabel>Grade</FormLabel>
                     <Select onValueChange={(value) => field.onChange(Number(value))} value={String(field.value)}>
                         <FormControl>
-                            <SelectTrigger className="glassmorphic">
+                            <SelectTrigger>
                             <SelectValue placeholder="Select a grade" />
                             </SelectTrigger>
                         </FormControl>
@@ -377,7 +377,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
                     <FormLabel>Class</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
-                            <SelectTrigger className="glassmorphic">
+                            <SelectTrigger>
                             <SelectValue placeholder="Select a class" />
                             </SelectTrigger>
                         </FormControl>
@@ -397,7 +397,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Bach</FormLabel>
-                    <FormControl><Input placeholder="Bach (optional)" {...field} className="glassmorphic" /></FormControl>
+                    <FormControl><Input placeholder="Bach (optional)" {...field} /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -411,7 +411,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
                       <FormLabel>Prefect Role</FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
-                            <SelectTrigger className="glassmorphic">
+                            <SelectTrigger>
                             <SelectValue placeholder="Select a role" />
                           </SelectTrigger>
                         </FormControl>
@@ -432,7 +432,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Phone</FormLabel>
-                          <FormControl><Input placeholder="xxx xxx xxxx" {...field} className="glassmorphic" /></FormControl>
+                          <FormControl><Input placeholder="xxx xxx xxxx" {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -443,7 +443,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>WhatsApp</FormLabel>
-                  <FormControl><Input placeholder="WhatsApp number (optional)" {...field} className="glassmorphic" /></FormControl>
+                  <FormControl><Input placeholder="WhatsApp number (optional)" {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -454,7 +454,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Email</FormLabel>
-                  <FormControl><Input placeholder="example@example.com" {...field} className="glassmorphic" /></FormControl>
+                  <FormControl><Input placeholder="example@example.com" {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -466,7 +466,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
                 <FormItem>
                   <FormLabel>Special Roles</FormLabel>
                     <FormControl>
-                    <Textarea placeholder="Hall monitor" {...field} className="glassmorphic" />
+                    <Textarea placeholder="Hall monitor" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -479,7 +479,7 @@ function EditStudentForm({ student, onFinished }: { student: Student, onFinished
                 <FormItem>
                   <FormLabel>Notes</FormLabel>
                     <FormControl>
-                    <Textarea placeholder="Any relevant notes about the student..." {...field} className="glassmorphic" />
+                    <Textarea placeholder="Any relevant notes about the student..." {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

@@ -97,7 +97,7 @@ export function AdminAuthDialog({ open, onOpenChange, onSuccess }: AdminAuthDial
                 <FormItem>
                   <FormLabel>Admin Password</FormLabel>
                   <FormControl>
-                    <Input type="password" {...field} className="glassmorphic"/>
+                    <Input type="password" {...field}/>
                   </FormControl>
                   <FormMessage />
                 </FormItem>

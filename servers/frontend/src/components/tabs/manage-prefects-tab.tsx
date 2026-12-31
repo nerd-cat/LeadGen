@@ -239,7 +239,7 @@ export function ManagePrefectsTab() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search by name, phone, WhatsApp or email"
-                className="pl-9 pr-9 glassmorphic"
+                className="pl-9 pr-9"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -255,7 +255,7 @@ export function ManagePrefectsTab() {
                 )}
                 </div>
                 <Select value={statusFilter || 'all'} onValueChange={setStatusFilter}>
-                <SelectTrigger className="glassmorphic w-full sm:w-[160px]">
+                <SelectTrigger className="w-full sm:w-[160px]">
                 <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -266,7 +266,7 @@ export function ManagePrefectsTab() {
                 </SelectContent>
                 </Select>
                 <Select value={gradeFilter} onValueChange={setGradeFilter}>
-              <SelectTrigger className="glassmorphic w-full sm:w-[140px]">
+              <SelectTrigger className="w-full sm:w-[140px]">
                 <SelectValue placeholder="Filter by grade" />
               </SelectTrigger>
               <SelectContent>
@@ -278,7 +278,7 @@ export function ManagePrefectsTab() {
             </Select>
 
             <Select value={classFilter} onValueChange={setClassFilter}>
-              <SelectTrigger className="glassmorphic w-full sm:w-[160px]">
+              <SelectTrigger className="w-full sm:w-[160px]">
                 <SelectValue placeholder="Filter by class" />
               </SelectTrigger>
               <SelectContent>
@@ -290,7 +290,7 @@ export function ManagePrefectsTab() {
             </Select>
 
             <Select value={roleFilter} onValueChange={setRoleFilter}>
-              <SelectTrigger className="glassmorphic w-full sm:w-[160px]">
+              <SelectTrigger className="w-full sm:w-[160px]">
                 <SelectValue placeholder="Filter by role" />
               </SelectTrigger>
               <SelectContent>

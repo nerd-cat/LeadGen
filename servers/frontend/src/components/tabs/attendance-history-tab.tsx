@@ -526,8 +526,8 @@ export function AttendanceHistoryTab() {
     const p = payload[0]?.payload || {};
     const total = (p.onTimeCount || 0) + (p.lateCount || 0) + (p.absentCount || 0);
     return (
-      <div className="rounded-lg border border-border/40 p-3 bg-black/65">
-        <div className="font-bold mb-1 text-base text-white">{label}</div>
+      <div className="rounded-lg border border-white/15 p-3 bg-glass/30 text-foreground shadow-2xl backdrop-blur-2xl">
+        <div className="font-bold mb-1 text-base text-foreground">{label}</div>
 
         <div className="flex justify-between items-center gap-4 py-1 text-sm">
           <div className="font-medium" style={{ color: COLORS['on time'] }}>On Time</div>
@@ -587,7 +587,7 @@ export function AttendanceHistoryTab() {
                       content={({ active, payload, label }) => {
                         if (active && payload && payload.length) {
                           return (
-                            <div className="rounded-lg border bg-background p-3 shadow-md glassmorphic">
+                            <div className="rounded-lg border border-white/15 p-3 bg-glass/30 shadow-2xl backdrop-blur-2xl">
                               <div className="text-xs text-muted-foreground mb-1">{label}</div>
                               <div className="space-y-1">
                                 {payload.map((entry: any, index: number) => (
@@ -735,7 +735,7 @@ export function AttendanceHistoryTab() {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                     placeholder="Search by name, phone, WhatsApp or email"
-                    className="pl-9 pr-9 glassmorphic"
+                    className="pl-9 pr-9"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     />
@@ -755,7 +755,7 @@ export function AttendanceHistoryTab() {
                     <Button
                         variant={"outline"}
                         className={cn(
-                        "w-full sm:w-[240px] justify-start text-left font-normal glassmorphic",
+                        "w-full sm:w-[240px] justify-start text-left font-normal",
                         !selectedDate && "text-muted-foreground"
                         )}
                     >
@@ -825,7 +825,7 @@ export function AttendanceHistoryTab() {
                               animate={{ opacity: 1 }}
                               exit={{ opacity: 0 }}
                               transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
-                              className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-muted-foreground rounded-md border border-border/40 bg-background"
+                              className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-muted-foreground rounded-md border border-white/10 bg-glass/15 backdrop-blur-xl"
                             >
                               <div className="text-lg font-semibold mb-2">No Data Available</div>
                               <div className="text-sm">There is no attendance data for this month</div>
@@ -848,7 +848,7 @@ export function AttendanceHistoryTab() {
                     </PopoverContent>
                 </Popover>
                 <Select value={statusFilter || 'all'} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="glassmorphic w-full sm:w-[160px]">
+                  <SelectTrigger className="w-full sm:w-[160px]">
                     <SelectValue placeholder="Filter by status" />
                   </SelectTrigger>
                   <SelectContent>
@@ -860,7 +860,7 @@ export function AttendanceHistoryTab() {
                 </Select>
 
                 <Select value={gradeFilter} onValueChange={setGradeFilter}>
-                <SelectTrigger className="glassmorphic w-full sm:w-[140px]">
+                <SelectTrigger className="w-full sm:w-[140px]">
                     <SelectValue placeholder="Filter by grade" />
                 </SelectTrigger>
                 <SelectContent>
@@ -871,7 +871,7 @@ export function AttendanceHistoryTab() {
                 </SelectContent>
                 </Select>
                 <Select value={classFilter} onValueChange={setClassFilter}>
-                <SelectTrigger className="glassmorphic w-full sm:w-[140px]">
+                <SelectTrigger className="w-full sm:w-[140px]">
                     <SelectValue placeholder="Filter by class" />
                 </SelectTrigger>
                 <SelectContent>
@@ -882,7 +882,7 @@ export function AttendanceHistoryTab() {
                 </SelectContent>
                 </Select>
                  <Select value={roleFilter} onValueChange={setRoleFilter}>
-                    <SelectTrigger className="glassmorphic w-full sm:w-[180px]">
+                    <SelectTrigger className="w-full sm:w-[180px]">
                         <SelectValue placeholder="Filter by role" />
                     </SelectTrigger>
                     <SelectContent>
@@ -922,7 +922,7 @@ export function AttendanceHistoryTab() {
                   <Skeleton className="h-full w-full" />
                 ) : (
                   <Table>
-                      <TableHeader className="sticky top-0 z-10 bg-card/95 backdrop-blur">
+                      <TableHeader className="sticky top-0 z-10 bg-glass/25 backdrop-blur-xl">
                           <TableRow className="hover:bg-transparent">
                               <TableHead>Name</TableHead>
                               <TableHead>Grade</TableHead>

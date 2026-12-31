@@ -115,7 +115,7 @@ export function ChangePasswordDialog({ role, open, onOpenChange }: ChangePasswor
                 <FormItem>
                   <FormLabel>Old Password</FormLabel>
                   <FormControl>
-                    <Input type="password" {...field} className="glassmorphic"/>
+                    <Input type="password" {...field}/>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -128,7 +128,7 @@ export function ChangePasswordDialog({ role, open, onOpenChange }: ChangePasswor
                 <FormItem>
                   <FormLabel>New Password</FormLabel>
                   <FormControl>
-                    <Input type="password" {...field} className="glassmorphic"/>
+                    <Input type="password" {...field}/>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -141,7 +141,7 @@ export function ChangePasswordDialog({ role, open, onOpenChange }: ChangePasswor
                 <FormItem>
                   <FormLabel>Confirm New Password</FormLabel>
                   <FormControl>
-                    <Input type="password" {...field} className="glassmorphic"/>
+                    <Input type="password" {...field}/>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
