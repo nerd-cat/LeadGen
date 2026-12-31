@@ -28,25 +28,25 @@ bun run design-system:check   # fail if globals.css is stale (run in CI / before
 
 | CSS variable | Meaning | Light | Dark |
 | --- | --- | --- | --- |
-| `--background` | Page/base background | `210 40% 98%` | `224 48% 5.5%` |
+| `--background` | Page/base background | `210 40% 96%` | `224 48% 5.5%` |
 | `--foreground` | Primary text | `222 47% 11%` | `210 25% 96%` |
 | `--card` | Card/base glass tint | `0 0% 100%` | `222 34% 12%` |
 | `--card-foreground` | Text on cards | `222 47% 11%` | `210 25% 96%` |
 | `--popover` | Menus, popovers, dialogs | `0 0% 100%` | `222 32% 13%` |
 | `--popover-foreground` | Text on menus | `222 47% 11%` | `210 25% 96%` |
-| `--glass` | Smoked-glass tint for controls, tracks, badges | `210 45% 94%` | `213 26% 22%` |
+| `--glass` | Smoked-glass tint for controls, tracks, badges | `210 45% 90%` | `213 26% 22%` |
 | `--primary` | Brand / interactive accent | `221.2 83.2% 53.3%` | `217.2 91.2% 62%` |
 | `--primary-foreground` | Text on primary | `210 40% 98%` | `210 25% 98%` |
-| `--secondary` | Secondary badges/buttons | `210 40% 95%` | `215 22% 15%` |
+| `--secondary` | Secondary badges/buttons | `210 40% 92%` | `215 22% 15%` |
 | `--secondary-foreground` | Text on secondary | `222 47% 11%` | `210 25% 96%` |
-| `--muted` | Subtle fills, skeleton, hover | `210 40% 95%` | `215 22% 15%` |
+| `--muted` | Subtle fills, skeleton, hover | `210 40% 92%` | `215 22% 15%` |
 | `--muted-foreground` | Secondary text | `215.4 16.3% 40%` | `215 15% 62%` |
-| `--accent` | Hover/selected accent fill | `210 40% 94%` | `215 22% 18%` |
+| `--accent` | Hover/selected accent fill | `210 40% 90%` | `215 22% 18%` |
 | `--accent-foreground` | Text on accent | `222 47% 11%` | `210 25% 96%` |
 | `--destructive` | Danger actions | `0 72% 51%` | `0 62% 42%` |
 | `--destructive-foreground` | Text on destructive | `210 40% 98%` | `210 25% 98%` |
-| `--border` | Default borders | `214 28% 85%` | `215 20% 22%` |
-| `--input` | Input borders | `214 28% 82%` | `215 20% 20%` |
+| `--border` | Default borders | `214 28% 80%` | `215 20% 22%` |
+| `--input` | Input borders | `214 28% 76%` | `215 20% 20%` |
 | `--ring` | Focus ring | `222 47% 20%` | `217.2 91.2% 62%` |
 | `--chart-1` | Primary chart series | `221.2 83.2% 53.3%` | `217.2 91.2% 62%` |
 | `--chart-2` | On-time series | `160.1 76.4% 36%` | `160.1 76.4% 42%` |

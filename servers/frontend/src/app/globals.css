@@ -42,25 +42,25 @@
 /* Generated from src/design-system/tokens.ts — do not edit by hand. */
 @layer base {
   :root {
-    --background: 210 40% 98%;
+    --background: 210 40% 96%;
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --glass: 210 45% 94%;
+    --glass: 210 45% 90%;
     --primary: 221.2 83.2% 53.3%;
     --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 95%;
+    --secondary: 210 40% 92%;
     --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 95%;
+    --muted: 210 40% 92%;
     --muted-foreground: 215.4 16.3% 40%;
-    --accent: 210 40% 94%;
+    --accent: 210 40% 90%;
     --accent-foreground: 222 47% 11%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 210 40% 98%;
-    --border: 214 28% 85%;
-    --input: 214 28% 82%;
+    --border: 214 28% 80%;
+    --input: 214 28% 76%;
     --ring: 222 47% 20%;
     --chart-1: 221.2 83.2% 53.3%;
     --chart-2: 160.1 76.4% 36%;
@@ -76,9 +76,9 @@
     --ambient-primary: 221.2 83.2% 53.3%;
     --ambient-secondary: 199 89% 55%;
     --radius: 0.5rem;
-    --ambient-from: hsl(210 40% 98%);
-    --ambient-via: hsl(210 50% 95%);
-    --ambient-to: hsl(214 60% 93%);
+    --ambient-from: hsl(210 40% 96%);
+    --ambient-via: hsl(210 50% 92%);
+    --ambient-to: hsl(214 60% 88%);
     --ambient-glow-primary-alpha: 0.12;
     --ambient-glow-secondary-alpha: 0.08;
     --surface-card-bg: hsl(var(--card) / 0.72);
