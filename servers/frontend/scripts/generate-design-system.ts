@@ -1,13 +1,13 @@
 /**
- * Generates `src/design-system/generated.css` from `src/design-system/tokens.ts`.
+ * Injects the generated light/dark theme CSS block into `src/app/globals.css`
+ * from `src/design-system/tokens.ts`.
  *
  * Usage:
- *   bun run scripts/generate-design-system.ts          # write generated.css
+ *   bun run scripts/generate-design-system.ts          # update globals.css block
  *   bun run scripts/generate-design-system.ts --check  # fail if out of date
  */
 
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import path from 'node:path';
+import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import {
   colorVariableNames,
@@ -18,7 +18,9 @@ import {
   type ThemeTokens,
 } from '../src/design-system/tokens';
 
-const outputPath = fileURLToPath(new URL('../src/design-system/generated.css', import.meta.url));
+const globalsPath = fileURLToPath(new URL('../src/app/globals.css', import.meta.url));
+const BEGIN = '/* BEGIN GENERATED DESIGN SYSTEM */';
+const END = '/* END GENERATED DESIGN SYSTEM */';
 const checkOnly = process.argv.includes('--check');
 
 function variableBlock(theme: ThemeTokens, selector: string): string {
@@ -92,12 +94,6 @@ function surfaceClassBlock(definition: SurfaceDefinition, className: string, rol
 
 function generate(): string {
   const sections: string[] = [
-    '/* ==========================================================================',
-    ' * GENERATED FILE — DO NOT EDIT BY HAND.',
-    ' * Source of truth: src/design-system/tokens.ts',
-    ' * Regenerate with: bun run design-system  (verify: bun run design-system:check)',
-    ' * ========================================================================== */',
-    '',
     '@layer base {',
     variableBlock(themes.light, ':root'),
     '',
@@ -158,16 +154,26 @@ function generate(): string {
   return sections.join('\n');
 }
 
-const css = generate();
+const generated = generate();
+const currentGlobals = await readFile(globalsPath, 'utf8');
+const beginIndex = currentGlobals.indexOf(BEGIN);
+const endIndex = currentGlobals.indexOf(END);
+if (beginIndex === -1 || endIndex === -1 || endIndex < beginIndex) {
+  console.error(`Missing ${BEGIN} / ${END} markers in src/app/globals.css`);
+  process.exit(1);
+}
+const updatedGlobals =
+  currentGlobals.slice(0, beginIndex) +
+  `${BEGIN}\n/* Generated from src/design-system/tokens.ts — do not edit by hand. */\n${generated}\n${END}` +
+  currentGlobals.slice(endIndex + END.length);
+
 if (checkOnly) {
-  const existing = await readFile(outputPath, 'utf8').catch(() => '');
-  if (existing !== css) {
-    console.error('Design system CSS is out of date. Run `bun run design-system`.');
+  if (currentGlobals !== updatedGlobals) {
+    console.error('Design system CSS block is out of date. Run `bun run design-system`.');
     process.exit(1);
   }
-  console.log('Design system CSS is up to date.');
+  console.log('Design system CSS block is up to date.');
 } else {
-  await mkdir(path.dirname(outputPath), { recursive: true });
-  await writeFile(outputPath, css, 'utf8');
-  console.log(`Generated ${path.relative(process.cwd(), outputPath)}`);
+  await writeFile(globalsPath, updatedGlobals, 'utf8');
+  console.log('Generated design system CSS block in src/app/globals.css');
 }

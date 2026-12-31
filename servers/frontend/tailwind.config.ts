@@ -58,6 +58,11 @@ const config: Config = {
           foreground: 'hsl(var(--card-foreground))',
         },
         glass: 'hsl(var(--glass))',
+        highlight: 'hsl(var(--highlight))',
+        success: 'hsl(var(--success))',
+        warning: 'hsl(var(--warning))',
+        danger: 'hsl(var(--danger))',
+        neutral: 'hsl(var(--neutral))',
         chart: {
           '1': 'hsl(var(--chart-1))',
           '2': 'hsl(var(--chart-2))',
