@@ -65,6 +65,9 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 ### Tab bar animated slider (current request)
 - `4fbb830` — turned the shared tab bar trigger indicator into an animated slider in `servers/frontend/src/components/ui/tabs.tsx` by tracking active tab value via Tabs context and rendering a single `motion.div` (`layoutId="active-tab-indicator"`) only for the active trigger; verification: `cd servers/frontend && bun run typecheck` clean; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
 
+### Glass look for filter boxes and sliders (current request)
+- `0ab8723` — made filter boxes glassy/translucent across shared UI primitives (`input`, `select` trigger/content, `textarea`, outline `button`, `popover`, `dropdown-menu`, `tooltip`): semi-transparent `bg-background/45` or `bg-popover/75`, `backdrop-blur`, and soft border/shadow; verification: `cd servers/frontend && bun run typecheck` clean; next action: make the tab-bar and range sliders translucent to complete the glass look.
+
 ## Permanent constraints
 - Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and RFC 9562 UUIDv7 `student_id` values.
 - Do not read, reuse, port, or reference legacy backend code. Do not reintroduce WebSockets/Socket.IO or numeric student IDs.
