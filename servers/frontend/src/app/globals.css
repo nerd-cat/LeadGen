@@ -315,6 +315,27 @@
     color: hsl(var(--neutral));
   }
 
+  .ds-pill-on-time {
+    background-color: hsl(var(--success) / 0.1);
+    border-color: hsl(var(--success) / 0.25);
+    color: hsl(var(--success));
+  }
+  .ds-pill-late {
+    background-color: hsl(var(--warning) / 0.1);
+    border-color: hsl(var(--warning) / 0.25);
+    color: hsl(var(--warning));
+  }
+  .ds-pill-absent {
+    background-color: hsl(var(--danger) / 0.1);
+    border-color: hsl(var(--danger) / 0.25);
+    color: hsl(var(--danger));
+  }
+  .ds-pill-neutral {
+    background-color: hsl(var(--neutral) / 0.1);
+    border-color: hsl(var(--neutral) / 0.25);
+    color: hsl(var(--neutral));
+  }
+
   .ds-card {
     background-color: var(--surface-card-bg);
     border-color: var(--surface-card-border);

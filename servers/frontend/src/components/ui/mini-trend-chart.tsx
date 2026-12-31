@@ -121,7 +121,7 @@ export default function MiniTrendChart({ points, statusColors }: { points: Point
                     : (formatCheckInToHHMM(data.arrival_local || data.checkInTime || data.check_in_time)
                       ?? (data.arrivalMinutes !== null ? minutesToHHMM(data.arrivalMinutes) : null));
                   return (
-                    <div className="glassmorphic rounded-md p-2 space-y-1 text-sm text-card-foreground shadow-md">
+                    <div className="ds-card rounded-md p-2 space-y-1 text-sm text-card-foreground shadow-md">
                       <div className="font-medium">{data.date}</div>
                       <div style={{ color }}>Status: <span className="font-semibold">{status}</span></div>
                       {arrival ? (

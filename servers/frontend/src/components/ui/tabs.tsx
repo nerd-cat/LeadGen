@@ -48,7 +48,7 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      "relative inline-flex h-10 items-center justify-center rounded-md border border-white/10 bg-glass/10 p-1 text-muted-foreground shadow-sm backdrop-blur-xl",
+      "relative inline-flex h-10 items-center justify-center rounded-md border p-1 ds-tab-track text-muted-foreground",
       className
     )}
     {...props}
@@ -76,7 +76,7 @@ const TabsTrigger = React.forwardRef<
       {isActive && (
         <motion.div
           layoutId="active-tab-indicator"
-          className="absolute inset-0 z-0 rounded-sm bg-glass/25 shadow-md backdrop-blur-xl ring-1 ring-white/15"
+          className="absolute inset-0 z-0 rounded-sm border ds-tab-active"
           transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.8 }}
         />
       )}

@@ -31,16 +31,16 @@ export function AuthLog() {
 
   const getIconForMessage = (message: string) => {
     if (message.includes("signed in")) {
-      return <ShieldCheck className="h-4 w-4 text-green-500" />;
+      return <ShieldCheck className="h-4 w-4 ds-status-on-time" />;
     }
     if (message.includes("signed out")) {
-      return <LogOut className="h-4 w-4 text-red-500" />;
+      return <LogOut className="h-4 w-4 ds-status-absent" />;
     }
     return <Terminal className="h-4 w-4 text-muted-foreground" />;
   }
 
   return (
-    <Card className="glassmorphic glowing-border flex flex-col">
+    <Card className="ds-card flex flex-col">
       <CardHeader>
         <CardTitle className="font-headline text-primary">Authentication Log</CardTitle>
         <CardDescription>
@@ -83,7 +83,7 @@ export function AuthLog() {
               Clear Log
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent className="glassmorphic glowing-border">
+          <AlertDialogContent className="ds-card">
             <AlertDialogHeader>
               <AlertDialogTitle>Are you sure?</AlertDialogTitle>
               <AlertDialogDescription>

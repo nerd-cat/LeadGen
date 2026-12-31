@@ -204,7 +204,7 @@ export const MonthYearSelector = React.forwardRef<
           >
             <div className={cn(
               "w-full p-3 rounded-md border border-border",
-              pickerClassName ?? "month-picker-glass"
+              pickerClassName ?? "ds-control"
             )}>
               {/* Year navigation */}
               <div className="flex items-center justify-between mb-3">

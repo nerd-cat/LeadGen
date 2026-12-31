@@ -161,7 +161,7 @@ function RemoveStudentButton({ student, onDeleted, canDelete }: { student: Stude
              Remove Student
           </Button>
         </AlertDialogTrigger>
-        <AlertDialogContent className="glassmorphic glowing-border">
+        <AlertDialogContent className="ds-card">
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -1012,9 +1012,9 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
   // Removed nullDatesSet — calendar will not dim additional dates here
 
   const modifiersClassNames = {
-    onTime: 'day-on-time',
-    absent: 'day-absent',
-    late: 'day-late',
+    onTime: 'ds-day-on-time',
+    absent: 'ds-day-absent',
+    late: 'ds-day-late',
   };
 
   // Unified month data detection: consider trend points, per-student monthly history,
@@ -1402,7 +1402,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
 
   return (
     <Dialog open={open} onOpenChange={handleDialogClose}>
-        <DialogContent className="sm:max-w-3xl glassmorphic glowing-border">
+        <DialogContent className="sm:max-w-3xl ds-card">
         <DialogHeader className="pr-8">
           <div className="flex items-start justify-between">
             <div>
@@ -1443,7 +1443,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
                   <div className="space-y-4">
                     <h3 className="font-headline text-lg text-accent-foreground">Contact & Role</h3>
-                    <div className="space-y-3 p-4 rounded-lg glassmorphic">
+                    <div className="space-y-3 p-4 rounded-lg ds-card">
                       {student.role && (
                         <div className="flex items-center gap-3">
                           <Badge variant="secondary">{student.role}</Badge>
@@ -1462,7 +1462,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
 
                     <h3 className="font-headline text-lg text-accent-foreground">Attendance Statistics</h3>
                       {isClient && attendanceStats ? (
-                      <div className="space-y-2 px-4 pt-3 pb-0.5 rounded-lg min-h-[180px] glassmorphic">
+                      <div className="space-y-2 px-4 pt-3 pb-0.5 rounded-lg min-h-[180px] ds-card">
                         <div className="flex justify-between items-center">
                           <span className="flex items-center gap-2 text-sm text-muted-foreground"><GraduationCap className="h-4 w-4 text-primary" /> Overall Presence</span>
                           <span className="font-bold text-lg">{attendanceStats.overallPercentage.toFixed(1)}%</span>
@@ -1474,17 +1474,17 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
                         <Separator />
                         <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
                           <div className="flex justify-between">
-                              <span className="flex items-center gap-1.5"><UserCheck className="h-4 w-4 text-green-500" /> On Time</span>
+                              <span className="flex items-center gap-1.5"><UserCheck className="h-4 w-4 ds-status-on-time" /> On Time</span>
                               <span>{attendanceStats.onTimeCount} days</span>
                           </div>
                           <div className="text-right text-muted-foreground">{attendanceStats.onTimePercentage.toFixed(1)}%</div>
                           <div className="flex justify-between">
-                            <span className="flex items-center gap-1.5"><Clock className="h-4 w-4 text-yellow-500" /> Late</span>
+                            <span className="flex items-center gap-1.5"><Clock className="h-4 w-4 ds-status-late" /> Late</span>
                             <span>{attendanceStats.lateCount} days</span>
                           </div>
                           <div className="text-right text-muted-foreground">{attendanceStats.latePercentage.toFixed(1)}%</div>
                           <div className="flex justify-between">
-                            <span className="flex items-center gap-1.5"><UserX className="h-4 w-4 text-red-500" /> Absent</span>
+                            <span className="flex items-center gap-1.5"><UserX className="h-4 w-4 ds-status-absent" /> Absent</span>
                             <span>{attendanceStats.absentCount} days</span>
                           </div>
                           <div className="text-right text-muted-foreground">{attendanceStats.absentPercentage.toFixed(1)}%</div>
@@ -1496,7 +1496,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
                      {isAdmin && (
                         <div className="space-y-2">
                            <h3 className="font-headline text-lg text-accent-foreground">Fingerprint IDs</h3>
-                            <div className="p-4 rounded-lg space-y-2 text-sm glassmorphic">
+                            <div className="p-4 rounded-lg space-y-2 text-sm ds-card">
                                 {student.fingerprints.map((fp, index) => (
                                     <div key={index} className="flex items-center gap-2">
                                         <Fingerprint className="h-4 w-4 text-primary"/>
@@ -1515,7 +1515,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
                       </Button>
                     </div>
                       {isClient ? (
-                        <div className="p-4 rounded-md relative glassmorphic">
+                        <div className="p-4 rounded-md relative ds-card">
                           <MonthYearSelector
                             displayedMonth={displayedMonth}
                             onMonthChange={setDisplayedMonth}
@@ -1574,13 +1574,13 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="space-y-2">
                           <h3 className="font-headline text-lg text-accent-foreground">Special Roles</h3>
-                          <div className="p-4 rounded-md text-sm text-muted-foreground min-h-[378px] glassmorphic">
+                          <div className="p-4 rounded-md text-sm text-muted-foreground min-h-[378px] ds-card">
                             <p className="whitespace-pre-wrap">{student.specialRoles || "No special roles assigned."}</p>
                           </div>
                       </div>
                       <div className="space-y-2">
                            <h3 className="font-headline text-lg text-accent-foreground">Notes</h3>
-                          <div className="p-4 rounded-md text-sm text-muted-foreground min-h-[378px] glassmorphic">
+                          <div className="p-4 rounded-md text-sm text-muted-foreground min-h-[378px] ds-card">
                             <p className="whitespace-pre-wrap">{student.notes || "No notes available."}</p>
                           </div>
                       </div>

@@ -73,7 +73,7 @@ export function AttendanceCharts() {
 
 
   return (
-    <Card className="glassmorphic glowing-border">
+    <Card className="ds-card">
       <CardHeader>
         <CardTitle className="font-headline text-primary">Analytics Panel</CardTitle>
         <CardDescription>Attendance trends and breakdowns</CardDescription>

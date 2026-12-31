@@ -56,7 +56,7 @@ export function StatsCards() {
   const getCardClasses = (status: AttendanceStatus) => {
     const isSelected = statusFilter === status;
     return cn(
-      "glassmorphic glowing-border cursor-pointer transition-all duration-300",
+      "ds-card cursor-pointer transition-all duration-300",
       // Subtle lift so selected/hovered tiles never overlap their neighbors
       isSelected ? "scale-[1.03] ring-2 ring-primary" : "hover:scale-[1.02]",
       statusFilter !== null && !isSelected && "opacity-60 hover:opacity-100"
@@ -66,7 +66,7 @@ export function StatsCards() {
   const getTotalCardClasses = () => {
     const isSelected = statusFilter === null;
     return cn(
-      "glassmorphic glowing-border cursor-pointer transition-all duration-300",
+      "ds-card cursor-pointer transition-all duration-300",
       // Never grow when active, but show ring if it's the "active" filter clearer
       !isSelected && "hover:scale-[1.02]",
       isSelected && "ring-2 ring-primary",
@@ -88,8 +88,8 @@ export function StatsCards() {
       </Card>
       <Card className={getCardClasses("on time")} onClick={() => handleFilterClick("on time")}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium text-green-500">On Time</CardTitle>
-          <UserCheck className="h-4 w-4 text-green-500" />
+          <CardTitle className="text-sm font-medium ds-status-on-time">On Time</CardTitle>
+          <UserCheck className="h-4 w-4 ds-status-on-time" />
         </CardHeader>
         <CardContent>
           <Stat value={stats.onTime} />
@@ -97,8 +97,8 @@ export function StatsCards() {
       </Card>
       <Card className={getCardClasses("late")} onClick={() => handleFilterClick("late")}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium text-yellow-500">Late</CardTitle>
-          <Clock className="h-4 w-4 text-yellow-500" />
+          <CardTitle className="text-sm font-medium ds-status-late">Late</CardTitle>
+          <Clock className="h-4 w-4 ds-status-late" />
         </CardHeader>
         <CardContent>
           <Stat value={stats.late} />
@@ -106,8 +106,8 @@ export function StatsCards() {
       </Card>
       <Card className={getCardClasses("absent")} onClick={() => handleFilterClick("absent")}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium text-red-500">Absent</CardTitle>
-          <UserX className="h-4 w-4 text-red-500" />
+          <CardTitle className="text-sm font-medium ds-status-absent">Absent</CardTitle>
+          <UserX className="h-4 w-4 ds-status-absent" />
         </CardHeader>
         <CardContent>
           <Stat value={stats.absent} />

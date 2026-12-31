@@ -52,12 +52,12 @@ export function Header() {
       <div className="flex items-center justify-between space-y-2">
         <div className="flex items-center gap-3">
           <LeadGenLogo />
-          <h1 className="text-3xl font-bold tracking-tight font-headline holographic-text">
+          <h1 className="text-3xl font-bold tracking-tight font-headline ds-holographic-text">
             LeadGen
           </h1>
         </div>
         <div className="flex items-center space-x-2">
-          <div className="flex items-center gap-2 text-sm font-medium p-2 rounded-md glassmorphic">
+          <div className="flex items-center gap-2 text-sm font-medium p-2 rounded-md ds-card">
             <Wifi className="h-4 w-4" />
             <span></span>
             <div className="h-2 w-2 rounded-full"></div>
@@ -77,17 +77,17 @@ export function Header() {
       <div className="flex items-center gap-3">
         <LeadGenLogo />
         <div className="flex items-baseline gap-2">
-          <h1 className="text-3xl font-bold tracking-tight font-headline holographic-text">
+          <h1 className="text-3xl font-bold tracking-tight font-headline ds-holographic-text">
             LeadGen
           </h1>
           <Badge variant="secondary">Beta 1.0V</Badge>
         </div>
       </div>
       <div className="flex items-center space-x-2">
-        <div className={`flex items-center gap-2 text-sm font-medium p-2 rounded-md glassmorphic ${isOnline ? 'text-green-500' : 'text-red-500'}`}>
+        <div className={`flex items-center gap-2 text-sm font-medium p-2 rounded-md ds-card ${isOnline ? 'ds-status-on-time' : 'ds-status-absent'}`}>
           {isOnline ? <Wifi className="h-4 w-4" /> : <WifiOff className="h-4 w-4" />}
           <span>{isOnline ? 'Live Sync' : 'Failed To Reach Server'}</span>
-          <div className={`h-2 w-2 rounded-full ${isOnline ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`}></div>
+          <div className={`h-2 w-2 rounded-full ${isOnline ? 'bg-success animate-pulse' : 'bg-danger'}`}></div>
         </div>
         <Button variant="outline" size="icon" onClick={toggleTheme}>
           <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />

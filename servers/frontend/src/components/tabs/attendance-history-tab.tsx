@@ -526,7 +526,7 @@ export function AttendanceHistoryTab() {
     const p = payload[0]?.payload || {};
     const total = (p.onTimeCount || 0) + (p.lateCount || 0) + (p.absentCount || 0);
     return (
-      <div className="rounded-lg border border-white/15 p-3 bg-glass/30 text-foreground shadow-2xl backdrop-blur-2xl">
+      <div className="rounded-lg border p-3 ds-menu text-foreground">
         <div className="font-bold mb-1 text-base text-foreground">{label}</div>
 
         <div className="flex justify-between items-center gap-4 py-1 text-sm">
@@ -569,7 +569,7 @@ export function AttendanceHistoryTab() {
             className="grid grid-cols-1 lg:grid-cols-2 gap-4"
             transition={{ duration: 0.24, ease: [0.4, 0, 0.2, 1] }}
           >
-          <Card className="glassmorphic glowing-border col-span-1 lg:col-span-2">
+          <Card className="ds-card col-span-1 lg:col-span-2">
             <CardHeader>
               <CardTitle className="font-headline text-primary">Attendance Trend</CardTitle>
               <CardDescription>Daily attendance percentages for the selected month</CardDescription>
@@ -587,7 +587,7 @@ export function AttendanceHistoryTab() {
                       content={({ active, payload, label }) => {
                         if (active && payload && payload.length) {
                           return (
-                            <div className="rounded-lg border border-white/15 p-3 bg-glass/30 shadow-2xl backdrop-blur-2xl">
+                            <div className="rounded-lg border p-3 ds-menu">
                               <div className="text-xs text-muted-foreground mb-1">{label}</div>
                               <div className="space-y-1">
                                 {payload.map((entry: any, index: number) => (
@@ -625,7 +625,7 @@ export function AttendanceHistoryTab() {
             className="grid grid-cols-1 lg:grid-cols-2 gap-4"
             transition={{ duration: 0.24, ease: [0.4, 0, 0.2, 1] }}
           >
-        <Card className="glassmorphic glowing-border">
+        <Card className="ds-card">
           <CardHeader className="pb-2">
             <CardTitle className="font-headline text-primary">Attendance Breakdown</CardTitle>
             <CardDescription>
@@ -675,7 +675,7 @@ export function AttendanceHistoryTab() {
           </CardContent>
         </Card>
 
-        <Card className="glassmorphic glowing-border">
+        <Card className="ds-card">
             <CardHeader>
               <CardTitle className="font-headline text-primary">Section wise Presence</CardTitle>
               <CardDescription>Percentage of students on time, late, and absent for each grade on the selected date</CardDescription>
@@ -707,7 +707,7 @@ export function AttendanceHistoryTab() {
         )}
       </AnimatePresence>
 
-        <Card className="glassmorphic glowing-border">
+        <Card className="ds-card">
           <CardHeader className="relative">
                 <CardTitle className="font-headline text-primary capitalize">
                      {selectedStatus ? `${selectedStatus} Students` : `All Students`}
@@ -807,7 +807,7 @@ export function AttendanceHistoryTab() {
                                 onSelect={(date) => setSelectedDate(date)}
                                 classNames={{ nav: 'hidden', caption: 'hidden' }}
                                 modifiers={calendarModifiers}
-                                modifiersClassNames={{ onTime: 'day-on-time', late: 'day-late', absent: 'day-absent' }}
+                                modifiersClassNames={{ onTime: 'ds-day-on-time', late: 'ds-day-late', absent: 'ds-day-absent' }}
                                 disabled={(date) => {
                                   const isOutOfRange = date > getServerToday() || date < new Date("2000-01-01");
                                   const day = date.getDay();
@@ -825,7 +825,7 @@ export function AttendanceHistoryTab() {
                               animate={{ opacity: 1 }}
                               exit={{ opacity: 0 }}
                               transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
-                              className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-muted-foreground rounded-md border border-white/10 bg-glass/15 backdrop-blur-xl"
+                              className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-muted-foreground rounded-md border ds-card"
                             >
                               <div className="text-lg font-semibold mb-2">No Data Available</div>
                               <div className="text-sm">There is no attendance data for this month</div>
@@ -922,7 +922,7 @@ export function AttendanceHistoryTab() {
                   <Skeleton className="h-full w-full" />
                 ) : (
                   <Table>
-                      <TableHeader className="sticky top-0 z-10 bg-glass/25 backdrop-blur-xl">
+                      <TableHeader className="sticky top-0 z-10 ds-sticky-header">
                           <TableRow className="hover:bg-transparent">
                               <TableHead>Name</TableHead>
                               <TableHead>Grade</TableHead>
@@ -936,7 +936,7 @@ export function AttendanceHistoryTab() {
                                 const sid = getStudentId(student);
                                 const status = (student.status || 'unknown').toLowerCase();
                                 return (
-                                <TableRow key={sid ?? i} onClick={() => selectStudent(student)} className="cursor-pointer border-border/40 hover:bg-muted/60 transition-colors duration-200 ease-in-out">
+                                <TableRow key={sid ?? i} onClick={() => selectStudent(student)} className="cursor-pointer border-border/40 ds-row-hover transition-colors duration-200 ease-in-out">
                                   <TableCell className="font-medium">{student.name}</TableCell>
                                   <TableCell>{student.grade}</TableCell>
                                   <TableCell>{student.className}</TableCell>

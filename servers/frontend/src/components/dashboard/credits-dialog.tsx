@@ -22,7 +22,7 @@ export function CreditsDialog() {
           <span className="sr-only">Credits</span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-xl glassmorphic glowing-border">
+      <DialogContent className="sm:max-w-xl ds-card">
         <DialogHeader>
           <div className="flex items-start justify-between">
             <DialogTitle className="font-headline text-primary text-2xl">Credits</DialogTitle>

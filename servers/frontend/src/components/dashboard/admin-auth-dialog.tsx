@@ -81,7 +81,7 @@ export function AdminAuthDialog({ open, onOpenChange, onSuccess }: AdminAuthDial
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md glassmorphic glowing-border" hideCloseButton>
+      <DialogContent className="sm:max-w-md ds-card" hideCloseButton>
         <DialogHeader>
           <DialogTitle className="font-headline text-primary">Admin Authorization</DialogTitle>
           <DialogDescription>

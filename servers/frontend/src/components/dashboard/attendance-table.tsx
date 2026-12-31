@@ -27,17 +27,17 @@ import { Button } from "../ui/button";
 import { getStudentId } from "@/lib/utils";
 
 const statusIcons: Record<AttendanceStatus, React.ReactNode> = {
-  "on time": <UserCheck className="h-4 w-4 text-green-500" />,
-  absent: <UserX className="h-4 w-4 text-red-500" />,
-  late: <Clock className="h-4 w-4 text-yellow-500" />,
-  weekend: <Calendar className="h-4 w-4 text-gray-500" />,
+  "on time": <UserCheck className="h-4 w-4 ds-status-on-time" />,
+  absent: <UserX className="h-4 w-4 ds-status-absent" />,
+  late: <Clock className="h-4 w-4 ds-status-late" />,
+  weekend: <Calendar className="h-4 w-4 ds-status-neutral" />,
 };
 
 const statusColors: Record<AttendanceStatus, string> = {
-  "on time": 'bg-green-500/10 text-green-400 border-green-500/20',
-  absent: 'bg-red-500/10 text-red-400 border-red-500/20',
-  late: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',
-  weekend: 'bg-gray-500/10 text-gray-400 border-gray-500/20',
+  "on time": 'ds-pill-on-time',
+  absent: 'ds-pill-absent',
+  late: 'ds-pill-late',
+  weekend: 'ds-pill-neutral',
 };
 
 export function AttendanceTable() {
@@ -72,7 +72,7 @@ export function AttendanceTable() {
 
   return (
     <>
-      <Card className="glassmorphic glowing-border w-full flex flex-col">
+      <Card className="ds-card w-full flex flex-col">
         <CardHeader>
           <CardTitle className="font-headline text-primary">Live Attendance</CardTitle>
           <CardDescription>A real-time log of student check-ins</CardDescription>
@@ -160,7 +160,7 @@ export function AttendanceTable() {
                 {filteredStudents.map((student, i) => {
                   const sid = getStudentId(student);
                   return (
-                  <TableRow key={sid ?? i} onClick={() => selectStudent(student)} className="cursor-pointer border-border/40 hover:bg-muted/60 transition-transform duration-150 ease-out hover:scale-[1.01] will-change-transform">
+                  <TableRow key={sid ?? i} onClick={() => selectStudent(student)} className="cursor-pointer border-border/40 ds-row-hover transition-transform duration-150 ease-out hover:scale-[1.01] will-change-transform">
                     <TableCell>
                       <div className="font-medium">{student.name}</div>
                     </TableCell>

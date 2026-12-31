@@ -30,7 +30,7 @@ export function ActionLog() {
   const { actionLogs, clearActionLogs } = useActionLogStore();
 
   return (
-    <Card className="glassmorphic glowing-border flex flex-col">
+    <Card className="ds-card flex flex-col">
       <CardHeader>
         <CardTitle className="font-headline text-primary">Action Log</CardTitle>
         <CardDescription>
@@ -73,7 +73,7 @@ export function ActionLog() {
               Clear Log
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent className="glassmorphic glowing-border">
+          <AlertDialogContent className="ds-card">
             <AlertDialogHeader>
               <AlertDialogTitle>Are you sure?</AlertDialogTitle>
               <AlertDialogDescription>
