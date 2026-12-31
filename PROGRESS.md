@@ -54,7 +54,8 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 
 ### Student profile line graph animation (current request)
 - `afd3032` — enabled Recharts animation (650ms `ease-out`, matching the history tab trend) on the student profile arrival line and absent-marker line in `mini-trend-chart.tsx`; verification: `bun run typecheck` and `bun run build` clean; next action: delay animation until the profile dialog finishes rendering.
-- `85b6afd` — added `animationBegin={300}` to both profile trend lines so the line draws after the dialog's 200ms entrance and profile content render settle; verification: `bun run typecheck` and `bun run build` clean; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
+- `85b6afd` — added `animationBegin={300}` to both profile trend lines so the line draws after the dialog's 200ms entrance and profile content render settle; verification: `bun run typecheck` and `bun run build` clean; next action: replace fixed delay with an explicit skeleton fade-out before chart mount.
+- `7653217` — kept the skeleton `animate-pulse` intact, added a Framer Motion `AnimatePresence mode="wait"` fade-out (220ms) with a single `loading-skeleton` key before mounting the chart, and removed `animationBegin` from `MiniTrendChart` so the 650ms line draw starts only after the skeleton has faded out; verification: `bun run typecheck` and `bun run build` clean; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
 
 ## Permanent constraints
 - Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and RFC 9562 UUIDv7 `student_id` values.
