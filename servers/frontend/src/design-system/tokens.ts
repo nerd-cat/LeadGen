@@ -150,39 +150,39 @@ const lightColors: ColorTokens = {
 };
 
 const darkColors: ColorTokens = {
-  background: '220 39% 12%',
-  foreground: '214 32% 91%',
-  card: '219 35% 16%',
-  cardForeground: '214 32% 91%',
-  popover: '217 33% 25%',
-  popoverForeground: '214 32% 91%',
-  glass: '217 35% 21%',
-  primary: '217 91% 60%',
-  primaryForeground: '214 32% 96%',
-  secondary: '217 33% 22%',
-  secondaryForeground: '214 32% 91%',
-  muted: '217 29% 20%',
-  mutedForeground: '215 27% 65%',
-  accent: '217 33% 24%',
-  accentForeground: '214 32% 91%',
-  destructive: '0 62% 52%',
-  destructiveForeground: '214 32% 96%',
-  border: '219 29% 23%',
-  input: '217 31% 29%',
-  ring: '217 91% 60%',
-  chart1: '217 91% 60%',
+  background: '224 42% 10%',
+  foreground: '214 32% 93%',
+  card: '220 34% 18%',
+  cardForeground: '214 32% 93%',
+  popover: '220 34% 20%',
+  popoverForeground: '214 32% 93%',
+  glass: '218 32% 24%',
+  primary: '217 91% 62%',
+  primaryForeground: '214 32% 97%',
+  secondary: '218 30% 24%',
+  secondaryForeground: '214 32% 93%',
+  muted: '218 28% 22%',
+  mutedForeground: '215 22% 68%',
+  accent: '218 30% 26%',
+  accentForeground: '214 32% 93%',
+  destructive: '0 68% 58%',
+  destructiveForeground: '214 32% 97%',
+  border: '218 24% 30%',
+  input: '218 24% 34%',
+  ring: '217 91% 62%',
+  chart1: '217 91% 62%',
   chart2: '158 64% 52%',
   chart3: '38 85% 58%',
-  chart4: '213 94% 68%',
-  chart5: '199 89% 58%',
+  chart4: '213 94% 70%',
+  chart5: '199 89% 60%',
   success: '158 64% 52%',
   warning: '38 85% 58%',
-  danger: '0 68% 60%',
-  neutral: '217 22% 41%',
-  overlay: '220 45% 5%',
-  highlight: '214 32% 91%',
-  ambientPrimary: '217 91% 60%',
-  ambientSecondary: '213 94% 68%',
+  danger: '0 72% 62%',
+  neutral: '217 18% 52%',
+  overlay: '225 45% 4%',
+  highlight: '210 40% 98%',
+  ambientPrimary: '217 91% 62%',
+  ambientSecondary: '199 89% 60%',
 };
 
 const surface = (
@@ -248,58 +248,58 @@ export const darkTheme: ThemeTokens = {
   colors: darkColors,
   surfaces: {
     card: surface(
-      'hsl(var(--card) / 0.92)',
-      'hsl(var(--border) / 0.95)',
-      '10px',
-      '0 8px 24px rgba(2, 6, 16, 0.35), inset 0 1px 0 hsl(var(--highlight) / 0.05)'
+      'hsl(var(--card) / 0.58)',
+      'hsl(var(--highlight) / 0.10)',
+      '24px',
+      '0 14px 44px rgba(2, 6, 16, 0.42), inset 0 1px 0 hsl(var(--highlight) / 0.10), 0 0 0 1px hsl(var(--primary) / 0.04)'
     ),
     control: states(
-      surface('hsl(var(--glass) / 0.88)', 'hsl(var(--input))', '10px', 'inset 0 1px 0 hsl(var(--highlight) / 0.04)'),
-      { backgroundColor: 'hsl(217 34% 26% / 0.92)', borderColor: 'hsl(217 29% 38%)' },
-      { borderColor: 'hsl(var(--primary) / 0.7)', backgroundColor: 'hsl(217 34% 26% / 0.96)' }
+      surface('hsl(var(--glass) / 0.42)', 'hsl(var(--highlight) / 0.10)', '18px', 'inset 0 1px 0 hsl(var(--highlight) / 0.08)'),
+      { backgroundColor: 'hsl(var(--glass) / 0.62)', borderColor: 'hsl(var(--highlight) / 0.18)' },
+      { borderColor: 'hsl(var(--primary) / 0.72)', backgroundColor: 'hsl(var(--glass) / 0.68)' }
     ),
     menu: surface(
-      'hsl(var(--popover) / 0.82)',
-      'hsl(217 31% 34%)',
-      '20px',
-      '0 18px 48px rgba(2, 6, 16, 0.5), inset 0 1px 0 hsl(var(--highlight) / 0.06)'
+      'hsl(var(--popover) / 0.72)',
+      'hsl(var(--highlight) / 0.12)',
+      '28px',
+      '0 24px 64px rgba(2, 6, 16, 0.55), inset 0 1px 0 hsl(var(--highlight) / 0.10)'
     ),
     dialog: surface(
-      'hsl(var(--popover) / 0.86)',
-      'hsl(217 31% 34%)',
-      '24px',
-      '0 24px 64px rgba(2, 6, 16, 0.6), inset 0 1px 0 hsl(var(--highlight) / 0.06)'
+      'hsl(var(--popover) / 0.74)',
+      'hsl(var(--highlight) / 0.12)',
+      '32px',
+      '0 28px 80px rgba(2, 6, 16, 0.62), inset 0 1px 0 hsl(var(--highlight) / 0.10)'
     ),
-    overlay: surface('hsl(var(--overlay) / 0.58)', 'transparent', '4px'),
-    tabTrack: surface('hsl(var(--glass) / 0.55)', 'hsl(var(--border) / 0.9)', '12px', 'inset 0 1px 0 hsl(var(--highlight) / 0.04)'),
+    overlay: surface('hsl(var(--overlay) / 0.52)', 'transparent', '8px'),
+    tabTrack: surface('hsl(var(--glass) / 0.38)', 'hsl(var(--highlight) / 0.10)', '18px', 'inset 0 1px 0 hsl(var(--highlight) / 0.06)'),
     tabActive: surface(
-      'hsl(217 33% 22% / 0.96)',
-      'hsl(218 29% 33%)',
-      '12px',
-      '0 2px 10px rgba(2, 6, 16, 0.28), inset 0 1px 0 hsl(var(--highlight) / 0.06)'
+      'hsl(var(--card) / 0.72)',
+      'hsl(var(--highlight) / 0.14)',
+      '18px',
+      '0 6px 18px rgba(2, 6, 16, 0.28), inset 0 1px 0 hsl(var(--highlight) / 0.12)'
     ),
-    sliderTrack: surface('hsl(var(--glass) / 0.75)', 'hsl(var(--border) / 0.9)', '10px'),
+    sliderTrack: surface('hsl(var(--glass) / 0.55)', 'hsl(var(--highlight) / 0.10)', '14px'),
     sliderThumb: states(
-      surface('hsl(var(--card) / 0.96)', 'hsl(var(--primary) / 0.7)', '10px', '0 2px 8px rgba(2, 6, 16, 0.35), inset 0 1px 0 hsl(var(--highlight) / 0.08)'),
-      { backgroundColor: 'hsl(var(--popover))' }
+      surface('hsl(var(--card) / 0.88)', 'hsl(var(--primary) / 0.75)', '14px', '0 4px 14px rgba(2, 6, 16, 0.4), inset 0 1px 0 hsl(var(--highlight) / 0.14)'),
+      { backgroundColor: 'hsl(var(--popover) / 0.95)' }
     ),
-    stickyHeader: surface('hsl(var(--card) / 0.94)', 'transparent', '10px'),
-    skeleton: surface('hsl(var(--muted) / 0.75)', 'transparent', '0px'),
-    progress: surface('hsl(var(--glass) / 0.72)', 'hsl(var(--border) / 0.9)', '10px'),
+    stickyHeader: surface('hsl(var(--card) / 0.72)', 'hsl(var(--highlight) / 0.06)', '20px'),
+    skeleton: surface('hsl(var(--muted) / 0.55)', 'transparent', '0px'),
+    progress: surface('hsl(var(--glass) / 0.5)', 'hsl(var(--highlight) / 0.10)', '14px'),
     badgeSecondary: states(
-      surface('hsl(var(--secondary) / 0.82)', 'hsl(218 29% 33%)', '10px'),
-      { backgroundColor: 'hsl(var(--secondary) / 0.96)' }
+      surface('hsl(var(--secondary) / 0.62)', 'hsl(var(--highlight) / 0.10)', '12px'),
+      { backgroundColor: 'hsl(var(--secondary) / 0.82)' }
     ),
-    avatar: surface('hsl(var(--glass) / 0.82)', 'hsl(var(--border) / 0.9)', '10px'),
-    rowHover: surface('hsl(var(--muted) / 0.6)', 'transparent', '0px'),
-    tableFooter: surface('hsl(var(--muted) / 0.45)', 'transparent', '0px'),
+    avatar: surface('hsl(var(--glass) / 0.55)', 'hsl(var(--highlight) / 0.10)', '12px'),
+    rowHover: surface('hsl(var(--muted) / 0.45)', 'transparent', '0px'),
+    tableFooter: surface('hsl(var(--muted) / 0.35)', 'transparent', '0px'),
   },
   ambient: {
-    from: 'hsl(220 39% 12%)',
-    via: 'hsl(219 37% 13%)',
-    to: 'hsl(220 39% 12%)',
-    glowPrimaryAlpha: 0.07,
-    glowSecondaryAlpha: 0.04,
+    from: 'hsl(224 42% 10%)',
+    via: 'hsl(220 38% 12%)',
+    to: 'hsl(228 36% 11%)',
+    glowPrimaryAlpha: 0.16,
+    glowSecondaryAlpha: 0.10,
   },
 };
 
