@@ -825,7 +825,7 @@ export function AttendanceHistoryTab() {
                               animate={{ opacity: 1 }}
                               exit={{ opacity: 0 }}
                               transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
-                              className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-muted-foreground rounded-md border ds-card"
+                              className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-muted-foreground rounded-md border ds-menu"
                             >
                               <div className="text-lg font-semibold mb-2">No Data Available</div>
                               <div className="text-sm">There is no attendance data for this month</div>
