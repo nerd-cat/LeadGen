@@ -152,7 +152,7 @@ const lightColors: ColorTokens = {
 const darkColors: ColorTokens = {
   background: '224 48% 5.5%',
   foreground: '210 25% 96%',
-  card: '222 34% 12%',
+  card: '220 26% 17%',
   cardForeground: '210 25% 96%',
   popover: '222 32% 13%',
   popoverForeground: '210 25% 96%',
@@ -248,10 +248,10 @@ export const darkTheme: ThemeTokens = {
   colors: darkColors,
   surfaces: {
     card: surface(
-      'hsl(var(--card) / 0.62)',
-      'hsl(var(--highlight) / 0.09)',
+      'hsl(var(--card) / 0.74)',
+      'hsl(var(--highlight) / 0.14)',
       '20px',
-      '0 8px 32px rgba(0, 0, 0, 0.28), 0 0 24px -8px hsl(var(--primary) / 0.22)'
+      '0 10px 36px rgba(0, 0, 0, 0.34), 0 1px 0 hsl(var(--highlight) / 0.06), 0 0 24px -8px hsl(var(--primary) / 0.24)'
     ),
     control: states(
       surface('hsl(var(--glass) / 0.35)', 'hsl(var(--highlight) / 0.12)', '16px', '0 1px 2px rgba(0, 0, 0, 0.22)'),

@@ -30,7 +30,7 @@ bun run design-system:check   # fail if globals.css is stale (run in CI / before
 | --- | --- | --- | --- |
 | `--background` | Page/base background | `210 40% 96%` | `224 48% 5.5%` |
 | `--foreground` | Primary text | `222 47% 11%` | `210 25% 96%` |
-| `--card` | Card/base glass tint | `0 0% 100%` | `222 34% 12%` |
+| `--card` | Card/base glass tint | `0 0% 100%` | `220 26% 17%` |
 | `--card-foreground` | Text on cards | `222 47% 11%` | `210 25% 96%` |
 | `--popover` | Menus, popovers, dialogs | `0 0% 100%` | `222 32% 13%` |
 | `--popover-foreground` | Text on menus | `222 47% 11%` | `210 25% 96%` |
@@ -68,7 +68,7 @@ Generated in `@layer components`; each resolves `--surface-<role>-*` variables d
 
 | Class | Used by | Light (bg / border / blur) | Dark (bg / border / blur) |
 | --- | --- | --- | --- |
-| `.ds-card` | `Card`, stat tiles, tables, scanner, panels | `card / 0.72` · `border / 0.95` · `20px` | `card / 0.62` · `highlight / 0.09` · `20px` |
+| `.ds-card` | `Card`, stat tiles, tables, scanner, panels | `card / 0.72` · `border / 0.95` · `20px` | `card / 0.74` · `highlight / 0.14` · `20px` |
 | `.ds-control` | Inputs, selects, textareas, outline buttons, switches, checkboxes, alerts | `glass / 0.65` · `border / 0.95` · `16px` | `glass / 0.35` · `highlight / 0.12` · `16px` |
 | `.ds-menu` | Popovers, select/dropdown content, tooltips, toasts, chart tooltips | `popover / 0.92` · `border / 0.9` · `24px` | `popover / 0.88` · `highlight / 0.12` · `24px` |
 | `.ds-dialog` | Dialogs, alert dialogs, sheets | `background / 0.94` · `border / 0.9` · `28px` | `background / 0.88` · `highlight / 0.12` · `28px` |

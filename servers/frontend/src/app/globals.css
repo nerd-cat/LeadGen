@@ -159,7 +159,7 @@
   .dark {
     --background: 224 48% 5.5%;
     --foreground: 210 25% 96%;
-    --card: 222 34% 12%;
+    --card: 220 26% 17%;
     --card-foreground: 210 25% 96%;
     --popover: 222 32% 13%;
     --popover-foreground: 210 25% 96%;
@@ -196,10 +196,10 @@
     --ambient-to: hsl(224 55% 11%);
     --ambient-glow-primary-alpha: 0.1;
     --ambient-glow-secondary-alpha: 0.07;
-    --surface-card-bg: hsl(var(--card) / 0.62);
-    --surface-card-border: hsl(var(--highlight) / 0.09);
+    --surface-card-bg: hsl(var(--card) / 0.74);
+    --surface-card-border: hsl(var(--highlight) / 0.14);
     --surface-card-blur: 20px;
-    --surface-card-shadow: 0 8px 32px rgba(0, 0, 0, 0.28), 0 0 24px -8px hsl(var(--primary) / 0.22);
+    --surface-card-shadow: 0 10px 36px rgba(0, 0, 0, 0.34), 0 1px 0 hsl(var(--highlight) / 0.06), 0 0 24px -8px hsl(var(--primary) / 0.24);
     --surface-control-bg: hsl(var(--glass) / 0.35);
     --surface-control-border: hsl(var(--highlight) / 0.12);
     --surface-control-blur: 16px;
