@@ -214,9 +214,9 @@ export const lightTheme: ThemeTokens = {
       { backgroundColor: 'hsl(var(--glass) / 0.8)', borderColor: 'hsl(var(--border) / 0.9)' },
       { borderColor: 'hsl(var(--primary) / 0.6)', backgroundColor: 'hsl(var(--card) / 0.9)' }
     ),
-    menu: surface('hsl(var(--popover) / 0.82)', 'hsl(var(--highlight) / 0.8)', '26px', '0 20px 56px rgba(15, 23, 42, 0.14), inset 0 1px 0 hsl(var(--highlight) / 0.9)'),
-    dialog: surface('hsl(var(--background) / 0.84)', 'hsl(var(--highlight) / 0.8)', '30px', '0 28px 72px rgba(15, 23, 42, 0.2), inset 0 1px 0 hsl(var(--highlight) / 0.9)'),
-    overlay: surface('hsl(var(--overlay) / 0.28)', 'transparent', '6px'),
+    menu: surface('hsl(var(--popover) / 0.58)', 'hsl(var(--highlight) / 0.75)', '30px', '0 20px 56px rgba(15, 23, 42, 0.14), inset 0 1px 0 hsl(var(--highlight) / 0.9)'),
+    dialog: surface('hsl(var(--background) / 0.58)', 'hsl(var(--highlight) / 0.75)', '36px', '0 28px 72px rgba(15, 23, 42, 0.18), inset 0 1px 0 hsl(var(--highlight) / 0.92)'),
+    overlay: surface('hsl(var(--overlay) / 0.18)', 'transparent', '10px'),
     tabTrack: surface('hsl(var(--glass) / 0.55)', 'hsl(var(--highlight) / 0.7)', '18px', 'inset 0 1px 0 hsl(var(--highlight) / 0.8)'),
     tabActive: surface('hsl(var(--card) / 0.86)', 'hsl(var(--border) / 0.8)', '18px', '0 4px 12px rgba(15, 23, 42, 0.08), inset 0 1px 0 hsl(var(--highlight) / 0.9)'),
     sliderTrack: surface('hsl(var(--glass) / 0.7)', 'hsl(var(--highlight) / 0.8)', '14px'),
@@ -259,18 +259,18 @@ export const darkTheme: ThemeTokens = {
       { borderColor: 'hsl(var(--primary) / 0.72)', backgroundColor: 'hsl(var(--glass) / 0.68)' }
     ),
     menu: surface(
-      'hsl(var(--popover) / 0.72)',
-      'hsl(var(--highlight) / 0.12)',
-      '28px',
-      '0 24px 64px rgba(2, 6, 16, 0.55), inset 0 1px 0 hsl(var(--highlight) / 0.10)'
+      'hsl(var(--popover) / 0.48)',
+      'hsl(var(--highlight) / 0.14)',
+      '32px',
+      '0 24px 64px rgba(2, 6, 16, 0.5), inset 0 1px 0 hsl(var(--highlight) / 0.12)'
     ),
     dialog: surface(
-      'hsl(var(--popover) / 0.74)',
-      'hsl(var(--highlight) / 0.12)',
-      '32px',
-      '0 28px 80px rgba(2, 6, 16, 0.62), inset 0 1px 0 hsl(var(--highlight) / 0.10)'
+      'hsl(var(--popover) / 0.46)',
+      'hsl(var(--highlight) / 0.14)',
+      '40px',
+      '0 28px 80px rgba(2, 6, 16, 0.55), inset 0 1px 0 hsl(var(--highlight) / 0.12)'
     ),
-    overlay: surface('hsl(var(--overlay) / 0.52)', 'transparent', '8px'),
+    overlay: surface('hsl(var(--overlay) / 0.30)', 'transparent', '12px'),
     tabTrack: surface('hsl(var(--glass) / 0.38)', 'hsl(var(--highlight) / 0.10)', '18px', 'inset 0 1px 0 hsl(var(--highlight) / 0.06)'),
     tabActive: surface(
       'hsl(var(--card) / 0.72)',
