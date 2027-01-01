@@ -165,3 +165,5 @@ Append entries in chronological order using this shape:
 ```
 
 Commit `PROGRESS.md` separately after the step it documents. If interrupted, write the current state and next action before stopping.
+### Tab bar animation glitch fix (current request)
+- `951123c` — smoothed the shared tab indicator in `servers/frontend/src/components/ui/tabs.tsx` by replacing per-trigger `layoutId` indicator mounts with a single measured indicator inside `TabsList` (ResizeObserver + frame-synced x/y/width/height animation, initial no-jump frame); verification: `cd servers/frontend && bun run typecheck` clean; next action: report completion (unrelated working-tree changes left untouched).
