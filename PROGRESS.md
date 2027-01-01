@@ -167,3 +167,6 @@ Append entries in chronological order using this shape:
 Commit `PROGRESS.md` separately after the step it documents. If interrupted, write the current state and next action before stopping.
 ### Tab bar animation glitch fix (current request)
 - `951123c` — smoothed the shared tab indicator in `servers/frontend/src/components/ui/tabs.tsx` by replacing per-trigger `layoutId` indicator mounts with a single measured indicator inside `TabsList` (ResizeObserver + frame-synced x/y/width/height animation, initial no-jump frame); verification: `cd servers/frontend && bun run typecheck` clean; next action: report completion (unrelated working-tree changes left untouched).
+
+### Translucent popup glass (current request)
+- `6424c43` — made app popups more translucent/frosted in the design-system source of truth (`servers/frontend/src/design-system/tokens.ts`: lower-alpha light/dark `menu`+`dialog` surfaces, stronger blur, softer overlay) and regenerated `servers/frontend/src/app/globals.css`; this covers all dialog/alert-dialog/sheet/popover/dropdown/tooltip surfaces via shared `ds-dialog`/`ds-menu`/`ds-overlay` classes; verification: `cd servers/frontend && bun run design-system && bun run typecheck` clean; next action: commit this PROGRESS update and report completion (unrelated `servers/frontend/AGENTS.md` change left untouched).
