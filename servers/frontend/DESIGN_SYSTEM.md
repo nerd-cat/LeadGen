@@ -28,39 +28,39 @@ bun run design-system:check   # fail if globals.css is stale (run in CI / before
 
 | CSS variable | Meaning | Light | Dark |
 | --- | --- | --- | --- |
-| `--background` | Page/base background | `210 40% 96%` | `224 48% 5.5%` |
+| `--background` | Page/base background | `220 33% 97%` | `225 32% 7%` |
 | `--foreground` | Primary text | `222 47% 11%` | `210 25% 96%` |
-| `--card` | Card/base glass tint | `0 0% 100%` | `220 26% 17%` |
+| `--card` | Card/base glass tint | `0 0% 100%` | `220 20% 18%` |
 | `--card-foreground` | Text on cards | `222 47% 11%` | `210 25% 96%` |
-| `--popover` | Menus, popovers, dialogs | `0 0% 100%` | `222 32% 13%` |
+| `--popover` | Menus, popovers, dialogs | `0 0% 100%` | `222 22% 15%` |
 | `--popover-foreground` | Text on menus | `222 47% 11%` | `210 25% 96%` |
-| `--glass` | Smoked-glass tint for controls, tracks, badges | `210 45% 90%` | `214 28% 28%` |
-| `--primary` | Brand / interactive accent | `221.2 83.2% 53.3%` | `217.2 91.2% 64%` |
+| `--glass` | Smoked-glass tint for controls, tracks, badges | `220 30% 93%` | `220 18% 26%` |
+| `--primary` | Brand / interactive accent | `221 83% 54%` | `217 90% 64%` |
 | `--primary-foreground` | Text on primary | `210 40% 98%` | `210 25% 98%` |
-| `--secondary` | Secondary badges/buttons | `210 40% 92%` | `215 22% 16%` |
+| `--secondary` | Secondary badges/buttons | `220 24% 94%` | `220 16% 16%` |
 | `--secondary-foreground` | Text on secondary | `222 47% 11%` | `210 25% 96%` |
-| `--muted` | Subtle fills, skeleton, hover | `210 40% 92%` | `215 22% 16%` |
-| `--muted-foreground` | Secondary text | `215.4 16.3% 40%` | `215 15% 66%` |
-| `--accent` | Hover/selected accent fill | `210 40% 90%` | `215 24% 20%` |
+| `--muted` | Subtle fills, skeleton, hover | `220 24% 94%` | `220 16% 16%` |
+| `--muted-foreground` | Secondary text | `220 10% 42%` | `220 10% 66%` |
+| `--accent` | Hover/selected accent fill | `220 24% 92%` | `220 18% 20%` |
 | `--accent-foreground` | Text on accent | `222 47% 11%` | `210 25% 96%` |
-| `--destructive` | Danger actions | `0 72% 51%` | `0 62% 44%` |
+| `--destructive` | Danger actions | `0 72% 51%` | `0 62% 46%` |
 | `--destructive-foreground` | Text on destructive | `210 40% 98%` | `210 25% 98%` |
-| `--border` | Default borders | `214 28% 80%` | `215 20% 26%` |
-| `--input` | Input borders | `214 28% 76%` | `215 20% 24%` |
-| `--ring` | Focus ring | `222 47% 20%` | `217.2 91.2% 64%` |
-| `--chart-1` | Primary chart series | `221.2 83.2% 53.3%` | `217.2 91.2% 64%` |
-| `--chart-2` | On-time series | `160.1 76.4% 36%` | `160.1 76.4% 44%` |
-| `--chart-3` | Late series | `34.9 82.8% 45%` | `34.9 82.8% 54%` |
-| `--chart-4` | Series 4 | `280.7 72.3% 55%` | `280.7 72.3% 62%` |
-| `--chart-5` | Series 5 | `215.9 82.9% 58%` | `215.9 82.9% 66%` |
-| `--success` | On-time / success status | `152 70% 34%` | `152 65% 48%` |
-| `--warning` | Late / warning status | `35 90% 40%` | `38 92% 58%` |
-| `--danger` | Absent / error status | `0 72% 48%` | `0 72% 60%` |
-| `--neutral` | Weekend / unknown status | `215 14% 42%` | `215 15% 60%` |
-| `--overlay` | Modal scrim base | `222 47% 11%` | `224 70% 2%` |
-| `--highlight` | Subtle glass edge highlight | `0 0% 100%` | `210 40% 98%` |
-| `--ambient-primary` | Upper page glow | `221.2 83.2% 53.3%` | `217.2 91.2% 62%` |
-| `--ambient-secondary` | Lower-right page glow | `199 89% 55%` | `190 95% 60%` |
+| `--border` | Default borders | `220 18% 84%` | `220 14% 24%` |
+| `--input` | Input borders | `220 18% 80%` | `220 14% 22%` |
+| `--ring` | Focus ring | `221 83% 54%` | `217 90% 64%` |
+| `--chart-1` | Primary chart series | `221 83% 54%` | `217 90% 64%` |
+| `--chart-2` | On-time series | `160 72% 36%` | `160 60% 44%` |
+| `--chart-3` | Late series | `35 88% 46%` | `38 85% 56%` |
+| `--chart-4` | Series 4 | `262 70% 58%` | `262 62% 64%` |
+| `--chart-5` | Series 5 | `200 80% 52%` | `200 70% 58%` |
+| `--success` | On-time / success status | `152 68% 35%` | `152 58% 48%` |
+| `--warning` | Late / warning status | `38 90% 42%` | `38 85% 58%` |
+| `--danger` | Absent / error status | `0 72% 50%` | `0 68% 60%` |
+| `--neutral` | Weekend / unknown status | `220 10% 46%` | `220 10% 62%` |
+| `--overlay` | Modal scrim base | `222 47% 11%` | `225 40% 3%` |
+| `--highlight` | Subtle glass edge highlight | `0 0% 100%` | `220 30% 98%` |
+| `--ambient-primary` | Upper page glow | `221 83% 54%` | `217 90% 64%` |
+| `--ambient-secondary` | Lower-right page glow | `225 75% 68%` | `225 60% 72%` |
 
 ## Surface classes
 
@@ -93,4 +93,4 @@ Hover and focus states are generated from `hover`/`focus` definitions on surface
 - Status pill badges (10% fill / 25% border / status text): `.ds-pill-on-time`, `.ds-pill-late`, `.ds-pill-absent`, `.ds-pill-neutral`.
 - Calendar day cells (15% fill / 30% border / status text): `.ds-day-on-time`, `.ds-day-late`, `.ds-day-absent`, `.ds-day-null`.
 - Brand: `.ds-holographic-text` (`--primary` with soft glow), `.ds-glow` (primary halo shadow).
-- Page ambience: `.ds-ambient` uses linear gradient `--ambient-from → --ambient-via → --ambient-to` plus two radial glows using `--ambient-glow-primary-alpha` (`0.12` light / `0.10` dark) and `--ambient-glow-secondary-alpha` (`0.08` light / `0.07` dark).
+- Page ambience: `.ds-ambient` uses linear gradient `--ambient-from → --ambient-via → --ambient-to` plus two radial glows using `--ambient-glow-primary-alpha` (`0.10` light / `0.10` dark) and `--ambient-glow-secondary-alpha` (`0.06` light / `0.06` dark).
