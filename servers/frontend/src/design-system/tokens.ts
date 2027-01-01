@@ -215,13 +215,13 @@ export const lightTheme: ThemeTokens = {
       { borderColor: 'hsl(var(--primary) / 0.7)', backgroundColor: 'hsl(var(--card) / 0.92)' }
     ),
     menu: surface(
-      'hsl(var(--popover) / 0.80)',
+      'transparent',
       'hsl(var(--border) / 0.8)',
       '40px',
       '0 24px 64px rgba(30, 64, 130, 0.16), inset 0 1px 0 hsl(var(--highlight) / 0.95)'
     ),
     dialog: surface(
-      'hsl(var(--popover) / 0.82)',
+      'transparent',
       'hsl(var(--border) / 0.8)',
       '48px',
       '0 28px 80px rgba(30, 64, 130, 0.20), inset 0 1px 0 hsl(var(--highlight) / 0.95)'
@@ -274,13 +274,13 @@ export const darkTheme: ThemeTokens = {
       { borderColor: 'hsl(var(--primary) / 0.72)', backgroundColor: 'hsl(var(--glass) / 0.68)' }
     ),
     menu: surface(
-      'hsl(var(--popover) / 0.72)',
+      'transparent',
       'hsl(var(--highlight) / 0.12)',
       '40px',
       '0 24px 64px rgba(2, 6, 16, 0.55), inset 0 1px 0 hsl(var(--highlight) / 0.10)'
     ),
     dialog: surface(
-      'hsl(var(--popover) / 0.74)',
+      'transparent',
       'hsl(var(--highlight) / 0.12)',
       '48px',
       '0 28px 80px rgba(2, 6, 16, 0.62), inset 0 1px 0 hsl(var(--highlight) / 0.10)'

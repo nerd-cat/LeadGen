@@ -95,11 +95,11 @@
     /* focus overrides for control */
     --surface-control-border-focus: hsl(var(--primary) / 0.7);
     --surface-control-bg-focus: hsl(var(--card) / 0.92);
-    --surface-menu-bg: hsl(var(--popover) / 0.80);
+    --surface-menu-bg: transparent;
     --surface-menu-border: hsl(var(--border) / 0.8);
     --surface-menu-blur: 40px;
     --surface-menu-shadow: 0 24px 64px rgba(30, 64, 130, 0.16), inset 0 1px 0 hsl(var(--highlight) / 0.95);
-    --surface-dialog-bg: hsl(var(--popover) / 0.82);
+    --surface-dialog-bg: transparent;
     --surface-dialog-border: hsl(var(--border) / 0.8);
     --surface-dialog-blur: 48px;
     --surface-dialog-shadow: 0 28px 80px rgba(30, 64, 130, 0.20), inset 0 1px 0 hsl(var(--highlight) / 0.95);
@@ -211,11 +211,11 @@
     /* focus overrides for control */
     --surface-control-border-focus: hsl(var(--primary) / 0.72);
     --surface-control-bg-focus: hsl(var(--glass) / 0.68);
-    --surface-menu-bg: hsl(var(--popover) / 0.72);
+    --surface-menu-bg: transparent;
     --surface-menu-border: hsl(var(--highlight) / 0.12);
     --surface-menu-blur: 40px;
     --surface-menu-shadow: 0 24px 64px rgba(2, 6, 16, 0.55), inset 0 1px 0 hsl(var(--highlight) / 0.10);
-    --surface-dialog-bg: hsl(var(--popover) / 0.74);
+    --surface-dialog-bg: transparent;
     --surface-dialog-border: hsl(var(--highlight) / 0.12);
     --surface-dialog-blur: 48px;
     --surface-dialog-shadow: 0 28px 80px rgba(2, 6, 16, 0.62), inset 0 1px 0 hsl(var(--highlight) / 0.10);
