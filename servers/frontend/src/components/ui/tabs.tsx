@@ -9,9 +9,10 @@ import { cn } from "@/lib/utils"
 
 type TabsContextValue = {
   value: string
+  indicatorId: string
 }
 
-const TabsContext = React.createContext<TabsContextValue>({ value: "" })
+const TabsContext = React.createContext<TabsContextValue>({ value: "", indicatorId: "active-tab-indicator" })
 
 const Tabs = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Root>,
@@ -19,6 +20,7 @@ const Tabs = React.forwardRef<
 >(({ value, defaultValue, onValueChange, children, ...props }, ref) => {
   const [internalValue, setInternalValue] = React.useState(defaultValue ?? "")
   const currentValue = value ?? internalValue
+  const indicatorId = React.useId()
 
   return (
     <TabsPrimitive.Root
@@ -33,7 +35,7 @@ const Tabs = React.forwardRef<
       }}
       {...props}
     >
-      <TabsContext.Provider value={{ value: currentValue }}>
+      <TabsContext.Provider value={{ value: currentValue, indicatorId }}>
         {children}
       </TabsContext.Provider>
     </TabsPrimitive.Root>
@@ -60,7 +62,7 @@ const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
 >(({ className, children, value, ...props }, ref) => {
-  const { value: activeValue } = React.useContext(TabsContext)
+  const { value: activeValue, indicatorId } = React.useContext(TabsContext)
   const isActive = activeValue === value
 
   return (
@@ -75,9 +77,11 @@ const TabsTrigger = React.forwardRef<
     >
       {isActive && (
         <motion.div
-          layoutId="active-tab-indicator"
-          className="absolute inset-0 z-0 rounded-sm border ds-tab-active"
-          transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.8 }}
+          layoutId={indicatorId}
+          initial={false}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 rounded-sm border ds-tab-active"
+          transition={{ type: "tween", duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
         />
       )}
       <span className="relative z-10">{children}</span>
