@@ -81,6 +81,7 @@
     --ambient-to: hsl(225 35% 91%);
     --ambient-glow-primary-alpha: 0.1;
     --ambient-glow-secondary-alpha: 0.06;
+    --popup-backdrop-blur: 14px;
     --surface-card-bg: hsl(var(--card) / 0.62);
     --surface-card-border: hsl(var(--highlight) / 0.75);
     --surface-card-blur: 22px;
@@ -95,17 +96,17 @@
     /* focus overrides for control */
     --surface-control-border-focus: hsl(var(--primary) / 0.6);
     --surface-control-bg-focus: hsl(var(--card) / 0.9);
-    --surface-menu-bg: hsl(var(--popover) / 0.58);
-    --surface-menu-border: hsl(var(--highlight) / 0.75);
-    --surface-menu-blur: 64px;
+    --surface-menu-bg: hsl(var(--popover) / 0.82);
+    --surface-menu-border: hsl(var(--highlight) / 0.8);
+    --surface-menu-blur: 40px;
     --surface-menu-shadow: 0 20px 56px rgba(15, 23, 42, 0.14), inset 0 1px 0 hsl(var(--highlight) / 0.9);
-    --surface-dialog-bg: hsl(var(--background) / 0.58);
-    --surface-dialog-border: hsl(var(--highlight) / 0.75);
-    --surface-dialog-blur: 72px;
-    --surface-dialog-shadow: 0 28px 72px rgba(15, 23, 42, 0.18), inset 0 1px 0 hsl(var(--highlight) / 0.92);
-    --surface-overlay-bg: hsl(var(--overlay) / 0.18);
+    --surface-dialog-bg: hsl(var(--background) / 0.84);
+    --surface-dialog-border: hsl(var(--highlight) / 0.8);
+    --surface-dialog-blur: 48px;
+    --surface-dialog-shadow: 0 28px 72px rgba(15, 23, 42, 0.2), inset 0 1px 0 hsl(var(--highlight) / 0.9);
+    --surface-overlay-bg: hsl(var(--overlay) / 0.28);
     --surface-overlay-border: transparent;
-    --surface-overlay-blur: 32px;
+    --surface-overlay-blur: 10px;
     --surface-overlay-shadow: none;
     --surface-tab-track-bg: hsl(var(--glass) / 0.55);
     --surface-tab-track-border: hsl(var(--highlight) / 0.7);
@@ -197,6 +198,7 @@
     --ambient-to: hsl(228 36% 11%);
     --ambient-glow-primary-alpha: 0.16;
     --ambient-glow-secondary-alpha: 0.1;
+    --popup-backdrop-blur: 14px;
     --surface-card-bg: hsl(var(--card) / 0.58);
     --surface-card-border: hsl(var(--highlight) / 0.10);
     --surface-card-blur: 24px;
@@ -211,17 +213,17 @@
     /* focus overrides for control */
     --surface-control-border-focus: hsl(var(--primary) / 0.72);
     --surface-control-bg-focus: hsl(var(--glass) / 0.68);
-    --surface-menu-bg: hsl(var(--popover) / 0.48);
-    --surface-menu-border: hsl(var(--highlight) / 0.14);
-    --surface-menu-blur: 64px;
-    --surface-menu-shadow: 0 24px 64px rgba(2, 6, 16, 0.5), inset 0 1px 0 hsl(var(--highlight) / 0.12);
-    --surface-dialog-bg: hsl(var(--popover) / 0.46);
-    --surface-dialog-border: hsl(var(--highlight) / 0.14);
-    --surface-dialog-blur: 72px;
-    --surface-dialog-shadow: 0 28px 80px rgba(2, 6, 16, 0.55), inset 0 1px 0 hsl(var(--highlight) / 0.12);
-    --surface-overlay-bg: hsl(var(--overlay) / 0.30);
+    --surface-menu-bg: hsl(var(--popover) / 0.72);
+    --surface-menu-border: hsl(var(--highlight) / 0.12);
+    --surface-menu-blur: 40px;
+    --surface-menu-shadow: 0 24px 64px rgba(2, 6, 16, 0.55), inset 0 1px 0 hsl(var(--highlight) / 0.10);
+    --surface-dialog-bg: hsl(var(--popover) / 0.74);
+    --surface-dialog-border: hsl(var(--highlight) / 0.12);
+    --surface-dialog-blur: 48px;
+    --surface-dialog-shadow: 0 28px 80px rgba(2, 6, 16, 0.62), inset 0 1px 0 hsl(var(--highlight) / 0.10);
+    --surface-overlay-bg: hsl(var(--overlay) / 0.52);
     --surface-overlay-border: transparent;
-    --surface-overlay-blur: 32px;
+    --surface-overlay-blur: 10px;
     --surface-overlay-shadow: none;
     --surface-tab-track-bg: hsl(var(--glass) / 0.38);
     --surface-tab-track-border: hsl(var(--highlight) / 0.10);
@@ -280,6 +282,16 @@
       radial-gradient(ellipse at top, hsl(var(--ambient-primary) / var(--ambient-glow-primary-alpha)), transparent 55%),
       radial-gradient(ellipse at bottom right, hsl(var(--ambient-secondary) / var(--ambient-glow-secondary-alpha)), transparent 45%),
       linear-gradient(to bottom right, var(--ambient-from), var(--ambient-via), var(--ambient-to));
+  }
+
+  body:has(.ds-dialog[data-state="open"], .ds-overlay[data-state="open"], .ds-menu[data-state="open"])::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(var(--popup-backdrop-blur)) saturate(1.1);
+    backdrop-filter: blur(var(--popup-backdrop-blur)) saturate(1.1);
   }
 
   .ds-glow {
@@ -341,8 +353,8 @@
   .ds-card {
     background-color: var(--surface-card-bg);
     border-color: var(--surface-card-border);
-    backdrop-filter: blur(var(--surface-card-blur)) saturate(1.15);
     -webkit-backdrop-filter: blur(var(--surface-card-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--surface-card-blur)) saturate(1.15);
     box-shadow: var(--surface-card-shadow);
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }
@@ -350,8 +362,8 @@
   .ds-control {
     background-color: var(--surface-control-bg);
     border-color: var(--surface-control-border);
-    backdrop-filter: blur(var(--surface-control-blur)) saturate(1.15);
     -webkit-backdrop-filter: blur(var(--surface-control-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--surface-control-blur)) saturate(1.15);
     box-shadow: var(--surface-control-shadow);
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }
@@ -367,8 +379,8 @@
   .ds-menu {
     background-color: var(--surface-menu-bg);
     border-color: var(--surface-menu-border);
-    backdrop-filter: blur(var(--surface-menu-blur)) saturate(1.15);
     -webkit-backdrop-filter: blur(var(--surface-menu-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--surface-menu-blur)) saturate(1.15);
     box-shadow: var(--surface-menu-shadow);
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }
@@ -376,8 +388,8 @@
   .ds-dialog {
     background-color: var(--surface-dialog-bg);
     border-color: var(--surface-dialog-border);
-    backdrop-filter: blur(var(--surface-dialog-blur)) saturate(1.15);
     -webkit-backdrop-filter: blur(var(--surface-dialog-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--surface-dialog-blur)) saturate(1.15);
     box-shadow: var(--surface-dialog-shadow);
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }
@@ -385,8 +397,8 @@
   .ds-overlay {
     background-color: var(--surface-overlay-bg);
     border-color: var(--surface-overlay-border);
-    backdrop-filter: blur(var(--surface-overlay-blur)) saturate(1.15);
     -webkit-backdrop-filter: blur(var(--surface-overlay-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--surface-overlay-blur)) saturate(1.15);
     box-shadow: var(--surface-overlay-shadow);
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }
@@ -394,8 +406,8 @@
   .ds-tab-track {
     background-color: var(--surface-tab-track-bg);
     border-color: var(--surface-tab-track-border);
-    backdrop-filter: blur(var(--surface-tab-track-blur)) saturate(1.15);
     -webkit-backdrop-filter: blur(var(--surface-tab-track-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--surface-tab-track-blur)) saturate(1.15);
     box-shadow: var(--surface-tab-track-shadow);
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }
@@ -403,8 +415,8 @@
   .ds-tab-active {
     background-color: var(--surface-tab-active-bg);
     border-color: var(--surface-tab-active-border);
-    backdrop-filter: blur(var(--surface-tab-active-blur)) saturate(1.15);
     -webkit-backdrop-filter: blur(var(--surface-tab-active-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--surface-tab-active-blur)) saturate(1.15);
     box-shadow: var(--surface-tab-active-shadow);
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }
@@ -412,8 +424,8 @@
   .ds-slider-track {
     background-color: var(--surface-slider-track-bg);
     border-color: var(--surface-slider-track-border);
-    backdrop-filter: blur(var(--surface-slider-track-blur)) saturate(1.15);
     -webkit-backdrop-filter: blur(var(--surface-slider-track-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--surface-slider-track-blur)) saturate(1.15);
     box-shadow: var(--surface-slider-track-shadow);
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }
@@ -421,8 +433,8 @@
   .ds-slider-thumb {
     background-color: var(--surface-slider-thumb-bg);
     border-color: var(--surface-slider-thumb-border);
-    backdrop-filter: blur(var(--surface-slider-thumb-blur)) saturate(1.15);
     -webkit-backdrop-filter: blur(var(--surface-slider-thumb-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--surface-slider-thumb-blur)) saturate(1.15);
     box-shadow: var(--surface-slider-thumb-shadow);
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }
@@ -433,8 +445,8 @@
   .ds-sticky-header {
     background-color: var(--surface-sticky-header-bg);
     border-color: var(--surface-sticky-header-border);
-    backdrop-filter: blur(var(--surface-sticky-header-blur)) saturate(1.15);
     -webkit-backdrop-filter: blur(var(--surface-sticky-header-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--surface-sticky-header-blur)) saturate(1.15);
     box-shadow: var(--surface-sticky-header-shadow);
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }
@@ -442,8 +454,8 @@
   .ds-skeleton {
     background-color: var(--surface-skeleton-bg);
     border-color: var(--surface-skeleton-border);
-    backdrop-filter: blur(var(--surface-skeleton-blur)) saturate(1.15);
     -webkit-backdrop-filter: blur(var(--surface-skeleton-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--surface-skeleton-blur)) saturate(1.15);
     box-shadow: var(--surface-skeleton-shadow);
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }
@@ -451,8 +463,8 @@
   .ds-progress {
     background-color: var(--surface-progress-bg);
     border-color: var(--surface-progress-border);
-    backdrop-filter: blur(var(--surface-progress-blur)) saturate(1.15);
     -webkit-backdrop-filter: blur(var(--surface-progress-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--surface-progress-blur)) saturate(1.15);
     box-shadow: var(--surface-progress-shadow);
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }
@@ -460,8 +472,8 @@
   .ds-badge-secondary {
     background-color: var(--surface-badge-secondary-bg);
     border-color: var(--surface-badge-secondary-border);
-    backdrop-filter: blur(var(--surface-badge-secondary-blur)) saturate(1.15);
     -webkit-backdrop-filter: blur(var(--surface-badge-secondary-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--surface-badge-secondary-blur)) saturate(1.15);
     box-shadow: var(--surface-badge-secondary-shadow);
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }
@@ -472,8 +484,8 @@
   .ds-avatar {
     background-color: var(--surface-avatar-bg);
     border-color: var(--surface-avatar-border);
-    backdrop-filter: blur(var(--surface-avatar-blur)) saturate(1.15);
     -webkit-backdrop-filter: blur(var(--surface-avatar-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--surface-avatar-blur)) saturate(1.15);
     box-shadow: var(--surface-avatar-shadow);
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }
@@ -481,8 +493,8 @@
   .ds-row-hover {
     background-color: var(--surface-row-hover-bg);
     border-color: var(--surface-row-hover-border);
-    backdrop-filter: blur(var(--surface-row-hover-blur)) saturate(1.15);
     -webkit-backdrop-filter: blur(var(--surface-row-hover-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--surface-row-hover-blur)) saturate(1.15);
     box-shadow: var(--surface-row-hover-shadow);
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }
@@ -490,8 +502,8 @@
   .ds-table-footer {
     background-color: var(--surface-table-footer-bg);
     border-color: var(--surface-table-footer-border);
-    backdrop-filter: blur(var(--surface-table-footer-blur)) saturate(1.15);
     -webkit-backdrop-filter: blur(var(--surface-table-footer-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--surface-table-footer-blur)) saturate(1.15);
     box-shadow: var(--surface-table-footer-shadow);
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }

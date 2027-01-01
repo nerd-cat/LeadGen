@@ -36,6 +36,7 @@ function variableBlock(theme: ThemeTokens, selector: string): string {
   push(`--ambient-to: ${theme.ambient.to};`);
   push(`--ambient-glow-primary-alpha: ${theme.ambient.glowPrimaryAlpha};`);
   push(`--ambient-glow-secondary-alpha: ${theme.ambient.glowSecondaryAlpha};`);
+  push(`--popup-backdrop-blur: ${theme.popupBackdropBlur};`);
 
   for (const [role, definition] of Object.entries(theme.surfaces)) {
     const prefix = `--surface-${role.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}`;
@@ -71,8 +72,8 @@ function surfaceClassBlock(definition: SurfaceDefinition, className: string, rol
     `  .${className} {`,
     `    background-color: var(${prefix}-bg);`,
     `    border-color: var(${prefix}-border);`,
-    `    backdrop-filter: blur(var(${prefix}-blur)) saturate(1.15);`,
     `    -webkit-backdrop-filter: blur(var(${prefix}-blur)) saturate(1.15);`,
+    `    backdrop-filter: blur(var(${prefix}-blur)) saturate(1.15);`,
     `    box-shadow: var(${prefix}-shadow);`,
     '    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;',
     '  }',
@@ -106,6 +107,19 @@ function generate(): string {
     '      radial-gradient(ellipse at top, hsl(var(--ambient-primary) / var(--ambient-glow-primary-alpha)), transparent 55%),',
     '      radial-gradient(ellipse at bottom right, hsl(var(--ambient-secondary) / var(--ambient-glow-secondary-alpha)), transparent 45%),',
     '      linear-gradient(to bottom right, var(--ambient-from), var(--ambient-via), var(--ambient-to));',
+    '  }',
+    '',
+    // Blur the whole page behind any open popup (dialogs, calendars, popovers, menus)
+    // without changing the popups' own translucent surfaces. Sits below Radix z-50
+    // content and is click-through so outside clicks still close non-modal popups.
+    '  body:has(.ds-dialog[data-state="open"], .ds-overlay[data-state="open"], .ds-menu[data-state="open"])::after {',
+    '    content: "";',
+    '    position: fixed;',
+    '    inset: 0;',
+    '    z-index: 40;',
+    '    pointer-events: none;',
+    '    -webkit-backdrop-filter: blur(var(--popup-backdrop-blur)) saturate(1.1);',
+    '    backdrop-filter: blur(var(--popup-backdrop-blur)) saturate(1.1);',
     '  }',
     '',
     '  .ds-glow {',
