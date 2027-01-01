@@ -91,6 +91,9 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 ### Tab bar animation glitch fix (current request)
 - `cfb1976` — scoped the tab indicator `layoutId` per Tabs instance with `useId` (prevents cross-tab-group layout-animation collisions between main/profile tabs), added `initial={false}` and a non-interactive indicator, and replaced spring overshoot with a 220ms cubic-bezier tween for a smooth slide; verification: `cd servers/frontend && bun run typecheck` and `bun run build` clean; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
 
+### Deep slate-blue dark theme palette (current request)
+- `4e4cf33` — rethemed dark design-system tokens to the requested cool slate-blue palette (base `#131b2b`, cards `#1b2538`, translucent frosted popovers/dialogs `#2a3a54` @ ~82-86% with crisp `#3b4f70` border and backdrop blur so background text does not bleed through, controls `#223047`/`#334460` with `#2c3d59` hover, dividers `#2a364c`, text `#e2e8f0`/`#8fa3bf`, disabled `#526480`, primary `#3b82f6`→`#60a5fa`, active tab `#26344b`/`#3b4d6b`, success `#34d399`) and regenerated `globals.css`; synced `DESIGN_SYSTEM.md`; verification: `bun run design-system:check`, `bun run typecheck`, and `bun run build` clean; next action: commit this PROGRESS update and report completion (unrelated `servers/frontend/AGENTS.md` change left untouched).
+
 ## Permanent constraints
 - Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and RFC 9562 UUIDv7 `student_id` values.
 - Do not read, reuse, port, or reference legacy backend code. Do not reintroduce WebSockets/Socket.IO or numeric student IDs.
