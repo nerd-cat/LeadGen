@@ -111,8 +111,6 @@ export interface ThemeTokens {
     glowPrimaryAlpha: number;
     glowSecondaryAlpha: number;
   };
-  /** Blur applied to the page behind any open popup (dialog, calendar, menu). */
-  popupBackdropBlur: string;
 }
 
 const lightColors: ColorTokens = {
@@ -228,7 +226,7 @@ export const lightTheme: ThemeTokens = {
       '48px',
       '0 28px 80px rgba(30, 64, 130, 0.20), inset 0 1px 0 hsl(var(--highlight) / 0.95)'
     ),
-    overlay: surface('hsl(var(--overlay) / 0.26)', 'transparent', '10px'),
+    overlay: surface('hsl(var(--overlay) / 0.26)', 'transparent', '0px'),
     tabTrack: surface('hsl(var(--glass) / 0.48)', 'hsl(var(--border) / 0.6)', '18px', 'inset 0 1px 0 hsl(var(--highlight) / 0.9)'),
     tabActive: surface(
       'hsl(var(--card) / 0.88)',
@@ -259,7 +257,6 @@ export const lightTheme: ThemeTokens = {
     glowPrimaryAlpha: 0.16,
     glowSecondaryAlpha: 0.12,
   },
-  popupBackdropBlur: '14px',
 };
 
 export const darkTheme: ThemeTokens = {
@@ -288,7 +285,7 @@ export const darkTheme: ThemeTokens = {
       '48px',
       '0 28px 80px rgba(2, 6, 16, 0.62), inset 0 1px 0 hsl(var(--highlight) / 0.10)'
     ),
-    overlay: surface('hsl(var(--overlay) / 0.52)', 'transparent', '10px'),
+    overlay: surface('hsl(var(--overlay) / 0.52)', 'transparent', '0px'),
     tabTrack: surface('hsl(var(--glass) / 0.38)', 'hsl(var(--highlight) / 0.10)', '18px', 'inset 0 1px 0 hsl(var(--highlight) / 0.06)'),
     tabActive: surface(
       'hsl(var(--card) / 0.72)',
@@ -319,7 +316,6 @@ export const darkTheme: ThemeTokens = {
     glowPrimaryAlpha: 0.16,
     glowSecondaryAlpha: 0.10,
   },
-  popupBackdropBlur: '14px',
 };
 
 /** CSS custom property name for each ColorTokens key. */

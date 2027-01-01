@@ -81,7 +81,6 @@
     --ambient-to: hsl(218 52% 88%);
     --ambient-glow-primary-alpha: 0.16;
     --ambient-glow-secondary-alpha: 0.12;
-    --popup-backdrop-blur: 14px;
     --surface-card-bg: hsl(var(--card) / 0.68);
     --surface-card-border: hsl(var(--border) / 0.65);
     --surface-card-blur: 24px;
@@ -106,7 +105,7 @@
     --surface-dialog-shadow: 0 28px 80px rgba(30, 64, 130, 0.20), inset 0 1px 0 hsl(var(--highlight) / 0.95);
     --surface-overlay-bg: hsl(var(--overlay) / 0.26);
     --surface-overlay-border: transparent;
-    --surface-overlay-blur: 10px;
+    --surface-overlay-blur: 0px;
     --surface-overlay-shadow: none;
     --surface-tab-track-bg: hsl(var(--glass) / 0.48);
     --surface-tab-track-border: hsl(var(--border) / 0.6);
@@ -198,7 +197,6 @@
     --ambient-to: hsl(228 36% 11%);
     --ambient-glow-primary-alpha: 0.16;
     --ambient-glow-secondary-alpha: 0.1;
-    --popup-backdrop-blur: 14px;
     --surface-card-bg: hsl(var(--card) / 0.58);
     --surface-card-border: hsl(var(--highlight) / 0.10);
     --surface-card-blur: 24px;
@@ -223,7 +221,7 @@
     --surface-dialog-shadow: 0 28px 80px rgba(2, 6, 16, 0.62), inset 0 1px 0 hsl(var(--highlight) / 0.10);
     --surface-overlay-bg: hsl(var(--overlay) / 0.52);
     --surface-overlay-border: transparent;
-    --surface-overlay-blur: 10px;
+    --surface-overlay-blur: 0px;
     --surface-overlay-shadow: none;
     --surface-tab-track-bg: hsl(var(--glass) / 0.38);
     --surface-tab-track-border: hsl(var(--highlight) / 0.10);
@@ -282,16 +280,6 @@
       radial-gradient(ellipse at top, hsl(var(--ambient-primary) / var(--ambient-glow-primary-alpha)), transparent 55%),
       radial-gradient(ellipse at bottom right, hsl(var(--ambient-secondary) / var(--ambient-glow-secondary-alpha)), transparent 45%),
       linear-gradient(to bottom right, var(--ambient-from), var(--ambient-via), var(--ambient-to));
-  }
-
-  body:has(.ds-dialog[data-state="open"], .ds-overlay[data-state="open"], .ds-menu[data-state="open"])::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 40;
-    pointer-events: none;
-    -webkit-backdrop-filter: blur(var(--popup-backdrop-blur)) saturate(1.1);
-    backdrop-filter: blur(var(--popup-backdrop-blur)) saturate(1.1);
   }
 
   .ds-glow {
