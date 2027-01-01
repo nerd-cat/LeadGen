@@ -5,13 +5,13 @@ Updated: 2026-12-28 (Asia/Colombo)
 Purpose: persistent handoff record so any agent can resume exactly where work stopped, including after a rate limit or context reset. Read this file before changing code. Append a new entry after each committed step.
 
 ## Current state
-- Active user request: delete the old `admin` account/role and rename `dev` to `Admin` (admin password default `dev`, former dev privileges only) — complete. Only `admin` and `moderator` roles remain.
+- Active user request: smooth the tab bar animation by resolving its visual glitches — complete.
 - Unrelated working-tree state: `servers/frontend/AGENTS.md` generated Next.js block left untouched (uncommitted).
 - Databases (gitignored, local only): `students.db`, `attendance.db`, and both backup `.db` files migrated to UUIDv7 — 24 students, 48 fingerprint rows, 722 attendance rows (including one live scan on `2026-12-30`); all 793 `student_id` values across live DBs are canonical UUIDv7 with zero SHA-1 remaining.
 - Previous request completed: deleted `GEMINI.md`, rewrote `servers/frontend/AGENTS.md` from scratch, added root `AGENTS.md`, and created this `PROGRESS.md`. Each step was committed separately.
 - Databases (gitignored, local only): `servers/backend/database/students.db` and `attendance.db` were seeded with fictional data — 24 students, 48 fake fingerprints, 720 attendance records across 30 weekdays (`2026-11-16` through `2026-12-25`). No attendance rows were seeded for `2026-12-28` yet.
 - Unrelated working-tree state: clean (`servers/frontend/next-env.d.ts` returned to the committed version after the React 19 build).
-- Last verified: `uv run mypy .` (25 files clean), `bun run typecheck` (clean), `bun run build` (passed), backend TestClient integration suite and long-poll concurrency checks passed. `uv run pytest -q` reports no test files in the repo.
+- Last verified: `cd servers/frontend && bun run typecheck` and `bun run build` (passed) for the tab animation fix.
 - Next action: report completion; no active task remaining.
 
 ### Timezone from Docker Compose (current request)
@@ -87,6 +87,9 @@ Purpose: persistent handoff record so any agent can resume exactly where work st
 - `e166b13` — synced `DESIGN_SYSTEM.md` token and surface tables to the new translucent/glace values; verification: documentation only, design-system check/typecheck/build already clean; next action: visual dark/light smoke check if a browser is available (unrelated `servers/frontend/AGENTS.md`/`next-env.d.ts` changes left untouched).
 - `a05fd3a` — cleaned up the color plate for a calmer, more cohesive look: reduced hue clash (single cool-blue/slate family), softened ambient glows, harmonized chart/status accents, and kept the translucent glass surfaces; regenerated `globals.css`; verification: `bun run design-system:check`, `bun run typecheck`, and `bun run build` clean; next action: sync design-system docs and visual smoke check if a browser is available (unrelated `servers/frontend/AGENTS.md` change left untouched).
 - `31b8412` — synced `DESIGN_SYSTEM.md` to the cleaned palette values; verification: docs only, design-system check/typecheck/build already clean; next action: visual smoke check if a browser is available (unrelated `servers/frontend/AGENTS.md` change left untouched).
+
+### Tab bar animation glitch fix (current request)
+- `cfb1976` — scoped the tab indicator `layoutId` per Tabs instance with `useId` (prevents cross-tab-group layout-animation collisions between main/profile tabs), added `initial={false}` and a non-interactive indicator, and replaced spring overshoot with a 220ms cubic-bezier tween for a smooth slide; verification: `cd servers/frontend && bun run typecheck` and `bun run build` clean; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
 
 ## Permanent constraints
 - Backend is a from-scratch FastAPI service in `servers/backend/src` using long polling (`/api/events/poll`), separate SQLite databases (`students.db`, `attendance.db`), and RFC 9562 UUIDv7 `student_id` values.
