@@ -68,6 +68,33 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Remove browser selection/focus boxes */
+  ::selection {
+    background: transparent;
+    color: inherit;
+  }
+
+  *:focus,
+  *:focus-visible {
+    outline: none !important;
+    --tw-ring-offset-shadow: 0 0 #0000 !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+  }
+
+  .recharts-wrapper,
+  .recharts-wrapper *,
+  .recharts-surface,
+  .recharts-layer,
+  .recharts-pie,
+  .recharts-pie * {
+    outline: none !important;
+    -webkit-tap-highlight-color: transparent;
+  }
   
   /* Modern, theme-aware scrollbar */
   ::-webkit-scrollbar {

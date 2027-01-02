@@ -662,7 +662,8 @@ export function AttendanceHistoryTab() {
                     outerRadius={130}
                     dataKey="value"
                     onClick={onPieClick}
-                    className="cursor-pointer"
+                    className="cursor-pointer outline-none"
+                    rootTabIndex={-1}
                     labelLine={false}
                     label={renderCustomizedLabel}
                     isAnimationActive={true}
