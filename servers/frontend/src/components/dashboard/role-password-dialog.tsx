@@ -128,7 +128,7 @@ export function RolePasswordDialog({ role, open, onOpenChange, onSuccess, title,
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md ds-card">
+      <DialogContent className="sm:max-w-md glassmorphic glowing-border">
         <DialogHeader>
           <DialogTitle className="font-headline text-primary">{title || `${roleName} Access`}</DialogTitle>
           <DialogDescription>

@@ -99,7 +99,7 @@ export function ChangePasswordDialog({ role, open, onOpenChange }: ChangePasswor
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md ds-card">
+      <DialogContent className="sm:max-w-md glassmorphic glowing-border">
         <DialogHeader>
           <DialogTitle className="font-headline text-primary">Change {roleName} Password</DialogTitle>
           <DialogDescription>

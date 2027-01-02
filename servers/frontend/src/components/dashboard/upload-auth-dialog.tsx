@@ -78,7 +78,7 @@ export function UploadAuthDialog({ role, open, onOpenChange, onSuccess }: Upload
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md ds-card" hideCloseButton>
+      <DialogContent className="sm:max-w-md glassmorphic glowing-border" hideCloseButton>
         <DialogHeader>
           <DialogTitle className="font-headline text-primary">Authenticate to Upload</DialogTitle>
           <DialogDescription>

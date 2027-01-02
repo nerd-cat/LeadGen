@@ -159,7 +159,7 @@ export function ManagePrefectsTab() {
 
   return (
     <>
-      <Card className="ds-card">
+      <Card className="glassmorphic glowing-border">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
@@ -319,7 +319,7 @@ export function ManagePrefectsTab() {
                     <TableRow
                       key={sid ?? i}
                       onClick={() => handleRowClick(student)}
-                      className={canEdit ? "cursor-pointer ds-row-hover" : ""}
+                      className={canEdit ? "cursor-pointer hover:bg-muted/50" : ""}
                     >
                       <TableCell>{student.name}</TableCell>
                       <TableCell>{student.grade} - {student.className}</TableCell>

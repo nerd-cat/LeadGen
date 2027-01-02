@@ -34,7 +34,7 @@ function AdminLocker({ title, onUnlock }: { title: string, onUnlock: () => void 
   const { isAdminUnlocked } = useAuthStore();
   return (
     <Button variant="ghost" size="icon" onClick={onUnlock} className="h-6 w-6">
-      {isAdminUnlocked ? <Unlock className="ds-status-on-time" /> : <Lock className="ds-status-absent" />}
+      {isAdminUnlocked ? <Unlock className="text-green-500" /> : <Lock className="text-red-500" />}
        <span className="sr-only">Toggle lock for {title}</span>
     </Button>
   )
@@ -55,7 +55,7 @@ function CurrentAppTime() {
   }, []);
 
   return (
-    <Card className="ds-card">
+    <Card className="glassmorphic glowing-border">
         <CardHeader className="flex flex-row items-center justify-between pb-2">
             <div>
                 <CardTitle className="font-headline text-primary">Application Time</CardTitle>
@@ -188,7 +188,7 @@ function DebugActions({ onUnlockRequest }: { onUnlockRequest: () => void }) {
 
   return (
     <>
-    <Card className="ds-card">
+    <Card className="glassmorphic glowing-border">
         <CardHeader className="flex flex-row items-center justify-between">
             <div>
                 <CardTitle className="font-headline text-primary">Debug Actions</CardTitle>
@@ -230,7 +230,7 @@ function DebugActions({ onUnlockRequest }: { onUnlockRequest: () => void }) {
         </CardContent>
     </Card>
     <AlertDialog open={confirmDialogOpen} onOpenChange={setConfirmDialogOpen}>
-        <AlertDialogContent className="ds-card">
+        <AlertDialogContent className="glassmorphic glowing-border">
             <AlertDialogHeader>
             <AlertDialogTitle>{title}</AlertDialogTitle>
             <AlertDialogDescription>

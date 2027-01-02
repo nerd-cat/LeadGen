@@ -120,7 +120,7 @@ const TabsList = React.forwardRef<
     <TabsPrimitive.List
       ref={setRefs}
       className={cn(
-        "relative inline-flex h-10 items-center justify-center rounded-md border p-1 ds-tab-track text-muted-foreground",
+        "relative inline-flex h-10 items-center justify-center rounded-md border border-white/10 bg-glass/10 p-1 text-muted-foreground shadow-sm backdrop-blur-xl",
         className
       )}
       {...props}
@@ -129,7 +129,7 @@ const TabsList = React.forwardRef<
         <motion.div
           aria-hidden="true"
           initial={false}
-          className="pointer-events-none absolute left-0 top-0 z-0 rounded-sm border ds-tab-active"
+          className="pointer-events-none absolute left-0 top-0 z-0 rounded-sm bg-glass/25 shadow-md backdrop-blur-xl ring-1 ring-white/15"
           animate={{
             x: indicator.x,
             y: indicator.y,

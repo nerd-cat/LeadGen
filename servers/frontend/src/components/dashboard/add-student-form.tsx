@@ -174,7 +174,7 @@ export function AddStudentForm({ open, onOpenChange }: AddStudentFormProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl ds-card" hideCloseButton>
+      <DialogContent className="sm:max-w-2xl glassmorphic glowing-border" hideCloseButton>
         <DialogHeader className="text-center">
           <DialogTitle className="font-headline text-primary">Add New Student</DialogTitle>
           <DialogDescription>

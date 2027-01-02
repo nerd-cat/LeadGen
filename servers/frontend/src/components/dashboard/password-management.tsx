@@ -31,15 +31,15 @@ const formSchema = z.object({
 type PasswordFormValues = z.infer<typeof formSchema>;
 
 const roleColors: Record<Role, string> = {
-  moderator: "ds-status-late",
-  admin: "ds-status-absent",
+  moderator: "text-yellow-500",
+  admin: "text-red-500",
 };
 
 function AdminLocker({ title, onUnlock }: { title: string, onUnlock: () => void }) {
   const { isAdminUnlocked } = useAuthStore();
   return (
     <Button variant="ghost" size="icon" onClick={onUnlock} className="h-6 w-6">
-      {isAdminUnlocked ? <Unlock className="ds-status-on-time" /> : <Lock className="ds-status-absent" />}
+      {isAdminUnlocked ? <Unlock className="text-green-500" /> : <Lock className="text-red-500" />}
        <span className="sr-only">Toggle lock for {title}</span>
     </Button>
   )
@@ -117,7 +117,7 @@ export function PasswordManagement({ onUnlockRequest }: { onUnlockRequest?: () =
 
   if (!isInitialized) {
     return (
-       <Card className="ds-card">
+       <Card className="glassmorphic glowing-border">
           <CardHeader>
              <CardTitle className="font-headline text-primary">System Passwords</CardTitle>
              <CardDescription>Manage passwords for user roles</CardDescription>
@@ -144,7 +144,7 @@ export function PasswordManagement({ onUnlockRequest }: { onUnlockRequest?: () =
 
   return (
     <>
-      <Card className="ds-card">
+      <Card className="glassmorphic glowing-border">
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <CardTitle className="font-headline text-primary">Manage Passwords</CardTitle>

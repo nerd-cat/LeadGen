@@ -68,11 +68,11 @@ export function Authentication() {
           </DropdownMenuTrigger>
           <DropdownMenuContent>
               <DropdownMenuItem onClick={() => handleSignInRequest('moderator')}>
-                  <Shield className="mr-2 h-4 w-4 ds-status-late" />
+                  <Shield className="mr-2 h-4 w-4 text-yellow-500" />
                   <span>Moderator</span>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => handleSignInRequest('admin')}>
-                  <Shield className="mr-2 h-4 w-4 ds-status-absent" />
+                  <Shield className="mr-2 h-4 w-4 text-red-500" />
                   <span>Admin</span>
               </DropdownMenuItem>
           </DropdownMenuContent>
@@ -92,8 +92,8 @@ export function Authentication() {
   }
 
   const getRoleBadge = () => {
-      if (user.role === 'admin') return <span className="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-danger ring-2 ring-background" title="Admin"></span>;
-      if (user.role === 'moderator') return <span className="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-warning ring-2 ring-background" title="Moderator"></span>;
+      if (user.role === 'admin') return <span className="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-red-500 ring-2 ring-background" title="Admin"></span>;
+      if (user.role === 'moderator') return <span className="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-yellow-500 ring-2 ring-background" title="Moderator"></span>;
       return null;
   }
   

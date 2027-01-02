@@ -267,19 +267,19 @@ export function BackupManagement() {
                     const isDownloading = isActioning === downloadKey;
                     
                     return (
-                        <div key={file} className="flex items-center justify-between p-2 ds-card rounded-md">
+                        <div key={file} className="flex items-center justify-between p-2 glassmorphic rounded-md">
                             <span className="text-sm truncate">{file.replace(`-${type}-data-backup-`, ' ').replace(`-FROZEN`, ' (Frozen)')}</span>
                             <div className="flex gap-1">
                                 <Button variant="ghost" size="icon" className="h-7 w-7" disabled={!!isActioning} onClick={() => handleDownloadBackup(type, file)}>
-                                    {isDownloading ? <Loader2 className="h-4 w-4 animate-spin"/> : <Download className="h-4 w-4 text-primary" />}
+                                    {isDownloading ? <Loader2 className="h-4 w-4 animate-spin"/> : <Download className="h-4 w-4 text-blue-500" />}
                                 </Button>
                                 <AlertDialog>
                                     <AlertDialogTrigger asChild>
                                         <Button variant="ghost" size="icon" className="h-7 w-7" disabled={!!isActioning}>
-                                            {isRestoring ? <Loader2 className="h-4 w-4 animate-spin"/> : <RotateCcw className="h-4 w-4 ds-status-on-time" />}
+                                            {isRestoring ? <Loader2 className="h-4 w-4 animate-spin"/> : <RotateCcw className="h-4 w-4 text-green-500" />}
                                         </Button>
                                     </AlertDialogTrigger>
-                                    <AlertDialogContent className="ds-card">
+                                    <AlertDialogContent className="glassmorphic glowing-border">
                                         <AlertDialogHeader>
                                             <AlertDialogTitle>Restore {type} data?</AlertDialogTitle>
                                             <AlertDialogDescription>
@@ -295,10 +295,10 @@ export function BackupManagement() {
                                 <AlertDialog>
                                     <AlertDialogTrigger asChild>
                                         <Button variant="ghost" size="icon" className="h-7 w-7" disabled={!!isActioning}>
-                                            {isDeleting ? <Loader2 className="h-4 w-4 animate-spin"/> : <Trash2 className="h-4 w-4 ds-status-absent" />}
+                                            {isDeleting ? <Loader2 className="h-4 w-4 animate-spin"/> : <Trash2 className="h-4 w-4 text-red-500" />}
                                         </Button>
                                     </AlertDialogTrigger>
-                                     <AlertDialogContent className="ds-card">
+                                     <AlertDialogContent className="glassmorphic glowing-border">
                                         <AlertDialogHeader>
                                             <AlertDialogTitle>Delete this backup?</AlertDialogTitle>
                                             <AlertDialogDescription>
@@ -323,7 +323,7 @@ export function BackupManagement() {
 
   return (
     <>
-      <Card className="ds-card">
+      <Card className="glassmorphic glowing-border">
         <CardHeader>
           <CardTitle className="font-headline text-primary">Backup Management</CardTitle>
           <CardDescription>
@@ -352,7 +352,7 @@ export function BackupManagement() {
                        Delete All
                     </Button>
                   </AlertDialogTrigger>
-                  <AlertDialogContent className="ds-card">
+                  <AlertDialogContent className="glassmorphic glowing-border">
                     <AlertDialogHeader>
                       <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                       <AlertDialogDescription>

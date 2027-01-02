@@ -91,7 +91,7 @@ function TimeCombo({ studentId, value, onChange }: { studentId: string; value: s
 
   return (
     <div className="relative">
-      <div className="ds-card rounded-md flex items-center w-[140px] pr-1">
+      <div className="glassmorphic rounded-md flex items-center w-[140px] pr-1">
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -118,7 +118,7 @@ function TimeCombo({ studentId, value, onChange }: { studentId: string; value: s
                   <button
                     type="button"
                     key={h}
-                    className={`w-full text-left p-1 rounded-sm ${selectedHour === h ? 'backdrop-blur-md ring-1 ring-inset ring-primary/40 text-primary' : 'hover:backdrop-blur-sm hover:ring-1 hover:ring-inset hover:ring-primary/20'}`}
+                    className={`w-full text-left p-1 ${selectedHour === h ? 'bg-primary text-white' : 'hover:bg-muted/30'}`}
                     onClick={() => setSelectedHour(h)}
                   >
                     {h}
@@ -130,7 +130,7 @@ function TimeCombo({ studentId, value, onChange }: { studentId: string; value: s
                   <button
                     type="button"
                     key={m}
-                    className="w-full text-left p-1 rounded-sm hover:backdrop-blur-sm hover:ring-1 hover:ring-inset hover:ring-primary/20"
+                    className="w-full text-left p-1 hover:bg-muted/30"
                     onClick={() => handleMinuteClick(m)}
                   >
                     {m}
@@ -358,7 +358,7 @@ export function ManualAttendanceTab() {
 
   return (
     <>
-      <Card className="ds-card min-h-[750px]">
+      <Card className="glassmorphic glowing-border min-h-[750px]">
         <CardHeader>
           <CardTitle className="font-headline text-primary">Manual Attendance Marking</CardTitle>
           <CardDescription>
@@ -479,7 +479,7 @@ export function ManualAttendanceTab() {
                 </div>
               ) : (
               <Table>
-                <TableHeader className="sticky top-0 bg-muted/60 backdrop-blur-sm">
+                <TableHeader className="sticky top-0 bg-muted/80 backdrop-blur-sm">
                   <TableRow className="hover:bg-transparent">
                       <TableHead>Name</TableHead>
                       <TableHead>Grade</TableHead>
@@ -534,7 +534,7 @@ export function ManualAttendanceTab() {
                       : (pending && pending.checkInTime !== undefined ? timeToStatus(pending.checkInTime) : (existingTime ? timeToStatus(existingTime) : (record ? record.status : (hasAnyMissingData ? 'null' : 'absent'))));
 
                     return (
-                      <TableRow key={sid ?? i} className="border-border/40 ds-row-hover transition-all duration-150 ease-out will-change-transform">
+                      <TableRow key={sid ?? i} className="border-border/40 hover:bg-muted/60 transition-all duration-150 ease-out will-change-transform">
                         <TableCell className="font-medium cursor-pointer" onClick={() => selectStudent(student)}>{student.name}</TableCell>
                         <TableCell>{student.grade}</TableCell>
                         <TableCell>{student.className}</TableCell>
@@ -586,7 +586,7 @@ export function ManualAttendanceTab() {
         </CardFooter>
       </Card>
       <AlertDialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
-        <AlertDialogContent className="ds-card">
+        <AlertDialogContent className="glassmorphic glowing-border">
           <AlertDialogHeader>
             <AlertDialogTitle>Confirm Attendance Update</AlertDialogTitle>
             <AlertDialogDescription>

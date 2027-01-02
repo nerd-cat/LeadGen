@@ -9,10 +9,10 @@ import { Skeleton } from "../ui/skeleton";
 import type { AttendanceStatus } from "@/lib/types";
 
 const statusColors: Record<AttendanceStatus, string> = {
-  "on time": 'ds-status-on-time',
-  absent: 'ds-status-absent',
-  late: 'ds-status-late',
-  weekend: 'ds-status-neutral',
+  "on time": 'text-green-500',
+  absent: 'text-red-500',
+  late: 'text-yellow-500',
+  weekend: 'text-gray-500',
 };
 
 
@@ -20,7 +20,7 @@ export function RfidScanner() {
   const { recentScans } = useStudentStore();
 
   return (
-    <Card className="ds-card text-center relative overflow-hidden flex flex-col">
+    <Card className="glassmorphic glowing-border text-center relative overflow-hidden flex flex-col">
       <CardHeader>
         <CardTitle className="font-headline text-primary">Live Check-ins</CardTitle>
       </CardHeader>
@@ -37,7 +37,7 @@ export function RfidScanner() {
                 <div 
                     key={`${sid ?? index}-${student.lastScanTime}`} 
                   className={cn(
-                    "flex items-center gap-4 p-2 rounded-lg ds-card transition-all duration-200",
+                    "flex items-center gap-4 p-2 rounded-lg glassmorphic transition-all duration-200",
                     index === 0 && "animate-in fade-in-0 slide-in-from-top-8"
                   )}
                 >
