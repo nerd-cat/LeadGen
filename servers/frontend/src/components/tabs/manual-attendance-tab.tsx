@@ -400,7 +400,7 @@ export function ManualAttendanceTab() {
                   {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-3 bg-glass/10 backdrop-blur-[48px]">
+              <PopoverContent className="w-auto p-3">
                 <div className="space-y-3">
                   <MonthYearSelector
                     displayedMonth={displayedMonth}
