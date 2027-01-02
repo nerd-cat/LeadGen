@@ -45,7 +45,7 @@ const COLORS: Record<AttendanceStatus, string> = {
 
 
 
-const renderCustomizedLabel = ({ cx, cy, midAngle, outerRadius, percent, payload }: any) => {
+const renderCustomizedLabel = ({ cx, cy, midAngle, outerRadius, percent, payload, index }: any) => {
   // Avoid rendering labels for very small slices (costly and noisy)
   if (!percent || percent < 0.03) return null;
 
@@ -62,7 +62,7 @@ const renderCustomizedLabel = ({ cx, cy, midAngle, outerRadius, percent, payload
   const textAnchor = cos >= 0 ? 'start' : 'end';
 
   return (
-    <g>
+    <g className={`attendance-pie-label attendance-pie-label-${index}`}>
       <path d={`M${sx},${sy}L${mx},${my}L${ex},${ey}`} stroke={payload.fill} fill="none" strokeWidth={2.4} />
       <text x={ex + (cos >= 0 ? 1 : -1) * 18} y={ey} textAnchor={textAnchor} fill="hsl(var(--foreground))" dy={-10} style={{ fontSize: 16, fontWeight: 700 }}>{`${payload.name}`}</text>
       <text x={ex + (cos >= 0 ? 1 : -1) * 18} y={ey} dy={14} textAnchor={textAnchor} fill="hsl(var(--muted-foreground))" style={{ fontSize: 16, fontWeight: 600 }}>
@@ -237,6 +237,19 @@ export function AttendanceHistoryTab() {
   // Use API/derived `attendanceData` directly so Recharts handles animation
 
   const selectedStatus = activeIndex !== -1 ? attendanceData[activeIndex]?.name.toLowerCase() as AttendanceStatus : null;
+
+  // Per-slice outward offsets exposed as CSS variables so selecting a slice
+  // animates via CSS transitions without changing Recharts' chart props (which
+  // would restart the pie sweep and hide the labels).
+  const pieSliceVars = useMemo(() => {
+    const vars: Record<string, string> = {};
+    attendanceData.forEach((_, index) => {
+      const { dx, dy } = getSliceOffset(attendanceData, index);
+      vars[`--pie-slice-${index}-dx`] = `${dx.toFixed(2)}px`;
+      vars[`--pie-slice-${index}-dy`] = `${dy.toFixed(2)}px`;
+    });
+    return vars as React.CSSProperties;
+  }, [attendanceData]);
 
   type GradeBarDatum = { grade: string; onTime: number; late: number; absent: number; onTimeCount: number; lateCount: number; absentCount: number };
   const gradeWiseStatusData = useMemo<GradeBarDatum[]>(() => {
@@ -634,7 +647,11 @@ export function AttendanceHistoryTab() {
             </CardDescription>
           </CardHeader>
           <CardContent className="h-[350px] w-full" onClick={onContainerClick}>
-            <div className="h-full">
+            <div
+              className="attendance-pie-chart h-full"
+              data-active-index={activeIndex}
+              style={pieSliceVars}
+            >
               <ResponsiveContainer>
                 <PieChart margin={{ top: 30, right: 30, bottom: 30, left: 30 }}>
                   <Pie
@@ -653,22 +670,14 @@ export function AttendanceHistoryTab() {
                     animationBegin={0}
                     animationEasing="ease-out"
                   >
-                    {attendanceData.map((entry: any, index: number) => {
-                      const { dx, dy } = activeIndex === index
-                        ? getSliceOffset(attendanceData, index)
-                        : { dx: 0, dy: 0 };
-                      return (
-                        <Cell
-                          key={`cell-${index}`}
-                          fill={entry.color}
-                          stroke="none"
-                          style={{
-                            transform: `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`,
-                            transition: "transform 240ms cubic-bezier(0.4, 0, 0.2, 1)",
-                          }}
-                        />
-                      );
-                    })}
+                    {attendanceData.map((entry: any, index: number) => (
+                      <Cell
+                        key={`cell-${index}`}
+                        className={`attendance-pie-slice attendance-pie-slice-${index}`}
+                        fill={entry.color}
+                        stroke="none"
+                      />
+                    ))}
                   </Pie>
                 </PieChart>
               </ResponsiveContainer>
