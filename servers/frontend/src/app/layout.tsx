@@ -45,9 +45,9 @@ export default function RootLayout({
           }}
         />
           <AuthProvider>
-            <div className="fixed inset-0 -z-10 h-full w-full bg-gradient-to-br from-blue-200 via-sky-100 to-slate-50 dark:from-slate-900 dark:via-slate-800/95 dark:to-blue-950/90">
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_hsl(var(--primary)/0.18),_transparent_55%)]" />
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_rgba(56,189,248,0.12),_transparent_45%)]" />
+            <div className="fixed inset-0 -z-10 h-full w-full bg-gradient-to-br from-blue-200 via-sky-100 to-slate-50 dark:from-slate-800 dark:via-slate-900 dark:to-blue-950">
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_hsl(var(--primary)/0.18),_transparent_55%)] dark:bg-[radial-gradient(ellipse_at_top_left,_hsl(var(--primary)/0.18),_transparent_55%)]" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_rgba(56,189,248,0.12),_transparent_45%)] dark:bg-[radial-gradient(ellipse_at_bottom_right,_rgba(56,189,248,0.06),_transparent_45%)]" />
             </div>
             {children}
             <Toaster />
