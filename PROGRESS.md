@@ -200,3 +200,6 @@ Commit `PROGRESS.md` separately after the step it documents. If interrupted, wri
 
 ### Blur day-picker calendar popup and month picker backgrounds (current request)
 - `93e244e` — strengthened the frosted-glass background blur on the day-picker calendar popovers (`attendance-history-tab.tsx`, `manual-attendance-tab.tsx`: `bg-glass/10 backdrop-blur-[48px]`) and the nested month picker (`globals.css` `.month-picker-glass`: `bg-card/20 backdrop-blur-[48px]`); verification: `cd servers/frontend && bun run typecheck` and `bun run build` clean, compiled CSS contains the 48px backdrop blur and month-picker glass rules and `twMerge` resolves the popover overrides; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
+
+### Blur content behind open month picker (current request)
+- Added `onMonthPickerOpenChange` to `MonthYearSelector` (`month-year-selector.tsx`) and wired it to blur the calendar/no-data content rendered behind the open month picker (`blur-[8px]` with filter transition) in `attendance-history-tab.tsx`, `manual-attendance-tab.tsx`, and `student-profile-dialog.tsx`; verification: `cd servers/frontend && bun run typecheck` and `bun run build` clean; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
