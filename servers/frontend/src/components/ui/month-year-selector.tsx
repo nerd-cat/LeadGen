@@ -149,7 +149,7 @@ export const MonthYearSelector = React.forwardRef<
           <button
             type="button"
             aria-label="Previous month"
-            className="p-1 rounded-md hover:bg-accent/50"
+            className="p-1 rounded-md hover:backdrop-blur-sm hover:ring-1 hover:ring-inset hover:ring-primary/20"
             onClick={handlePrevMonth}
           >
             <ChevronLeft className="h-4 w-4" />
@@ -160,7 +160,7 @@ export const MonthYearSelector = React.forwardRef<
             className={cn(
               "text-sm font-medium cursor-pointer select-none rounded px-2 py-1",
               showYearSelector
-                ? "hover:bg-accent/50"
+                ? "hover:backdrop-blur-sm hover:ring-1 hover:ring-inset hover:ring-primary/20"
                 : "bg-transparent cursor-default"
             )}
             role={showYearSelector ? "button" : undefined}
@@ -187,7 +187,7 @@ export const MonthYearSelector = React.forwardRef<
             aria-label="Next month"
             className={cn(
               "p-1 rounded-md",
-              canGoNext ? "hover:bg-accent/50" : "opacity-50 cursor-not-allowed"
+              canGoNext ? "hover:backdrop-blur-sm hover:ring-1 hover:ring-inset hover:ring-primary/20" : "opacity-50 cursor-not-allowed"
             )}
             onClick={handleNextMonth}
             disabled={!canGoNext}
@@ -212,7 +212,7 @@ export const MonthYearSelector = React.forwardRef<
                   type="button"
                   aria-label="Previous year"
                   onClick={() => handleYearChange(-1)}
-                  className="p-1 rounded-md hover:bg-accent/50"
+                  className="p-1 rounded-md hover:backdrop-blur-sm hover:ring-1 hover:ring-inset hover:ring-primary/20"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -221,7 +221,7 @@ export const MonthYearSelector = React.forwardRef<
                   type="button"
                   aria-label="Next year"
                   onClick={() => handleYearChange(1)}
-                  className="p-1 rounded-md hover:bg-accent/50"
+                  className="p-1 rounded-md hover:backdrop-blur-sm hover:ring-1 hover:ring-inset hover:ring-primary/20"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -251,8 +251,8 @@ export const MonthYearSelector = React.forwardRef<
                       "text-sm py-1 rounded transition-colors",
                       displayedMonth.getFullYear() === monthPickerYear &&
                         displayedMonth.getMonth() === i
-                        ? "bg-primary text-primary-foreground"
-                        : "hover:bg-accent/20"
+                        ? "backdrop-blur-md ring-1 ring-inset ring-primary/60 text-primary"
+                        : "hover:backdrop-blur-sm hover:ring-1 hover:ring-inset hover:ring-primary/20"
                     )}
                   >
                     {label}

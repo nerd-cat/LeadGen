@@ -118,7 +118,7 @@ function TimeCombo({ studentId, value, onChange }: { studentId: string; value: s
                   <button
                     type="button"
                     key={h}
-                    className={`w-full text-left p-1 ${selectedHour === h ? 'bg-primary text-primary-foreground' : 'ds-row-hover'}`}
+                    className={`w-full text-left p-1 rounded-sm ${selectedHour === h ? 'backdrop-blur-md ring-1 ring-inset ring-primary/40 text-primary' : 'hover:backdrop-blur-sm hover:ring-1 hover:ring-inset hover:ring-primary/20'}`}
                     onClick={() => setSelectedHour(h)}
                   >
                     {h}
@@ -130,7 +130,7 @@ function TimeCombo({ studentId, value, onChange }: { studentId: string; value: s
                   <button
                     type="button"
                     key={m}
-                    className="w-full text-left p-1 hover:bg-muted/30"
+                    className="w-full text-left p-1 rounded-sm hover:backdrop-blur-sm hover:ring-1 hover:ring-inset hover:ring-primary/20"
                     onClick={() => handleMinuteClick(m)}
                   >
                     {m}
