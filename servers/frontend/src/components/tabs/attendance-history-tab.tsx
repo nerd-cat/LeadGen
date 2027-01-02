@@ -321,6 +321,7 @@ export function AttendanceHistoryTab() {
 
   // Control popover open state so we can intercept Radix outside events
   const [calendarOpen, setCalendarOpen] = useState<boolean>(false);
+  const [monthPickerOpen, setMonthPickerOpen] = useState<boolean>(false);
   const monthPickerNodeRef = useRef<HTMLElement | null>(null);
 
   // When the popover opens, reset the loading state. We do NOT perform a
@@ -784,11 +785,15 @@ export function AttendanceHistoryTab() {
                         showYearSelector={true}
                         disableFutureMonths={true}
                         onMonthPickerMount={(n) => (monthPickerNodeRef.current = n)}
+                        onMonthPickerOpenChange={setMonthPickerOpen}
                       />
 
                       {/* Choose UI: if we know the month has data, always show the calendar first.
                           Otherwise show error skeleton, loading placeholder, or no-data message. */}
-                      <div className="relative min-w-[280px] min-h-[280px]">
+                      <div className={cn(
+                        "relative min-w-[280px] min-h-[280px] transition-[filter] duration-200",
+                        monthPickerOpen && "blur-[8px]"
+                      )}>
                         <AnimatePresence initial={false}>
                           {monthHasData === true ? (
                             <motion.div

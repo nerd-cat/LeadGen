@@ -44,7 +44,7 @@ import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
 import { Input } from "../ui/input";
 import { Separator } from "../ui/separator";
-import { parseDate, getStudentId, formatDateKey } from "@/lib/utils";
+import { cn, parseDate, getStudentId, formatDateKey } from "@/lib/utils";
 import { format } from "date-fns";
 import { getStudentSummary, getStudentById, getStudentMonthlyAttendance, getStudentAttendanceTrend, getAttendanceAggregate, getAttendanceHasData, getStaticFilters, getServerToday } from "@/lib/api-client";
 import { Textarea } from "../ui/textarea";
@@ -567,6 +567,7 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
 
   // Month aggregate check state (copied logic from attendance-history-tab)
   const [displayedMonth, setDisplayedMonth] = useState<Date>(getServerToday());
+  const [monthPickerOpen, setMonthPickerOpen] = useState(false);
   const [monthHasData, setMonthHasData] = useState<boolean | null>(null); // null = unknown/loading
   const [fetchError, setFetchError] = useState<boolean>(false);
   const fetchTimerRef = useRef<number | null>(null);
@@ -1521,9 +1522,13 @@ export function StudentProfileDialog({ student, open, onOpenChange, canEdit, can
                             onMonthChange={setDisplayedMonth}
                             showYearSelector={true}
                             disableFutureMonths={true}
+                            onMonthPickerOpenChange={setMonthPickerOpen}
                           />
 
-                          <div className="w-full h-[250px] mt-2">
+                          <div className={cn(
+                            "w-full h-[250px] mt-2 transition-[filter] duration-200",
+                            monthPickerOpen && "blur-[8px]"
+                          )}>
                             <AnimatePresence mode="wait" initial={false}>
                               {isLoadingChart ? (
                                 <ChartState key="loading-skeleton" className="w-full h-full flex items-center justify-center">

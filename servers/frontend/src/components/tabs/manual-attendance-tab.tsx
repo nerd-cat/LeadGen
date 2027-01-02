@@ -173,6 +173,7 @@ export function ManualAttendanceTab() {
   // can modify attendance and it will be flushed in one go.
   const [isSaving, setIsSaving] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [monthPickerOpen, setMonthPickerOpen] = useState(false);
   const [displayedMonth, setDisplayedMonth] = useState<Date>(selectedDate ? new Date(selectedDate) : getServerToday());
 
   useEffect(() => {
@@ -405,6 +406,7 @@ export function ManualAttendanceTab() {
                     displayedMonth={displayedMonth}
                     onMonthChange={setDisplayedMonth}
                     showYearSelector={true}
+                    onMonthPickerOpenChange={setMonthPickerOpen}
                   />
                 </div>
                 <Calendar
@@ -415,6 +417,10 @@ export function ManualAttendanceTab() {
                   onSelect={(date) => setSelectedDate(date)}
                   disabled={(date) => date > getServerToday() || date < new Date("2000-01-01") || isWeekend(date)}
                   classNames={{ caption: 'hidden' }}
+                  className={cn(
+                    "transition-[filter] duration-200",
+                    monthPickerOpen && "blur-[8px]"
+                  )}
                   initialFocus
                   weekStartsOn={1}
                 />

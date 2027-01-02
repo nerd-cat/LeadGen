@@ -11,6 +11,7 @@ interface MonthYearSelectorProps {
   onMonthChange: (month: Date) => void;
   onClose?: () => void;
   onMonthPickerMount?: (node: HTMLElement | null) => void;
+  onMonthPickerOpenChange?: (open: boolean) => void;
   pickerClassName?: string;
   showYearSelector?: boolean;
   disableFutureMonths?: boolean;
@@ -26,6 +27,7 @@ export const MonthYearSelector = React.forwardRef<
       onMonthChange,
       onClose,
       onMonthPickerMount,
+      onMonthPickerOpenChange,
       pickerClassName,
       showYearSelector = true,
       disableFutureMonths = false,
@@ -47,6 +49,15 @@ export const MonthYearSelector = React.forwardRef<
       return () => onMonthPickerMount?.(null);
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [monthPickerRef.current, onMonthPickerMount]);
+
+    // Notify parent when the month picker opens/closes so content behind it can blur.
+    React.useEffect(() => {
+      onMonthPickerOpenChange?.(showMonthPicker);
+      return () => {
+        if (showMonthPicker) onMonthPickerOpenChange?.(false);
+      };
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [showMonthPicker]);
 
     // Handle clicks outside month picker
     React.useEffect(() => {
