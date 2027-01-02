@@ -98,7 +98,7 @@
   }
 
   .month-picker-glass {
-    @apply bg-card/45 backdrop-blur-xl border border-white/10 rounded-md shadow-[0_8px_32px_rgba(0,0,0,0.10)];
+    @apply bg-card/20 backdrop-blur-[48px] border border-white/10 rounded-md shadow-[0_8px_32px_rgba(0,0,0,0.10)];
   }
   .holographic-text {
     @apply text-primary drop-shadow-[0_0_18px_hsl(var(--primary)/0.25)];

@@ -764,7 +764,7 @@ export function AttendanceHistoryTab() {
                     </Button>
                     </PopoverTrigger>
                     <PopoverContent
-                      className="w-auto p-0"
+                      className="w-auto p-0 bg-glass/10 backdrop-blur-[48px]"
                       onPointerDownOutside={(e: any) => {
                         // If the pointerdown that would dismiss the popover started
                         // inside the month-picker node, prevent Radix from closing.
