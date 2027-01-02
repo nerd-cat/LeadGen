@@ -203,3 +203,6 @@ Commit `PROGRESS.md` separately after the step it documents. If interrupted, wri
 
 ### Blur content behind open month picker (current request)
 - Added `onMonthPickerOpenChange` to `MonthYearSelector` (`month-year-selector.tsx`) and wired it to blur the calendar/no-data content rendered behind the open month picker (`blur-[8px]` with filter transition) in `attendance-history-tab.tsx`, `manual-attendance-tab.tsx`, and `student-profile-dialog.tsx`; verification: `cd servers/frontend && bun run typecheck` and `bun run build` clean; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
+
+### Match filter dropdown glass to calendar popup (current request)
+- Applied the day-picker popup recipe (`bg-glass/10 backdrop-blur-[48px] border-white/15 shadow-2xl`) to shared `SelectContent`, `DropdownMenuContent`/`SubContent`, `MenubarContent`/`SubContent`, and base `PopoverContent` (also covers the manual-attendance time picker), and removed now-redundant calendar-popover overrides; verification: `cd servers/frontend && bun run typecheck` and `bun run build` clean; next action: report completion (unrelated `servers/frontend/AGENTS.md` generated-block change left untouched).
